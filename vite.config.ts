@@ -24,5 +24,5 @@ export default defineConfig({
     }),
   ],
   preview: { allowedHosts: ['.trycloudflare.com'] }, // phone testing via the tunnel service
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'], setupFiles: ['src/test/setup.tsx'] }, // e2e/ is Playwright's
 })

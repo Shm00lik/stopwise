@@ -1,13 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
 import { exportJson, loadPlaces, loadTrip, parseImport, savePlaces, saveTrip, type Place } from './store'
 
-const mem = new Map<string, string>()
-vi.stubGlobal('localStorage', {
-  getItem: (k: string) => mem.get(k) ?? null,
-  setItem: (k: string, v: string) => void mem.set(k, v),
-  removeItem: (k: string) => void mem.delete(k),
-})
-beforeEach(() => mem.clear())
+beforeEach(() => localStorage.clear())
 
 const p = (id: string): Place => ({ id, name: id, address: 'a', lat: 32, lon: 34.8 })
 
