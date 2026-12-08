@@ -28,6 +28,15 @@ services:
     command: sh -c "npm i --silent --no-save playwright@1.49.1 && node scripts/pwa-check.mjs"
     network_mode: "service:preview"
     depends_on: [preview]
+  e2e: # real-browser user flows: WebKit as an iPhone, Chromium as an Android phone; needs preview running
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    working_dir: /work
+    volumes: ["./e2e:/work/e2e", "/work/node_modules"]
+    environment: ["CI=1"]
+    entrypoint: ["sh", "-c", "npm i --silent --no-save @playwright/test@1.49.1 && exec \"$$@\"", "--"]
+    command: ["npx", "playwright", "test", "-c", "e2e"] # one file: docker compose run --rm e2e npx playwright test -c e2e trip.spec.ts
+    network_mode: "service:preview"
+    depends_on: [preview]
   tunnel: # temporary public https link to preview, for testing on the phone; no account
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate --url http://localhost:4173
