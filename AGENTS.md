@@ -47,6 +47,7 @@ docker compose run --rm --build test     # vitest
 docker compose run --rm --build build    # tsc + vite build
 docker compose up --build -d preview     # http://localhost:4173
 docker compose run --rm pwa-check        # service worker + offline, needs preview
+docker compose run --rm e2e              # Playwright user flows (iPhone WebKit + Android Chromium), needs preview
 docker compose up -d tunnel              # public https link for the phone (trycloudflare)
 ```
 - To test on the phone: start `preview` and `tunnel`, then look for the URL with `docker compose logs tunnel`.
@@ -61,5 +62,17 @@ docker compose up -d tunnel              # public https link for the phone (tryc
 
 ## Working here
 - Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew and dark mode.
+- **Tests come with the change.**
+  - Logic goes in `src/core/*.test.ts`.
+  - Screen behaviour goes in `src/screens/*.test.tsx`, using `src/test/harness.tsx`: fake network, `fakeGps().move()`, `clockAt()`.
+  - Whole journeys go in `e2e/*.spec.ts`.
+  - Test files are type-checked by the build.
+  - Tests never call the real OSRM/Photon/tile servers.
 - Git: `main` on GitHub (`Shm00lik/stopwise`). Make one small, meaningful commit per change, using Conventional Commit messages (`feat:`, `fix:`, `style:`, `build:`, `docs:`).
-- When an owner decision changes, update this file and `docs/design.md` in the same commit.
+- **Keep the docs true, in the same commit as the change.** Before committing, check whether the change makes anything in these files wrong or incomplete, and fix it:
+  - `AGENTS.md`: rules, code map, commands, limits
+  - `PRODUCT.md`: users, purpose, capabilities, constraints, principles
+  - `docs/design.md`: how it works, visual design
+  - `README.md`: commands, services
+
+  A new owner decision gets written down with its date. Don't wait to be asked.

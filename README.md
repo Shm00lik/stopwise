@@ -11,8 +11,14 @@ A personal PWA that plans the best pickup order for a drive with several friends
 | Dev server (http://localhost:5173) | `docker compose up --build dev` |
 | Production preview (http://localhost:4173) | `docker compose up --build -d preview` |
 | PWA check (service worker and offline), after preview is up | `docker compose run --rm pwa-check` |
+| Browser user flows (iPhone WebKit + Android Chromium), after preview is up | `docker compose run --rm e2e` |
 
-After changing `package.json`, add `--build` so the image reinstalls dependencies.
+After changing `package.json`, add `--build` so the image reinstalls dependencies, and recreate preview with `docker compose up -d --build -V preview` (`-V` drops its old `node_modules`).
+
+## Tests
+- **Unit** (`src/core/*.test.ts`, `src/app.test.ts`): optimizer checked against brute force on random road networks, times, geo, links, storage, the OSRM/Photon clients, translations, theme.
+- **Screens** (`src/screens/*.test.tsx`, jsdom + Testing Library): every screen driven like a user, with fake routing/search (`src/test/harness.tsx`), a controllable GPS, and a stand-in map.
+- **Browser** (`e2e/*.spec.ts`, Playwright): the built app in WebKit at iPhone 13 size and Chromium at Pixel 7 size, with the real Leaflet map. Routing, search, tiles and the Waze/Google Maps pages are answered locally, so tests never touch the free services.
 
 ## Services used (free, no keys)
 - Routing: OSRM at `routing.openstreetmap.de` (FOSSGIS), with fallback `router.project-osrm.org`
