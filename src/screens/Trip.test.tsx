@@ -1,0 +1,230 @@
+// @vitest-environment jsdom
+// Planning a trip and reading the result, the way the owner does it standing by the car.
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { openNav, type LatLon } from '../core/links'
+import type { Place, Plan, Trip } from '../core/store'
+import { all, clockAt, fakeGps, fakeNet, openApp, seed, stored, tab } from '../test/harness'
+
+const NOW = new Date(2026, 11, 8, 17, 0)
+const idOf = (p: LatLon) => all().find((x) => x.lat === p.lat && x.lon === p.lon)?.id ?? 'here'
+
+// A road network where nearest-first loses: Dana is closest to Home, but Avi → Dana → Gym is faster overall.
+const ROADS: Record<string, number> = {
+  'home>dana': 60, 'home>avi': 600, 'dana>avi': 5400, 'avi>dana': 600, 'dana>gym': 600, 'avi>gym': 540, 'home>gym': 900,
+}
+const roads = (a: LatLon, b: LatLon) => ROADS[`${idOf(a)}>${idOf(b)}`] ?? ROADS[`${idOf(b)}>${idOf(a)}`] ?? 300
+
+const select = (label: string) => screen.getByRole('combobox', { name: label }) as HTMLSelectElement
+const chip = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}$`) }) as HTMLButtonElement
+const planBtn = () => within(document.querySelector('.cta') as HTMLElement).getByRole('button') as HTMLButtonElement
+const stopNames = () => [...document.querySelectorAll('.stops .sname')].map((e) => e.textContent)
+const stopTimes = () => [...document.querySelectorAll('.stops time')].map((e) => e.textContent)
+const markers = () => screen.getAllByTestId('marker').map((m) => m.textContent!.split('@')[0])
+
+async function planHomeToGym(user: ReturnType<typeof openApp>['user'], pickups = ['Dana', 'Avi']) {
+  await user.selectOptions(select('Start'), 'home')
+  for (const p of pickups) await user.click(chip(p))
+  await user.selectOptions(select('Destination'), 'gym')
+  await user.click(planBtn())
+}
+
+describe('the plan form', () => {
+  it('opens on Plan once places exist, starting from the current location, and needs a destination', () => {
+    seed({ places: all() })
+    openApp()
+    expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy()
+    expect(select('Start').value).toBe('here')
+    expect(planBtn().disabled).toBe(true)
+  })
+
+  it("won't pick up the start or the destination", async () => {
+    seed({ places: all() })
+    const { user } = openApp()
+    await user.click(chip('Gym'))
+    expect(chip('Gym').getAttribute('aria-pressed')).toBe('true')
+    await user.selectOptions(select('Destination'), 'gym') // was a pickup: dropped from pickups
+    expect(chip('Gym').getAttribute('aria-pressed')).toBe('false')
+    expect(chip('Gym').disabled).toBe(true)
+    await user.selectOptions(select('Start'), 'home')
+    expect(chip('Home').disabled).toBe(true)
+    expect((within(select('Start')).getByRole('option', { name: 'Gym' }) as HTMLOptionElement).disabled).toBe(true) // start can't be the destination
+    expect(planBtn().disabled).toBe(false)
+  })
+
+  it('shows the pickup count and lets you untick a pickup', async () => {
+    seed({ places: all() })
+    const { user } = openApp()
+    await user.click(chip('Dana'))
+    await user.click(chip('Avi'))
+    expect(screen.getByText('· 2')).toBeTruthy()
+    await user.click(chip('Dana'))
+    expect(screen.getByText('· 1')).toBeTruthy()
+    expect(chip('Dana').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('caps pickups at 8 and offers search when there are many places', async () => {
+    const many: Place[] = Array.from({ length: 11 }, (_, i) => ({ id: 'p' + i, name: 'Friend ' + i, address: 'Street ' + i, lat: 32 + i / 100, lon: 34.8 }))
+    seed({ places: many })
+    const { user } = openApp()
+    for (let i = 1; i <= 8; i++) await user.click(chip('Friend ' + i))
+    expect(screen.getByText('Up to 8 pickups.')).toBeTruthy()
+    expect(chip('Friend 9').disabled).toBe(true)
+    expect(chip('Friend 1').disabled).toBe(false) // can still untick
+    await user.type(screen.getByPlaceholderText('Search…'), 'friend 1')
+    expect(screen.getAllByRole('button', { pressed: true }).length + screen.getAllByRole('button', { pressed: false }).length).toBe(2) // Friend 1 and Friend 10
+  })
+
+  it('prefills the last trip, skipping places deleted since', () => {
+    seed({ places: all(), trip: { startId: 'home', pickupIds: ['avi', 'deleted'], destId: 'gym' } })
+    openApp()
+    expect(select('Start').value).toBe('home')
+    expect(chip('Avi').getAttribute('aria-pressed')).toBe('true')
+    expect(select('Destination').value).toBe('gym')
+  })
+})
+
+describe('planning', () => {
+  it('finds the optimal order (not nearest-first) and shows times, totals and the map', async () => {
+    clockAt(NOW)
+    seed({ places: all() })
+    const net = fakeNet({ dur: roads })
+    const { user } = openApp()
+    await planHomeToGym(user)
+
+    await screen.findByText('Arrive')
+    expect(stopNames()).toEqual(['Home', 'Avi', 'Dana', 'Gym'])
+    expect(stopTimes()).toEqual(['17:00', '17:10', '17:20', '17:30'])
+    expect(document.querySelector('.clock')?.textContent).toBe('17:30')
+    expect(screen.getByText('30 min')).toBeTruthy()
+    expect(screen.getByText(/18\.0 km · Leaving now/)).toBeTruthy()
+    expect(markers()).toEqual(['start', '1', '2', 'dest'])
+    expect(net.count('/table/')).toBe(1)
+    expect(net.count('/route/')).toBe(1)
+    expect(stored<Trip>('lastTrip')).toEqual({ startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' })
+    expect(stored<Plan>('activePlan')).toMatchObject({ step: 1, fromHere: false })
+  })
+
+  it('starts from the current location by default', async () => {
+    clockAt(NOW)
+    seed({ places: all() })
+    fakeGps({ lat: 32.05, lon: 34.76 })
+    fakeNet()
+    const { user } = openApp()
+    await user.click(chip('Noa'))
+    await user.selectOptions(select('Destination'), 'gym')
+    await user.click(planBtn())
+    await screen.findByText('Arrive')
+    expect(stopNames()).toEqual(['Start', 'Noa', 'Gym'])
+    expect(screen.getAllByTestId('marker')[0].textContent).toBe('start@32.0500,34.7600')
+    await user.click(screen.getByRole('button', { name: 'Whole route in Google Maps' }))
+    // From wherever you are: no origin, Noa as a waypoint, Gym as the destination.
+    expect(openNav).toHaveBeenCalledWith('https://www.google.com/maps/dir/?api=1&destination=32.11,34.8&waypoints=32.07,34.77&travelmode=driving')
+  })
+
+  it('opens the whole route from the start place when the trip starts at a place', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    await planHomeToGym(user)
+    await user.click(await screen.findByRole('button', { name: 'Whole route in Google Maps' }))
+    expect(openNav).toHaveBeenCalledWith(
+      'https://www.google.com/maps/dir/?api=1&origin=32.08,34.78&destination=32.11,34.8&waypoints=32.1,34.79%7C32.09,34.78&travelmode=driving',
+    )
+  })
+
+  it('shows progress while planning and blocks a second tap', async () => {
+    seed({ places: all() })
+    fakeNet({ hang: true })
+    const { user } = openApp()
+    await planHomeToGym(user, ['Dana'])
+    expect(planBtn().textContent).toBe('Planning…')
+    expect(planBtn().disabled).toBe(true)
+  })
+
+  it('falls back to a start place when location is denied, then plans on retry', async () => {
+    seed({ places: all() })
+    const gps = fakeGps()
+    gps.deny()
+    fakeNet()
+    const { user } = openApp()
+    await user.click(chip('Avi'))
+    await user.selectOptions(select('Destination'), 'gym')
+    await user.click(planBtn())
+    expect((await screen.findByRole('alert')).textContent).toBe("Couldn't get your location. Pick a start place instead.")
+    expect(select('Start').value).toBe('home') // first place that isn't a pickup or the destination
+    expect(planBtn().textContent).toBe('Try again')
+    await user.click(planBtn())
+    await screen.findByText('Arrive')
+    expect(stopNames()).toEqual(['Home', 'Avi', 'Gym'])
+  })
+
+  it('explains a routing server outage and recovers on retry', async () => {
+    seed({ places: all() })
+    fakeNet({ fail: 'routing' })
+    const { user } = openApp()
+    await user.selectOptions(select('Start'), 'noa')
+    await user.selectOptions(select('Destination'), 'avi')
+    await user.click(planBtn())
+    expect((await screen.findByRole('alert')).textContent).toBe("The routing server didn't respond. Try again in a moment.")
+    fakeNet()
+    await user.click(planBtn())
+    await screen.findByText('Arrive')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('says when you are offline', async () => {
+    seed({ places: all() })
+    fakeNet({ fail: 'all' })
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+    try {
+      const { user } = openApp()
+      await user.selectOptions(select('Start'), 'dana')
+      await user.selectOptions(select('Destination'), 'noa')
+      await user.click(planBtn())
+      expect((await screen.findByRole('alert')).textContent).toBe("You're offline. Planning needs a connection.")
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
+    }
+  })
+
+  it('names the two places with no road between them', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: (a, b) => (idOf(a) === 'noa' || idOf(b) === 'noa' ? null : 300) })
+    const { user } = openApp()
+    await user.selectOptions(select('Start'), 'avi')
+    await user.click(chip('Noa'))
+    await user.selectOptions(select('Destination'), 'home')
+    await user.click(planBtn())
+    expect((await screen.findByRole('alert')).textContent).toBe('No driving route between Avi and Noa.')
+  })
+})
+
+describe('after planning', () => {
+  it('goes back to the form with the same choices, and the Plan tab returns to the result', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    await planHomeToGym(user)
+    await user.click(await screen.findByRole('button', { name: 'Edit trip' }))
+    expect(select('Start').value).toBe('home')
+    expect(chip('Dana').getAttribute('aria-pressed')).toBe('true')
+    expect(chip('Avi').getAttribute('aria-pressed')).toBe('true')
+    await user.click(tab('Places'))
+    await user.click(tab('Plan'))
+    await waitFor(() => expect(screen.getByText('Arrive')).toBeTruthy())
+  })
+
+  it('reopens on the result while the plan is fresh', async () => {
+    clockAt(NOW)
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user, unmount } = openApp()
+    await planHomeToGym(user)
+    await screen.findByText('Arrive')
+    unmount()
+    openApp()
+    expect(stopNames()).toEqual(['Home', 'Avi', 'Dana', 'Gym'])
+  })
+})
+
