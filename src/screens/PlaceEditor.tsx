@@ -59,7 +59,7 @@ export function PlaceEditor({
     // Keep the typed house number in the saved address even when the map only knows the street.
     setAddress(n ? address.trim() : h.label)
     setNoNumber(n ?? '')
-    moveTo(h, h.label + h.lat + h.lon)
+    moveTo({ lat: h.lat, lon: h.lon }, h.label + h.lat + h.lon)
     setHits(null)
     setTyped(false)
   }
