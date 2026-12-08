@@ -108,9 +108,15 @@ Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer
 - Testing on a real iPhone needs HTTPS. Until hosting exists, the options are dev mode with a self-signed certificate over the local network (Safari will warn) or desktop emulation only. Final iOS checks (install, current location, opening Waze and Google Maps) wait for hosting.
 - The public routing and search servers have no uptime guarantee.
 
-## Visual design (2026-12-07)
-- **Dark by default.** The background is graphite (`#0e0f12`) with a lighter surface layer. A light theme is available under Places → Settings, and the choice is saved as `stopwise.theme`. On the map, the dark theme gets its colours from a CSS filter on the OSM tiles, so no extra tile service is needed.
-- **One accent colour:** a calm blue (`#3d8bff` dark, `#1f6fea` light). It is used only for the route line, the stop markers, selected pickups and the single main action on each screen. Selected chips and stop nodes are tinted, not solid, so the screen stays quiet. Yellow was tried first and rejected by the owner (2026-12-07).
+## Visual design (updated 2026-12-08: Apple / iOS style)
+- **Dark by default.** iOS grouped backgrounds: black (`#000`) behind `#1c1c1e` cards in dark mode, and `#f2f2f7` behind white cards in light mode. A light theme is available under Places → Settings, and the choice is saved as `stopwise.theme`. On the map, the dark theme gets its colours from a CSS filter on the OSM tiles, so no extra tile service is needed.
+- **iOS system colours and components:**
+  - systemBlue (`#0a84ff` dark, `#007aff` light) for the route, stops, selected pickups and the main action.
+  - systemRed for the destination flag; switches are green when on.
+  - Inset grouped lists with hairline separators, large 34px titles, and small uppercase section headers.
+  - A translucent blurred tab bar, which turns solid under Reduce Transparency.
+  - Press feedback on touch-down.
+- **History:** the owner rejected yellow-on-black first, then graphite with a calm blue (both 2026-12-07).
 - **Route rail.** The Plan form and the stop list are drawn as the route itself: a vertical line linking a start ring, numbered blue stops and a flag at the destination. Map markers use the same symbols.
 - **Controls:** system font, iOS-style grouped lists, pickup chips, a switch, and our own SVG icons (no emoji). The main action sits above the tab bar.
 - **Address search:** limited to Israel's bounding box. When the typed house number isn't in OpenStreetMap, the result is tagged "street", the typed address is kept, and a note asks you to tap the map on the house or use "Use my current location". Tapping the map moves the pin.

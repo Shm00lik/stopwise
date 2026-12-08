@@ -1,0 +1,65 @@
+# Stopwise: start here
+
+Orientation for an agent joining this project. Read this first, then the two documents it points to.
+
+## What it is
+A personal PWA for one person (the owner) on an iPhone in Israel. You pick a start, up to 8 friends to pick up, and a destination. Stopwise finds the **exactly optimal** pickup order, shows the time at each stop, and hands each leg to Waze or Google Maps. Drive mode moves on to the next stop by itself when GPS shows you've arrived.
+
+- **Why it exists and who it's for:** [PRODUCT.md](PRODUCT.md)
+- **How it works (data, services, optimizer, screens, links, failures):** [docs/design.md](docs/design.md)
+- **Commands:** [README.md](README.md)
+
+## Rules from the owner (don't reopen these)
+- **Free, with no keys or accounts.** Use only public services: OSRM for routing, Photon for address search, OSM tiles. Respect their usage policies: no search-as-you-type against Nominatim, and light use only.
+- **No backend.** The app is static files, and all data lives in `localStorage` on the phone.
+- **Always leave now.** There is no planning for a later departure.
+- **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`.
+- **Hebrew (RTL) first, English second.** Every string goes in both dictionaries in `src/i18n.tsx`. Use CSS logical properties so RTL needs no separate styles.
+- **Dark mode by default.** Light mode is available in Places → Settings.
+- **Apple / iOS look** (2026-12-08): iOS system colours, inset grouped lists, large titles, a translucent tab bar. The owner rejected two earlier looks: yellow-on-black, then graphite with blue.
+- **Everything runs in Docker**, never on the host: tests, builds and servers.
+- **Mobile-first for iPhone Safari as an installed home-screen app.** Inputs must use ≥16px text, or iOS zooms in on focus. Respect safe-area insets.
+
+## Code map
+```
+src/core/        pure TS, no React; each module has a *.test.ts next to it
+  optimize.ts    bestOrder: brute-force pickup order over a duration matrix
+  plan.ts        planTrip: places → OSRM table → best order → route → Plan
+  osrm.ts        table + route calls, primary host with fallback
+  photon.ts      address search limited to Israel; missingNumber() flags hits without the typed house number
+  net.ts         fetch with timeout → NetError
+  store.ts       localStorage: places, last trip, active plan, export/import
+  times.ts       stop times from leg durations; rebase when driving starts or a stop is reached
+  geo.ts         distance, arrival check (100 m)
+  links.ts       Waze and Google Maps URLs
+src/screens/     PlanForm, Result, Drive, Places, PlaceEditor
+src/App.tsx      tab bar; screens are switched with React state (no router)
+src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin
+src/i18n.tsx     he/en dictionaries + t()
+src/theme.ts     dark/light, saved as stopwise.theme, applied before first render
+src/icons.tsx    our own SVG icons (no emoji, no icon library)
+src/index.css    all styles; design tokens at the top
+```
+
+## Running
+```
+docker compose run --rm --build test     # vitest
+docker compose run --rm --build build    # tsc + vite build
+docker compose up --build -d preview     # http://localhost:4173
+docker compose run --rm pwa-check        # service worker + offline, needs preview
+docker compose up -d tunnel              # public https link for the phone (trycloudflare)
+```
+- To test on the phone: start `preview` and `tunnel`, then look for the URL with `docker compose logs tunnel`.
+- The link changes whenever those containers restart. To ship a change and keep the same link, run `docker compose run --rm build`: preview serves the new `dist` from the shared folder without a restart.
+
+## Known limits and gotchas
+- **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.
+- **Background arrival:** iOS freezes PWAs in the background, so arrival is only detected while Stopwise is on screen.
+- **Dark map:** comes from a CSS filter on `.leaflet-tile-pane`, not a second tile service.
+- **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, and the translucent tab bar.
+- **No real hosting yet:** the Cloudflare quick tunnel is temporary.
+
+## Working here
+- Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew and dark mode.
+- Git: `main` on GitHub (`Shm00lik/stopwise`). Make one small, meaningful commit per change, using Conventional Commit messages (`feat:`, `fix:`, `style:`, `build:`, `docs:`).
+- When an owner decision changes, update this file and `docs/design.md` in the same commit.
