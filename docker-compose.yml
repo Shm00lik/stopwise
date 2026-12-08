@@ -1,0 +1,35 @@
+# All tests, builds and servers run here, never on the host.
+# Usage: docker compose run --rm --build test | build ; docker compose up --build dev | preview
+x-app: &app
+  build: .
+  volumes:
+    - .:/app
+    - /app/node_modules # keep the container's Linux node_modules, not the host's
+
+services:
+  test:
+    <<: *app
+    command: npx vitest run
+  build:
+    <<: *app
+    command: npm run build
+  dev:
+    <<: *app
+    command: npm run dev -- --host 0.0.0.0
+    ports: ["5173:5173"]
+  preview:
+    <<: *app
+    command: sh -c "npm run build && npx vite preview --host 0.0.0.0 --port 4173"
+    ports: ["4173:4173"]
+  pwa-check: # needs preview running
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    working_dir: /work
+    volumes: ["./scripts:/work/scripts:ro"]
+    command: sh -c "npm i --silent --no-save playwright@1.49.1 && node scripts/pwa-check.mjs"
+    network_mode: "service:preview"
+    depends_on: [preview]
+  tunnel: # temporary public https link to preview, for testing on the phone; no account
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://localhost:4173
+    network_mode: "service:preview"
+    depends_on: [preview]
