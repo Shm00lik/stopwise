@@ -1,0 +1,43 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+One person (the owner), on an iPhone, in Israel, inside one city. They plan a drive that picks up several friends and ends at a destination. They plan it right before leaving, often standing by the car, and use drive mode in the car, by day and at night.
+
+## Product Purpose
+Stopwise turns "who do I pick up first?" into the provably fastest order and the expected time at every stop. Then it hands each leg to Waze or Google Maps. Success means planning in under 30 seconds and never guessing the order again.
+
+## Positioning
+The pickup order is exactly optimal: it checks every possible order instead of going to the nearest stop first. It is private, with your places stored only on your phone, and it runs entirely on free public OpenStreetMap services.
+
+## Operating Context
+- Installed to the iPhone Home Screen.
+- Used one-handed, in a hurry, sometimes in a dark car.
+- Hands off to Waze or Google Maps, and iOS may freeze Stopwise in the background.
+- Hebrew (RTL) first, with English available.
+
+## Capabilities and Constraints
+- Saved places (name, address and map pin).
+- Plan: start (current location or a place), up to 8 pickups, and a destination, always leaving now.
+- Result: a map, the route, and the time at each stop.
+- Drive mode moves to the next stop automatically while Stopwise is on screen.
+- Free and keyless: OSRM, Photon, and OpenStreetMap tiles. There is no backend and no account.
+- Many Israeli house numbers are missing from OpenStreetMap, so you place the exact pin yourself.
+- Dark mode is the default (owner decision, 2026-12-07).
+
+## Brand Commitments
+Name: Stopwise. No logo beyond the generated app icon.
+
+## Evidence on Hand
+None. Never invent claims, users or reviews.
+
+## Product Principles
+- Fewest taps from opening the app to driving.
+- Readable at a glance in a car, in daylight or at night.
+- Fail plainly: when a free service is down, say so and say what to do.
+- Your data stays on the phone.
