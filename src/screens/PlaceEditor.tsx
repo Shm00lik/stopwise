@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import { missingNumber, searchAddress, type Hit } from '../core/photon'
+import type { Place } from '../core/store'
+import { useLang } from '../i18n'
+import { Icon } from '../icons'
+import { MapView } from '../MapView'
+import { here } from './PlanForm'
+
+export function PlaceEditor({
+  place,
+  near,
+  onSave,
+  onDelete,
+  onCancel,
+}: {
+  place: Place | null
+  near?: { lat: number; lon: number }
+  onSave: (p: Place) => void
+  onDelete?: () => void
+  onCancel: () => void
+}) {
+  const { t, lang } = useLang()
+  const [name, setName] = useState(place?.name ?? '')
+  const [address, setAddress] = useState(place?.address ?? '')
+  const [pos, setPos] = useState(place ? { lat: place.lat, lon: place.lon } : null)
+  const [fitKey, setFitKey] = useState('initial')
+  const [hits, setHits] = useState<Hit[] | null>(null)
+  const [msg, setMsg] = useState('')
+  const [typed, setTyped] = useState(false)
+  const [noNumber, setNoNumber] = useState('')
+  const [locating, setLocating] = useState(false)
+
+  useEffect(() => {
+    if (!typed || address.trim().length < 3) return setHits(null)
+    let live = true
+    const id = setTimeout(() => {
+      searchAddress(address, lang, near)
+        .then((h) => {
+          if (!live) return
+          setHits(h)
+          setMsg(h.length ? '' : t('noResults'))
+        })
+        .catch(() => live && setMsg(t('searchFailed')))
+    }, 400) // Photon fair use: wait for typing to pause
+    return () => {
+      live = false
+      clearTimeout(id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address, typed])
+
+  const moveTo = (p: { lat: number; lon: number }, key: string) => {
+    setPos(p)
+    setFitKey(key)
+  }
+
+  const pick = (h: Hit) => {
+    const n = missingNumber(address, h)
+    // Keep the typed house number in the saved address even when the map only knows the street.
+    setAddress(n ? address.trim() : h.label)
+    setNoNumber(n ?? '')
+    moveTo(h, h.label + h.lat + h.lon)
+    setHits(null)
+    setTyped(false)
+  }
+
+  const useHere = async () => {
+    setLocating(true)
+    try {
+      const { coords } = await here()
+      moveTo({ lat: coords.latitude, lon: coords.longitude }, 'here' + coords.latitude)
+      setNoNumber('')
+    } catch {
+      setMsg(t('locDenied'))
+    } finally {
+      setLocating(false)
+    }
+  }
+
+  return (
+    <section className="screen">
+      <div className="top">
+        <button className="btn ghost" onClick={onCancel}>
+          {t('cancel')}
+        </button>
+        <button
+          className="btn ghost"
+          style={{ fontWeight: 700 }}
+          disabled={!name.trim() || !pos}
+          onClick={() => pos && onSave({ id: place?.id ?? crypto.randomUUID(), name: name.trim(), address: address.trim(), ...pos })}
+        >
+          {t('save')}
+        </button>
+      </div>
+      <h1>{place ? t('editPlace') : t('addPlace')}</h1>
+      <label className="field">
+        <span>{t('name')}</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePh')} autoFocus={!place} />
+      </label>
+      <label className="field">
+        <span>{t('address')}</span>
+        <input
+          type="search"
+          enterKeyHint="search"
+          value={address}
+          placeholder={t('addressPh')}
+          onChange={(e) => {
+            setAddress(e.target.value)
+            setTyped(true)
+            setMsg('')
+          }}
+        />
+      </label>
+      {hits && hits.length > 0 && (
+        <ul className="group hits" role="listbox">
+          {hits.map((h, i) => (
+            <li key={i}>
+              <button type="button" className="cell" onClick={() => pick(h)}>
+                <span className="lead">
+                  <Icon name="pin" size={20} />
+                </span>
+                <span className="grow">{h.label}</span>
+                {missingNumber(address, h) && <em>{t('street')}</em>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {msg && <p className="hint">{msg}</p>}
+      <button className="btn" disabled={locating} onClick={useHere}>
+        <Icon name="locate" />
+        {locating ? t('locating') : t('useHere')}
+      </button>
+      {noNumber && (
+        <p className="note">
+          <Icon name="pin" size={20} />
+          <span>{t('noNumber', { n: noNumber })}</span>
+        </p>
+      )}
+      {pos && (
+        <>
+          <MapView className="map rounded" points={[pos]} onDrag={setPos} fitKey={fitKey} />
+          {!noNumber && <p className="hint">{t('pinHint')}</p>}
+        </>
+      )}
+      {onDelete && (
+        <button className="btn danger" onClick={() => confirm(t('confirmDelete', { name: place!.name })) && onDelete()}>
+          {t('delete')}
+        </button>
+      )}
+    </section>
+  )
+}
