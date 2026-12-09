@@ -48,9 +48,9 @@ docker compose run --rm --build build    # tsc + vite build
 docker compose up --build -d preview     # http://localhost:4173
 docker compose run --rm pwa-check        # service worker + offline, needs preview
 docker compose run --rm e2e              # Playwright user flows (iPhone WebKit + Android Chromium), needs preview
-docker compose up -d tunnel              # public https link for the phone (trycloudflare)
+docker compose up -d tunnel              # public https link for the phone: ONLY when the owner asks
 ```
-- To test on the phone: start `preview` and `tunnel`, then look for the URL with `docker compose logs tunnel`.
+- **Don't start the tunnel unless the owner asks for it** (owner decision, 2026-12-10). By default run only the app locally in Docker (`preview` or `dev`). When asked, start `tunnel` and find the URL with `docker compose logs tunnel`.
 - The link changes whenever those containers restart. To ship a change and keep the same link, run `docker compose run --rm build`: preview serves the new `dist` from the shared folder without a restart.
 
 ## Known limits and gotchas
