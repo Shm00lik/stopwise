@@ -47,7 +47,8 @@ export function MapView({
   return (
     // Leaflet's controls assume LTR; keep the map itself LTR inside the RTL page.
     <div className={className} dir="ltr">
-      <MapContainer center={[32.08, 34.78]} zoom={13} zoomControl={false} style={{ height: '100%' }}>
+      {/* Without a pin to move, one finger scrolls the page instead of panning the map; pinch still zooms. */}
+      <MapContainer center={[32.08, 34.78]} zoom={13} zoomControl={false} dragging={!!onDrag} style={{ height: '100%' }}>
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

@@ -116,6 +116,7 @@ Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer
   - Inset grouped lists with hairline separators, large 34px titles, and small uppercase section headers.
   - A translucent blurred tab bar, which turns solid under Reduce Transparency.
   - Press feedback on touch-down.
+- **Result map** (2026-12-10): a rounded card under the top edge, not edge to edge. With no pin to move, one finger scrolls the page instead of panning the map; pinch still zooms. The place editor's map still pans.
 - **History:** the owner rejected yellow-on-black first, then graphite with a calm blue (both 2026-12-07).
 - **Route rail.** The Plan form and the stop list are drawn as the route itself: a vertical line linking a start ring, numbered blue stops and a flag at the destination. Map markers use the same symbols.
 - **Controls:** system font, iOS-style grouped lists, pickup chips, a switch, and our own SVG icons (no emoji). The main action sits above the tab bar.

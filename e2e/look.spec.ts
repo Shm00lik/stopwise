@@ -53,3 +53,18 @@ for (const lang of ['en', 'he'] as const) {
     await check('place editor')
   })
 }
+
+test('the result map is a card below the top edge, and a swipe on it scrolls the page', async ({ page }) => {
+  await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
+  await cta(page).click()
+  const map = page.locator('.leaflet-container')
+  await expect(map).toBeVisible()
+  expect((await map.boundingBox())!.y).toBeGreaterThan(0)
+  // touch-action decides who gets a one-finger swipe: 'none' means the map pans and the page doesn't scroll.
+  expect(await map.evaluate((e) => getComputedStyle(e).touchAction)).not.toBe('none')
+
+  // The place editor still pans, so the pin can be moved to the house.
+  await tab(page, 'Places').click()
+  await page.locator('.place-row .cell').first().click()
+  expect(await page.locator('.leaflet-container').evaluate((e) => getComputedStyle(e).touchAction)).toBe('none')
+})

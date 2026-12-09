@@ -194,7 +194,6 @@ select {
 .stops .current time { color: var(--accent); font-weight: 600; }
 
 /* ---------- result ---------- */
-.full-bleed { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))); }
 .summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px; background: var(--surface); border-radius: 12px; }
 .summary .hint { padding-inline: 0; }
 .summary .arrive { display: flex; flex-direction: column; gap: 2px; }

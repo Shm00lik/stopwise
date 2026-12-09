@@ -30,12 +30,11 @@ export function Result({ plan, onDrive, onEdit }: { plan: Plan; onDrive: () => v
   const last = plan.stops.length - 1
   return (
     <section className="screen">
-      <div className="full-bleed" style={{ marginBlockStart: -12 }}>
-        <MapView
-          points={plan.stops.map((s, i) => ({ ...s, label: i === 0 ? 'start' : i === last ? 'dest' : String(i) }))}
-          line={plan.geometry}
-        />
-      </div>
+      <MapView
+        className="map rounded"
+        points={plan.stops.map((s, i) => ({ ...s, label: i === 0 ? 'start' : i === last ? 'dest' : String(i) }))}
+        line={plan.geometry}
+      />
       <div className="summary">
         <div className="arrive">
           <span className="hint">{t('arrival')}</span>
