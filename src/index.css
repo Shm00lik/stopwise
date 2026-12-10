@@ -1,6 +1,5 @@
 /* Stopwise: iOS look. System colours, grouped lists, translucent tab bar, SF type scale. */
-:root,
-[data-theme='dark'] {
+:root {
   color-scheme: dark;
   --bg: #000000;            /* systemGroupedBackground */
   --surface: #1c1c1e;       /* secondarySystemGroupedBackground */
@@ -20,27 +19,6 @@
   --ok-soft: #30d15826;
   --bar: #1c1c1ebf;         /* chrome material */
   --shadow: 0 6px 20px #00000080;
-}
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f2f2f7;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --fill: #7676801f;
-  --pressed: #d1d1d6;
-  --line: #3c3c434a;
-  --text: #000000;
-  --muted: #3c3c4399;
-  --faint: #3c3c434d;
-  --accent: #007aff;
-  --accent-ink: #007aff;
-  --accent-soft: #007aff1f;
-  --on-accent: #ffffff;
-  --danger: #ff3b30;
-  --ok: #34c759;
-  --ok-soft: #34c75926;
-  --bar: #f9f9f9cc;
-  --shadow: 0 6px 20px #0000001f;
 }
 
 :root {
@@ -239,7 +217,7 @@ select {
 .map { block-size: 44dvh; min-block-size: 260px; overflow: hidden; background: var(--surface); }
 .map.rounded { border-radius: 12px; block-size: 36dvh; }
 .leaflet-container { background: var(--surface); font: inherit; }
-[data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.3); }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.3); }
 .leaflet-control-attribution { background: color-mix(in srgb, var(--bg) 70%, transparent) !important; color: var(--muted) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: var(--muted) !important; }
 .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; }

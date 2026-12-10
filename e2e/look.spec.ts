@@ -1,4 +1,4 @@
-// Language, theme and phone layout: what the owner sees, in both languages and both themes.
+// Language and phone layout: what the owner sees, in both languages.
 import { all, cta, expect, seed, tab, test } from './fixtures'
 
 test('Hebrew is right-to-left everywhere and stays chosen after reopening', async ({ page }) => {
@@ -10,18 +10,6 @@ test('Hebrew is right-to-left everywhere and stays chosen after reopening', asyn
   await page.reload()
   await expect(page.getByRole('heading', { name: 'תכנון' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'he')
-})
-
-test('dark by default; light mode sticks after reopening', async ({ page }) => {
-  await seed(page, { places: all() })
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)')
-  await tab(page, 'Places').click()
-  await page.getByRole('switch', { name: 'Dark mode' }).click()
-  await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(242, 242, 247)')
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f2f2f7')
 })
 
 for (const lang of ['en', 'he'] as const) {
