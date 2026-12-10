@@ -25,11 +25,22 @@ function TapToMove({ onPick }: { onPick: (p: LatLon) => void }) {
 
 function Fit({ points, line, fitKey }: { points: Pt[]; line?: [number, number][]; fitKey: string }) {
   const map = useMap()
-  useEffect(() => {
+  const fit = () => {
     const all: [number, number][] = [...points.map((p) => [p.lat, p.lon] as [number, number]), ...(line ?? [])]
     if (all.length === 1) map.setView(all[0], 17)
     else if (all.length) map.fitBounds(all, { padding: [36, 36] })
-  }, [fitKey]) // refit only when the caller says the view should change, not on every drag
+  }
+  useEffect(fit, [fitKey]) // refit only when the caller says the view should change, not on every drag
+  useEffect(() => {
+    // The card can get its size after the map mounts: reload tiles and refit. jsdom has no ResizeObserver.
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize()
+      fit()
+    })
+    ro.observe(map.getContainer())
+    return () => ro.disconnect()
+  }, [fitKey])
   return null
 }
 
