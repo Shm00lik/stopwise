@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { friendColor, initial } from '../core/friends'
 import { NetError } from '../core/net'
 import { MAX_PICKUPS } from '../core/optimize'
 import { NoRouteError, planTrip } from '../core/plan'
@@ -22,7 +23,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
   const [err, setErr] = useState('')
   const set = (patch: Partial<Trip>) => setTrip({ ...trip, ...patch })
   const byId = (id: string) => places.find((p) => p.id === id)!
-  const stop = (p: Place): Stop => ({ name: p.name, lat: p.lat, lon: p.lon })
+  const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon })
 
   const toggle = (id: string) =>
     set({ pickupIds: trip.pickupIds.includes(id) ? trip.pickupIds.filter((x) => x !== id) : [...trip.pickupIds, id] })
@@ -59,80 +60,70 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
 
   return (
     <section className="screen">
-      <div className="top">
-        <h1>{t('plan')}</h1>
+      <h1>{t('planTitle')}</h1>
+      <label className="pill">
+        <small>{t('start')}</small>
+        <select
+          value={trip.startId}
+          onChange={(e) => set({ startId: e.target.value, pickupIds: trip.pickupIds.filter((id) => id !== e.target.value) })}
+        >
+          <option value="here">{t('here')}</option>
+          {places.map((p) => (
+            <option key={p.id} value={p.id} disabled={p.id === trip.destId}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <Icon name="down" size={22} />
+      </label>
+
+      <div className="field" role="group" aria-label={t('pickups')}>
+        {places.length > 6 && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} />}
+        <div className="faces">
+          {shown.map((p) => {
+            const on = trip.pickupIds.includes(p.id)
+            const off = p.id === trip.startId || p.id === trip.destId || (full && !on)
+            return (
+              <button key={p.id} className="f" style={{ '--c': friendColor(p.id) } as CSSProperties} aria-pressed={on} disabled={off} onClick={() => toggle(p.id)}>
+                {on && (
+                  <span className="ok">
+                    <Icon name="check" size={17} />
+                  </span>
+                )}
+                <span className="face" aria-hidden="true">
+                  {initial(p.name)}
+                </span>
+                {p.name}
+              </button>
+            )
+          })}
+        </div>
+        {full && <p className="hint">{t('maxPickups', { n: MAX_PICKUPS })}</p>}
       </div>
-      {/* The form is drawn as the route itself: start → pickups → destination. */}
-      <ol className="rail">
-        <li>
-          <span className="node start" />
-          <label className="field">
-            <span>{t('start')}</span>
-            <select
-              value={trip.startId}
-              onChange={(e) => set({ startId: e.target.value, pickupIds: trip.pickupIds.filter((id) => id !== e.target.value) })}
-            >
-              <option value="here">{t('here')}</option>
-              {places.map((p) => (
-                <option key={p.id} value={p.id} disabled={p.id === trip.destId}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </li>
 
-        <li>
-          <span className="node stop">{trip.pickupIds.length || ''}</span>
-          <div className="field" role="group" aria-label={t('pickups')}>
-            <span>
-              {t('pickups')} {trip.pickupIds.length > 0 && <span className="count">· {trip.pickupIds.length}</span>}
-            </span>
-            {places.length > 6 && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} />}
-            <div className="chips">
-              {shown.map((p) => {
-                const on = trip.pickupIds.includes(p.id)
-                const off = p.id === trip.startId || p.id === trip.destId || (full && !on)
-                return (
-                  <button key={p.id} className="chip" aria-pressed={on} disabled={off} onClick={() => toggle(p.id)}>
-                    {on && <Icon name="check" size={18} />}
-                    {p.name}
-                  </button>
-                )
-              })}
-            </div>
-            {full && <p className="hint">{t('maxPickups', { n: MAX_PICKUPS })}</p>}
-          </div>
-        </li>
-
-        <li>
-          <span className="node dest">
-            <Icon name="flag" size={16} />
-          </span>
-          <label className="field">
-            <span>{t('destination')}</span>
-            <select
-              value={trip.destId}
-              onChange={(e) =>
-                set({
-                  destId: e.target.value,
-                  pickupIds: trip.pickupIds.filter((id) => id !== e.target.value),
-                  startId: trip.startId === e.target.value ? 'here' : trip.startId,
-                })
-              }
-            >
-              <option value="" disabled>
-                {t('choose')}
-              </option>
-              {places.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </li>
-      </ol>
+      <label className="pill">
+        <small>{t('destination')}</small>
+        <select
+          value={trip.destId}
+          onChange={(e) =>
+            set({
+              destId: e.target.value,
+              pickupIds: trip.pickupIds.filter((id) => id !== e.target.value),
+              startId: trip.startId === e.target.value ? 'here' : trip.startId,
+            })
+          }
+        >
+          <option value="" disabled>
+            {t('choose')}
+          </option>
+          {places.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <Icon name="down" size={22} />
+      </label>
 
       {err && (
         <p className="error" role="alert">
@@ -141,6 +132,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
       )}
       <div className="cta">
         <button className="btn primary big wide" disabled={!canPlan} onClick={go}>
+          {!busy && <Icon name="route" />}
           {busy || (err ? t('retry') : t('planBtn'))}
         </button>
       </div>

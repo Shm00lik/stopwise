@@ -8,7 +8,7 @@ test('Hebrew is right-to-left everywhere and stays chosen after reopening', asyn
   await expect(page.getByRole('heading', { name: 'מקומות' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'תכנון' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'את מי אוספים?' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'he')
 })
 

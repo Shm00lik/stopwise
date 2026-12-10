@@ -62,11 +62,11 @@ function Shell() {
       {screen !== 'drive' && (
         <nav className="tabs">
           <button aria-current={screen === 'plan' || screen === 'result'} onClick={() => setScreen(plan ? 'result' : 'plan')}>
-            <Icon name="route" size={24} />
+            <Icon name="route" />
             {t('plan')}
           </button>
           <button aria-current={screen === 'places'} onClick={() => setScreen('places')}>
-            <Icon name="pin" size={24} />
+            <Icon name="people" />
             {t('places')}
           </button>
         </nav>

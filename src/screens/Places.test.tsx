@@ -197,7 +197,7 @@ describe('settings', () => {
     expect(stored('lang')).toBe('he')
     unmount()
     openApp()
-    expect(screen.getByRole('heading', { name: 'תכנון' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'את מי אוספים?' })).toBeTruthy()
   })
 
 })

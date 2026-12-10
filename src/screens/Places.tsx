@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { friendColor, initial } from '../core/friends'
 import { exportJson, parseImport, type Place } from '../core/store'
 import { useLang } from '../i18n'
 import { Icon } from '../icons'
@@ -85,6 +86,9 @@ export function Places({ places, setPlaces }: { places: Place[]; setPlaces: (p: 
           {shown.map(({ p, i }) => (
             <li key={p.id} className="place-row">
               <button className="cell" onClick={() => setEditing(p)}>
+                <span className="mini" style={{ '--c': friendColor(p.id) } as CSSProperties} aria-hidden="true">
+                  {initial(p.name)}
+                </span>
                 <span className="grow">
                   <b>{p.name}</b>
                   <small>{p.address}</small>

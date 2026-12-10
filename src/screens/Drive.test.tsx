@@ -24,7 +24,8 @@ const plan = (over: Partial<Plan> = {}): Plan => ({
 })
 
 const heading = () => document.querySelector('h1.next')?.textContent
-const progress = () => document.querySelector('.drive .progress')?.textContent
+const progress = () => document.querySelector('.hero > p')?.textContent
+const strip = () => [...document.querySelectorAll('.strip .mini')].map((e) => ['done', 'cur'].find((c) => e.classList.contains(c)) ?? '')
 const eta = () => document.querySelector('.drive .eta b')?.textContent
 const btn = (name: string | RegExp) => screen.getByRole('button', { name })
 const saved = () => stored<Plan>('activePlan')
@@ -45,7 +46,7 @@ describe('starting', () => {
   it('switches to drive mode on the first pickup and hides the tab bar', async () => {
     await startDriving()
     expect(heading()).toBe('Avi')
-    expect(progress()).toBe('Stop 1 of 2')
+    expect(progress()).toBe('Picking up')
     expect(eta()).toBe('17:10')
     expect(document.querySelector('nav.tabs')).toBeNull()
     expect(screen.getByText(/Keep Stopwise open/)).toBeTruthy()
@@ -76,28 +77,27 @@ describe('starting', () => {
 describe('moving through the stops by hand', () => {
   it('goes stop by stop with Next, then Done returns to planning and forgets the trip', async () => {
     const { user } = await startDriving()
-    await user.click(btn('Next stop'))
-    expect([heading(), progress()]).toEqual(['Dana', 'Stop 2 of 2'])
-    await user.click(btn('Next stop'))
+    await user.click(btn(/^Picked up/))
+    expect([heading(), progress()]).toEqual(['Dana', 'Picking up'])
+    await user.click(btn(/^Picked up/))
     expect([heading(), progress()]).toEqual(['Gym', 'Destination'])
-    expect(screen.queryByRole('button', { name: 'Next stop' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Picked up/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'End trip' })).toBeNull()
     await user.click(btn('Done'))
-    expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
     expect(saved()).toBeNull()
   })
 
-  it('marks passed stops and the current one in the list', async () => {
+  it('marks passed stops and the current one in the progress strip', async () => {
     const { user } = await startDriving()
-    await user.click(btn('Next stop'))
-    const rows = [...document.querySelectorAll('.stops > li')].map((li) => li.className)
-    expect(rows).toEqual(['past', 'past', 'current', ''])
+    await user.click(btn(/^Picked up/))
+    expect(strip()).toEqual(['done', 'cur', ''])
   })
 
   it('re-times the rest of the trip from when you really reach a stop', async () => {
     const { user } = await startDriving()
     vi.setSystemTime(NOW + 15 * MIN) // reached Avi 5 minutes late
-    await user.click(btn('Next stop'))
+    await user.click(btn(/^Picked up/))
     expect(times()).toEqual(['17:15', '17:25', '17:35'])
     expect(eta()).toBe('17:25')
   })
@@ -106,7 +106,7 @@ describe('moving through the stops by hand', () => {
     const { user, gps } = await startDriving()
     expect(gps.watching()).toBe(1)
     await user.click(btn('End trip'))
-    expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
     expect(saved()).toBeNull()
     expect(gps.watching()).toBe(0) // stops watching GPS
   })
@@ -156,7 +156,7 @@ describe('arriving by GPS', () => {
 
   it('also counts a manual Next towards the one-minute wait', async () => {
     const { user, gps } = await startDriving()
-    await user.click(btn('Next stop'))
+    await user.click(btn(/^Picked up/))
     gps.move(P.dana)
     expect(heading()).toBe('Dana')
   })
@@ -184,7 +184,7 @@ describe('handing off to navigation apps', () => {
     const { user } = await startDriving()
     await user.click(btn('Waze'))
     vi.mocked(openNav).mockClear()
-    await user.click(btn('Next stop'))
+    await user.click(btn(/^Picked up/))
     expect(openNav).not.toHaveBeenCalled()
   })
 })
@@ -195,21 +195,21 @@ describe('reopening the app', () => {
     seed({ places: all(), plan: plan({ driving: true, step: 2 }) })
     fakeGps()
     openApp()
-    expect([heading(), progress()]).toEqual(['Dana', 'Stop 2 of 2'])
+    expect([heading(), progress()]).toEqual(['Dana', 'Picking up'])
   })
 
   it('shows the result, not drive mode, for a plan that was never started', () => {
     clockAt(new Date(NOW + 15 * MIN))
     seed({ places: all(), plan: plan() })
     openApp()
-    expect(screen.getByText('Arrive')).toBeTruthy()
+    expect(screen.getByText(/^At .* by$/)).toBeTruthy()
   })
 
   it("drops yesterday's plan (older than 12 hours) and opens the form", () => {
     clockAt(new Date(NOW + 13 * 60 * MIN))
     seed({ places: all(), plan: plan({ driving: true }) })
     openApp()
-    expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
   })
 
   it('keeps drive mode working after the places it came from are deleted', () => {
@@ -228,9 +228,9 @@ describe('in Hebrew', () => {
     fakeGps()
     const { user } = openApp()
     expect(document.documentElement.dir).toBe('rtl')
-    expect(progress()).toBe('עצירה 1 מתוך 2')
-    await user.click(btn('לעצירה הבאה'))
-    await user.click(btn('לעצירה הבאה'))
+    expect(progress()).toBe('אוספים את')
+    await user.click(btn(/^אספנו את/))
+    await user.click(btn(/^אספנו את/))
     expect(progress()).toBe('יעד')
     expect(btn('סיום')).toBeTruthy()
   })

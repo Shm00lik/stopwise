@@ -25,7 +25,7 @@ test('first run: add friends by searching, fix a pin on the map, and they are st
   const before = await page.locator('.leaflet-marker-icon').boundingBox()
   await page.locator('.leaflet-container').scrollIntoViewIfNeeded() // scroll down to the map, as you would on the phone
   const map = (await page.locator('.leaflet-container').boundingBox())!
-  await page.touchscreen.tap(map.x + map.width / 2 + 60, map.y + map.height / 2 + 40) // a finger, like on the phone
+  await page.touchscreen.tap(map.x + map.width / 2 + 60, map.y + map.height / 2 - 60) // a finger, like on the phone; above the floating tab bar
   await expect.poll(async () => (await page.locator('.leaflet-marker-icon').boundingBox())?.x).not.toBe(before?.x)
   await page.getByRole('button', { name: 'Save' }).click()
 
@@ -46,7 +46,7 @@ test('first run: add friends by searching, fix a pin on the map, and they are st
   expect(fakes.requests.filter((u) => u.includes('photon')).length).toBeLessThanOrEqual(3)
 
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Plan' })).toBeVisible() // with places saved, the app opens on Plan
+  await expect(page.getByRole('heading', { name: 'Who are you picking up?' })).toBeVisible() // with places saved, the app opens on Plan
   await tab(page, 'Places').click()
   await expect(page.locator('.place-row b')).toHaveText(['Yael', 'Gym'])
 })

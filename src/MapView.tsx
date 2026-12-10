@@ -4,16 +4,18 @@ import { useEffect } from 'react'
 import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import type { LatLon } from './core/links'
 
-/** label: 'start' | 'dest' | a stop number; none = a single place being edited */
-type Pt = LatLon & { label?: string }
+/** label: 'start' | 'dest' | a stop number; none = a single place being edited. color + initial: a friend's face. */
+type Pt = LatLon & { label?: string; color?: string; initial?: string }
 
-const FLAG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'
+const PIN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 21.5c-1 0-7.5-6-7.5-11.5a7.5 7.5 0 0 1 15 0c0 5.5-6.5 11.5-7.5 11.5ZM12 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"/></svg>'
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
-const pin = (label?: string) => {
-  const kind = label === 'start' || label === 'dest' ? label : ''
-  const size = kind === 'start' ? 24 : kind === 'dest' ? 34 : 30
-  const inner = kind === 'dest' ? FLAG : kind === 'start' ? '' : (label ?? '')
-  return L.divIcon({ className: 'mk-wrap', html: `<div class="mk ${kind}">${inner}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
+const pin = (p: Pt) => {
+  const kind = p.label === 'start' || p.label === 'dest' ? p.label : ''
+  const size = kind === 'start' ? 24 : kind === 'dest' ? 34 : 32
+  const inner = kind === 'dest' ? PIN : kind === 'start' ? '' : esc(p.initial ?? p.label ?? '')
+  const style = p.color ? ` style="background:${p.color}"` : ''
+  return L.divIcon({ className: 'mk-wrap', html: `<div class="mk ${kind}"${style}>${inner}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
 }
 
 function TapToMove({ onPick }: { onPick: (p: LatLon) => void }) {
@@ -54,14 +56,14 @@ export function MapView({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           maxZoom={19}
         />
-        {line && <Polyline positions={line} pathOptions={{ color: '#0050b3', weight: 9, opacity: 0.45 }} />}
-        {line && <Polyline positions={line} pathOptions={{ color: '#0a84ff', weight: 6 }} />}
+        {line && <Polyline positions={line} pathOptions={{ color: '#17182e', weight: 10, opacity: 0.9 }} />}
+        {line && <Polyline positions={line} pathOptions={{ color: '#ffffff', weight: 5 }} />}
         {onDrag && <TapToMove onPick={onDrag} />}
         {points.map((p, i) => (
           <Marker
             key={i}
             position={[p.lat, p.lon]}
-            icon={pin(p.label)}
+            icon={pin(p)}
             draggable={!!onDrag}
             eventHandlers={onDrag && { dragend: (e) => onDrag({ lat: e.target.getLatLng().lat, lon: e.target.getLatLng().lng }) }}
           />

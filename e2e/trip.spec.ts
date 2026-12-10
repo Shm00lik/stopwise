@@ -7,10 +7,10 @@ test('plan the optimal pickup order and drive it to the end', async ({ page, con
   await page.clock.setFixedTime(FIVE_PM)
   await seed(page, { places: all() })
 
-  await page.getByRole('combobox', { name: 'Start' }).selectOption('home')
+  await page.getByRole('combobox', { name: 'From' }).selectOption('home')
   await page.getByRole('button', { name: 'Dana', exact: true }).click()
   await page.getByRole('button', { name: 'Avi', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Destination' }).selectOption('gym')
+  await page.getByRole('combobox', { name: 'To' }).selectOption('gym')
   await cta(page).click()
 
   // Result: Avi before Dana even though Dana is nearer, with times and the route on the map.
@@ -19,23 +19,23 @@ test('plan the optimal pickup order and drive it to the end', async ({ page, con
   await expect(page.locator('.clock')).toHaveText('17:30')
   await expect(page.getByText('30 min')).toBeVisible()
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(4)
-  await expect(page.locator('.mk')).toHaveText(['', '1', '2', ''])
+  await expect(page.locator('.mk')).toHaveText(['', 'A', 'D', ''])
   await expect(page.locator('.leaflet-overlay-pane path')).toHaveCount(2) // route line + its casing
 
   await page.getByRole('button', { name: 'Start driving' }).click()
   await expect(page.locator('nav.tabs')).toHaveCount(0)
   await expect(page.locator('h1.next')).toHaveText('Avi')
-  await expect(page.locator('.progress')).toHaveText('Stop 1 of 2')
+  await expect(page.locator('.hero > p').first()).toHaveText('Picking up')
 
   // GPS reaches Avi: drive mode moves on by itself.
   await context.setGeolocation({ latitude: P.avi.lat, longitude: P.avi.lon, accuracy: 10 })
   await expect(page.getByRole('status')).toHaveText('Arrived at Avi')
   await expect(page.locator('h1.next')).toHaveText('Dana')
 
-  await page.getByRole('button', { name: 'Next stop' }).click()
-  await expect(page.locator('.progress')).toHaveText('Destination')
+  await page.getByRole('button', { name: /^Picked up/ }).click()
+  await expect(page.locator('.hero > p').first()).toHaveText('Destination')
   await page.getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByRole('heading', { name: 'Plan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Who are you picking up?' })).toBeVisible()
   expect(await saved(page, 'activePlan')).toBeNull()
 })
 
@@ -43,7 +43,7 @@ test('hand off to Waze, come back after iOS closed the app, and carry on at the 
   await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
   await cta(page).click() // last trip is prefilled
   await page.getByRole('button', { name: 'Start driving' }).click()
-  await page.getByRole('button', { name: 'Next stop' }).click()
+  await page.getByRole('button', { name: /^Picked up/ }).click()
   await expect(page.locator('h1.next')).toHaveText('Dana')
 
   await page.locator('.drive .row').getByRole('button', { name: 'Waze' }).click()
@@ -51,7 +51,7 @@ test('hand off to Waze, come back after iOS closed the app, and carry on at the 
 
   await page.goBack() // the app starts from scratch, like iOS reopening a killed PWA
   await expect(page.locator('h1.next')).toHaveText('Dana')
-  await expect(page.locator('.progress')).toHaveText('Stop 2 of 2')
+  await expect(page.locator('.hero > p').first()).toHaveText('Picking up')
   expect((await saved<{ navApp: string }>(page, 'activePlan')).navApp).toBe('waze')
 })
 
@@ -69,7 +69,7 @@ test('open the whole route in Google Maps from the result', async ({ page }) => 
 test('plan from the current location', async ({ page }) => {
   await seed(page, { places: all() })
   await page.getByRole('button', { name: 'Noa', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Destination' }).selectOption('gym')
+  await page.getByRole('combobox', { name: 'To' }).selectOption('gym')
   await cta(page).click()
   await expect(page.locator('.stops .sname')).toHaveText(['Start', 'Noa', 'Gym'])
 })
@@ -89,10 +89,10 @@ test('without location permission it asks for a start place instead', async ({ p
   await context.clearPermissions()
   await seed(page, { places: all() })
   await page.getByRole('button', { name: 'Avi', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Destination' }).selectOption('gym')
+  await page.getByRole('combobox', { name: 'To' }).selectOption('gym')
   await cta(page).click()
   await expect(page.getByRole('alert')).toHaveText("Couldn't get your location. Pick a start place instead.", { timeout: 15_000 })
-  await expect(page.getByRole('combobox', { name: 'Start' })).toHaveValue('home')
+  await expect(page.getByRole('combobox', { name: 'From' })).toHaveValue('home')
   await cta(page).click()
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Gym'])
 })
@@ -100,7 +100,7 @@ test('without location permission it asks for a start place instead', async ({ p
 test('the Plan tab goes back to the planned trip', async ({ page }) => {
   await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['avi'], destId: 'gym' } })
   await cta(page).click()
-  await expect(page.getByText('Arrive')).toBeVisible()
+  await expect(page.getByText(/^At .* by$/)).toBeVisible()
   await tab(page, 'Places').click()
   await tab(page, 'Plan').click()
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Gym'])

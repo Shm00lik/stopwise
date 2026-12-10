@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { initial } from '../core/friends'
 import { isAt } from '../core/geo'
 import { gmapsWebUrl, openNav, wazeUrl, type LatLon } from '../core/links'
 import type { Plan } from '../core/store'
 import { rebase } from '../core/times'
 import { hhmm, useLang } from '../i18n'
 import { Icon } from '../icons'
-import { StopList } from './Result'
+import { colorOf, Mini } from './Result'
 
 const COOLDOWN_MS = 60_000 // two stops in the same building must not both be skipped by one fix
 
@@ -75,14 +76,23 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
           {arrived}
         </p>
       )}
-      <div>
-        <div className="progress">
-          <span>{plan.step === last ? t('finalStop') : t('stopOf', { i: plan.step, n: last - 1 })}</span>
+      <div className="hero" style={{ '--c': colorOf(s) } as CSSProperties}>
+        <div className="strip progress">
+          {plan.stops.slice(1).map((_, k) => (
+            <Fragment key={k}>
+              {k > 0 && <i />}
+              <Mini plan={plan} i={k + 1} className={k + 1 < plan.step ? 'done' : k + 1 === plan.step ? 'cur' : ''} />
+            </Fragment>
+          ))}
         </div>
+        <span className={`bigface ${plan.step === last ? 'pin' : ''}`} aria-hidden="true">
+          {plan.step === last ? <Icon name="pin" size={86} /> : initial(s.name)}
+        </span>
+        <p>{plan.step === last ? t('finalStop') : t('pickingUp')}</p>
         <h1 className="next">{s.name}</h1>
-        <p className="eta">{t('expected', { time: '' })}<b>{hhmm(plan.times[plan.step - 1])}</b></p>
+        <p className="eta when">{t('expected', { time: '' })}<b>{hhmm(plan.times[plan.step - 1])}</b></p>
       </div>
-      <div className="row">
+      <div className="row apps">
         <button className="btn big" onClick={() => go('waze')}>
           {t('waze')}
         </button>
@@ -92,7 +102,8 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
       </div>
       {plan.step < last ? (
         <button className="btn primary big wide" onClick={() => advance(false)}>
-          {t('next')}
+          <Icon name="check" />
+          {t('pickedUp', { name: s.name })}
         </button>
       ) : (
         <button className="btn primary big wide" onClick={onEnd}>
@@ -101,9 +112,8 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
         </button>
       )}
       {plan.step < last && <p className="live">{t('autoAdvance')}</p>}
-      <StopList plan={plan} current={plan.step} />
       {plan.step < last && (
-        <button className="btn danger" onClick={onEnd}>
+        <button className="btn ghost danger" onClick={onEnd}>
           {t('end')}
         </button>
       )}
