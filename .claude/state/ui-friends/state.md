@@ -1,16 +1,16 @@
 # Mission ui-friends: restyle the app as mockup D (Friends)
 
 ## Current state
-Small task. Step: implement. Branch `claude/app-ui-redesign-mockups-5671ac`, base a28c560.
+DONE 2026-12-10. Restyle merged on branch `claude/app-ui-redesign-mockups-5671ac` (commits 5997197..95a228a).
+Gates on the tip: vitest 100/100, build OK, e2e 28/28, pwa-check OK. Review: 1 MEDIUM + 1 LOW fixed (8a20efe, 95a228a), 1 LOW rejected.
+Screenshots: screenshots/restyle-*.jpg (result-fixed, places-fixed supersede the first ones). Not pushed, no PR.
 
 ## In flight
 - (none yet)
 
 ## Next steps
-1. dm-implementer: brief `briefs/implement.md`, pack `context/restyle.md`.
-2. dm-verifier: screenshots at 375x812, Hebrew, of Plan, Result, Drive, Places, PlaceEditor.
-3. dm-reviewer: one review, max 2 fix rounds.
-4. Full gates in Docker: test, build, e2e (preview), pwa-check.
+1. Owner looks at it (preview on http://localhost:4173), then decides on push/PR.
+2. Cleanup when done: `docker compose down --volumes --remove-orphans --rmi local`.
 
 ## Setup
 - Compose project is the worktree dir name (unique). Ports: preview 4173 (nothing else running on it, checked 2026-12-10).
@@ -29,4 +29,4 @@ Small task. Step: implement. Branch `claude/app-ui-redesign-mockups-5671ac`, bas
 5. A stale `stopwise.theme` key in localStorage is ignored, not migrated.
 
 ## Plan
-- [ ] restyle (one task: CSS tokens, fonts, icons, screens, map markers, drop light mode, docs, tests)
+- [x] restyle (one task: CSS tokens, fonts, icons, screens, map markers, drop light mode, docs, tests)
