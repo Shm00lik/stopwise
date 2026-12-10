@@ -15,8 +15,7 @@ A personal PWA for one person (the owner) on an iPhone in Israel. You pick a sta
 - **Always leave now.** There is no planning for a later departure.
 - **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`.
 - **Hebrew (RTL) first, English second.** Every string goes in both dictionaries in `src/i18n.tsx`. Use CSS logical properties so RTL needs no separate styles.
-- **Dark mode by default.** Light mode is available in Places → Settings.
-- **Apple / iOS look** (2026-12-08): iOS system colours, inset grouped lists, large titles, a translucent tab bar. The owner rejected two earlier looks: yellow-on-black, then graphite with blue.
+- **Design D, "Friends"** (2026-12-10, replaces the 2026-12-08 Apple / iOS look): dark only, Fredoka type, round shapes, one colour per friend, a floating pill tab bar. **Light mode was removed.** The owner rejected earlier looks: yellow-on-black, graphite with blue, and the iOS grouped-list style.
 - **Everything runs in Docker**, never on the host: tests, builds and servers.
 - **Mobile-first for iPhone Safari as an installed home-screen app.** Inputs must use ≥16px text, or iOS zooms in on focus. Respect safe-area insets.
 
@@ -31,12 +30,12 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   store.ts       localStorage: places, last trip, active plan, export/import
   times.ts       stop times from leg durations; rebase when driving starts or a stop is reached
   geo.ts         distance, arrival check (100 m)
+  friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id
   links.ts       Waze and Google Maps URLs
 src/screens/     PlanForm, Result, Drive, Places, PlaceEditor
 src/App.tsx      tab bar; screens are switched with React state (no router)
 src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin
 src/i18n.tsx     he/en dictionaries + t()
-src/theme.ts     dark/light, saved as stopwise.theme, applied before first render
 src/icons.tsx    our own SVG icons (no emoji, no icon library)
 src/index.css    all styles; design tokens at the top
 ```
@@ -61,7 +60,7 @@ docker compose up -d tunnel              # public https link for the phone: ONLY
 - **No real hosting yet:** the Cloudflare quick tunnel is temporary.
 
 ## Working here
-- Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew and dark mode.
+- Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew.
 - **Tests come with the change.**
   - Logic goes in `src/core/*.test.ts`.
   - Screen behaviour goes in `src/screens/*.test.tsx`, using `src/test/harness.tsx`: fake network, `fakeGps().move()`, `clockAt()`.

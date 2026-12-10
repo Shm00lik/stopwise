@@ -78,9 +78,9 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 
 ### Screens
 1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete, export and import.
-2. **Plan**: start (current location chip or a place), pickups (multi-select with search, prefilled from the last trip), destination, and a **Plan** button.
-3. **Result**: a map with the route and numbered markers, a list of stops with times, the total, the arrival time, **Start driving**, and **Open whole route in Google Maps**.
-4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Next stop** (also automatic on arrival), and **End**.
+2. **Plan**: start (current location or a place), pickups (tap faces, with search, prefilled from the last trip), destination, and a **Plan** button.
+3. **Result**: a map with the route and friend-coloured markers, a list of stops with times, the total, the arrival time, **Start driving** ("let's go"), and **Open whole route in Google Maps**.
+4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Picked up {name}** (also automatic on arrival), and **End**.
 
 ### Navigation links (iPhone)
 - Waze: `https://waze.com/ul?ll={lat},{lon}&navigate=yes`
@@ -108,16 +108,17 @@ Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer
 - Testing on a real iPhone needs HTTPS. Until hosting exists, the options are dev mode with a self-signed certificate over the local network (Safari will warn) or desktop emulation only. Final iOS checks (install, current location, opening Waze and Google Maps) wait for hosting.
 - The public routing and search servers have no uptime guarantee.
 
-## Visual design (updated 2026-12-08: Apple / iOS style)
-- **Dark by default.** iOS grouped backgrounds: black (`#000`) behind `#1c1c1e` cards in dark mode, and `#f2f2f7` behind white cards in light mode. A light theme is available under Places → Settings, and the choice is saved as `stopwise.theme`. On the map, the dark theme gets its colours from a CSS filter on the OSM tiles, so no extra tile service is needed.
-- **iOS system colours and components:**
-  - systemBlue (`#0a84ff` dark, `#007aff` light) for the route, stops, selected pickups and the main action.
-  - systemRed for the destination flag; switches are green when on.
-  - Inset grouped lists with hairline separators, large 34px titles, and small uppercase section headers.
-  - A translucent blurred tab bar, which turns solid under Reduce Transparency.
-  - Press feedback on touch-down.
+## Visual design (2026-12-10: design D, "Friends")
+- **Dark only.** Background `#17182e`, cards `#23254a`, raised `#2a2c55`, muted text `#9a9cc9`, white text. The main action is a white pill with `#17182e` ink. Danger is `#ff8a80`. The light theme and `stopwise.theme` were removed. On the map, the dark look comes from a CSS filter on the OSM tiles, so no extra tile service is needed.
+- **Friends are the interface.** Each place gets a colour from a fixed 8-colour pastel palette (`src/core/friends.ts`), picked by hashing the place id, so it never changes and nothing extra is stored. A friend is a round face: their first letter in dark ink on that colour. Faces appear in the Plan grid, the stop list, the drive progress strip, the big drive face, the Places list and as map markers. Plans saved before stop ids existed fall back to hashing the name.
+- **Type and shapes:** Fredoka (400/500/600, Hebrew subset included, bundled with `@fontsource/fredoka`) for everything. Pills and circles everywhere. Inputs stay at 18px or more so iOS doesn't zoom.
+- **Icons:** our own, chunky and rounded: 2.6 strokes or solid shapes with cut-outs, no emoji, no icon library (`src/icons.tsx`).
+- **Screens:**
+  - Plan: the title "Who are you picking up?", a "From" pill (native select), a 3-column grid of faces (selected = full colour with a white check, the start, destination or a full list = dimmed), a "To" pill and a white Plan pill above the tab bar.
+  - Result: "At {destination} by" with the arrival time in large type, chips for minutes, km and leaving now, a rounded map card, a timeline (avatar, name, +minutes, time) and the white "let's go" pill. "Whole route in Google Maps" and "Edit trip" are quieter.
+  - Drive: a strip of avatars (done dimmed, current ringed, destination pin), a 170px face, "Picking up" and the name, an "Expected" chip, Waze and Google Maps pills, a white "Picked up {name}" pill (the last stop says "Done") and a quiet "End trip".
+  - Tab bar: a floating pill with the active tab in white; it keeps the names Plan and Places.
+- **Map markers:** start is a white ring, a pickup is the friend's coloured face with their letter, the destination is a white pin. The route is a white line with a dark casing.
 - **Result map** (2026-12-10): a rounded card under the top edge, not edge to edge. With no pin to move, one finger scrolls the page instead of panning the map; pinch still zooms. The place editor's map still pans.
-- **History:** the owner rejected yellow-on-black first, then graphite with a calm blue (both 2026-12-07).
-- **Route rail.** The Plan form and the stop list are drawn as the route itself: a vertical line linking a start ring, numbered blue stops and a flag at the destination. Map markers use the same symbols.
-- **Controls:** system font, iOS-style grouped lists, pickup chips, a switch, and our own SVG icons (no emoji). The main action sits above the tab bar.
+- **History:** the owner rejected yellow-on-black, then graphite with a calm blue (both 2026-12-07), then moved from the 2026-12-08 iOS look to design D.
 - **Address search:** limited to Israel's bounding box. When the typed house number isn't in OpenStreetMap, the result is tagged "street", the typed address is kept, and a note asks you to tap the map on the house or use "Use my current location". Tapping the map moves the pin.
