@@ -44,7 +44,8 @@ Vite, React and TypeScript. `vite-plugin-pwa` for the manifest and service worke
 ```ts
 type Place = { id: string; name: string; address: string; lat: number; lon: number };
 // places: Place[] - array order is the user's chosen order
-type Trip = { startId: string | 'here'; pickupIds: string[]; destId: string };
+type Trip = { startId: string | 'here'; pickupIds: string[]; destId: string; rules?: Rule[] };
+type Rule = { kind: 'first' | 'notFirst' | 'last' | 'notLast' | 'before'; a: string; b?: string }; // "A after B" is stored as "B before A"
 type Plan = { trip: Trip; order: string[]; legs: { durationS: number; distanceM: number }[];
               geometry: [number, number][]; createdAt: number; step: number };
 ```
@@ -67,6 +68,7 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 ### Optimizer (pure TS module, `src/core/optimize.ts`)
 - Input: an n×n duration matrix, with index 0 = start, 1..k = pickups, and the last index = destination.
 - Try every order of the pickups (k ≤ 8, which is 40,320 orders and instant). Total = start → p1 → … → pk → destination. Keep the minimum; ties go to the shorter distance.
+- Trip rules (owner request, 2026-12-10): an order that breaks a rule is skipped, so the result is the fastest order among those that obey every rule. Rules about someone not picked up are dropped. If no order obeys them all, planning says so instead of breaking one.
 - Limit: at most 8 pickups (more people than fit in a car).
 - Has no React or browser dependencies, so it can be reused or ported later (for example to a Swift app).
 
@@ -78,7 +80,7 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 
 ### Screens
 1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete, export and import.
-2. **Plan**: start (current location chip or a place), pickups (multi-select with search, prefilled from the last trip), destination, and a **Plan** button.
+2. **Plan**: start (current location chip or a place), pickups (multi-select with search, prefilled from the last trip), trip rules (shown once there are 2+ pickups: who, rule, and whom for before/after), destination, and a **Plan** button.
 3. **Result**: a map with the route and numbered markers, a list of stops with times, the total, the arrival time, **Start driving**, and **Open whole route in Google Maps**.
 4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Next stop** (also automatic on arrival), and **End**.
 

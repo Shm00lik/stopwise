@@ -1,5 +1,7 @@
+import type { Rule } from './optimize'
+
 export type Place = { id: string; name: string; address: string; lat: number; lon: number }
-export type Trip = { startId: string | 'here'; pickupIds: string[]; destId: string }
+export type Trip = { startId: string | 'here'; pickupIds: string[]; destId: string; rules?: Rule[] }
 export type Stop = { name: string; lat: number; lon: number }
 /** Snapshot of stops (not ids) so drive mode survives edits/deletes of places. */
 export type Plan = {
@@ -38,12 +40,18 @@ export function loadTrip(places: Place[]): Trip | null {
   const t = load<Trip>(K.trip)
   const ids = new Set(places.map((p) => p.id))
   if (!t) return null
+  const pickupIds = t.pickupIds.filter((id) => ids.has(id))
   return {
     startId: ids.has(t.startId) ? t.startId : 'here',
-    pickupIds: t.pickupIds.filter((id) => ids.has(id)),
+    pickupIds,
     destId: ids.has(t.destId) ? t.destId : '',
+    rules: keepRules(t.rules, pickupIds),
   }
 }
+
+/** Drops rules about people who are no longer picked up. */
+export const keepRules = (rules: Rule[] = [], pickupIds: string[]) =>
+  rules.filter((r) => pickupIds.includes(r.a) && (!r.b || pickupIds.includes(r.b)))
 
 export const exportJson = (places: Place[]) => JSON.stringify({ version: 1, places }, null, 2)
 

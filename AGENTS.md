@@ -13,7 +13,7 @@ A personal PWA for one person (the owner) on an iPhone in Israel. You pick a sta
 - **Free, with no keys or accounts.** Use only public services: OSRM for routing, Photon for address search, OSM tiles. Respect their usage policies: no search-as-you-type against Nominatim, and light use only.
 - **No backend.** The app is static files, and all data lives in `localStorage` on the phone.
 - **Always leave now.** There is no planning for a later departure.
-- **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`.
+- **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`. Trip rules (first / not first / last / not last / before / after, 2026-12-10) only filter which orders count.
 - **Hebrew (RTL) first, English second.** Every string goes in both dictionaries in `src/i18n.tsx`. Use CSS logical properties so RTL needs no separate styles.
 - **Dark mode by default.** Light mode is available in Places → Settings.
 - **Apple / iOS look** (2026-12-08): iOS system colours, inset grouped lists, large titles, a translucent tab bar. The owner rejected two earlier looks: yellow-on-black, then graphite with blue.
@@ -23,7 +23,7 @@ A personal PWA for one person (the owner) on an iPhone in Israel. You pick a sta
 ## Code map
 ```
 src/core/        pure TS, no React; each module has a *.test.ts next to it
-  optimize.ts    bestOrder: brute-force pickup order over a duration matrix
+  optimize.ts    bestOrder: brute-force pickup order over a duration matrix, skipping orders that break trip rules (obeys)
   plan.ts        planTrip: places → OSRM table → best order → route → Plan
   osrm.ts        table + route calls, primary host with fallback
   photon.ts      address search limited to Israel; missingNumber() flags hits without the typed house number
