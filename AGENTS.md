@@ -52,7 +52,7 @@ docker compose up -d tunnel              # public https link for the phone: ONLY
 ```
 - **Don't start the tunnel unless the owner asks for it** (owner decision, 2026-12-10). By default run only the app locally in Docker (`preview` or `dev`). When asked, start `tunnel` and find the URL with `docker compose logs tunnel`.
 - The link changes whenever those containers restart. To ship a change and keep the same link, run `docker compose run --rm build`: preview serves the new `dist` from the shared folder without a restart.
-- **Sample places for phone testing** (owner request, 2026-12-10): `docker compose run --rm -e VITE_SAMPLE_PLACES=1 build` makes a build that, on a phone with no saved places, starts with the example places in `src/samplePlaces.ts`. It never overwrites saved places. Normal builds don't include them.
+- **Sample places for phone testing** (owner request, 2026-12-10): `docker compose run --rm -e VITE_SAMPLE_PLACES=1 build` makes a build that, on a phone with no saved places, starts with the example places in `src/samplePlaces.ts`. It never overwrites saved places. Normal builds don't include them. Run e2e only against a normal build: the first-run flows expect no places.
 
 ## Known limits and gotchas
 - **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.

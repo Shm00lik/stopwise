@@ -42,17 +42,43 @@ for (const lang of ['en', 'he'] as const) {
   })
 }
 
-test('the result map is a card below the top edge, and a swipe on it scrolls the page', async ({ page }) => {
+test('the result map is a card below the top edge, and one finger pans it', async ({ page }) => {
   await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
   await cta(page).click()
   const map = page.locator('.leaflet-container')
   await expect(map).toBeVisible()
   expect((await map.boundingBox())!.y).toBeGreaterThan(0)
-  // touch-action decides who gets a one-finger swipe: 'none' means the map pans and the page doesn't scroll.
-  expect(await map.evaluate((e) => getComputedStyle(e).touchAction)).not.toBe('none')
+  // touch-action 'none' means a one-finger swipe pans the map instead of scrolling the page (owner, 2026-12-11).
+  expect(await map.evaluate((e) => getComputedStyle(e).touchAction)).toBe('none')
+})
 
-  // The place editor still pans, so the pin can be moved to the house.
-  await tab(page, 'Places').click()
-  await page.locator('.place-row .cell').first().click()
-  expect(await page.locator('.leaflet-container').evaluate((e) => getComputedStyle(e).touchAction)).toBe('none')
+test('a panned result map keeps its view when the page changes height, as when iOS hides the address bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 }) // tall enough that the 30dvh card is above its minimum height
+  await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
+  await cta(page).click()
+  const map = page.locator('.leaflet-container')
+  await expect(map).toBeVisible()
+  await page.waitForTimeout(500) // let the first fit settle
+  // Where the first marker sits, measured from the map's centre: kept if the view is kept, reset by a refit.
+  const offset = () =>
+    page.evaluate(() => {
+      const m = document.querySelector('.leaflet-container')!.getBoundingClientRect()
+      const k = document.querySelector('.mk')!.getBoundingClientRect()
+      return [k.x + k.width / 2 - (m.x + m.width / 2), k.y + k.height / 2 - (m.y + m.height / 2)]
+    })
+  const fitted = await offset()
+  const box = (await map.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 60, y + 40, { steps: 8 })
+  await page.mouse.up()
+  const panned = await offset()
+
+  await page.setViewportSize({ width: 390, height: 780 }) // the card shrinks by 36px
+  await page.waitForTimeout(500)
+  const after = await offset()
+  // Kept near where the finger left it (Leaflet's resize pan drifts a few px), not snapped back to the first fit.
+  expect(Math.hypot(after[0] - panned[0], after[1] - panned[1])).toBeLessThan(30)
+  expect(Math.hypot(after[0] - fitted[0], after[1] - fitted[1])).toBeGreaterThan(40)
 })

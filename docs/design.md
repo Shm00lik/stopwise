@@ -119,6 +119,6 @@ Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer
   - Drive: a strip of avatars (done dimmed, current ringed, destination pin), a 170px face, "Picking up" and the name, an "Expected" chip, Waze and Google Maps pills, a white "Picked up {name}" pill (the last stop says "Done") and a quiet "End trip".
   - Tab bar: a floating pill with the active tab in white; it keeps the names Plan and Places.
 - **Map markers:** start is a white ring, a pickup is the friend's coloured face with their letter, the destination is a white pin. The route is a white line with a dark casing.
-- **Result map** (2026-12-10): a rounded card under the top edge, not edge to edge. With no pin to move, one finger scrolls the page instead of panning the map; pinch still zooms. The place editor's map still pans.
+- **Result map** (2026-12-10): a rounded card under the top edge, not edge to edge. One finger pans the map and two fingers zoom (owner, 2026-12-11; this replaces the 2026-12-10 one-finger page scroll). The map keeps the user's pan and zoom when the page scrolls: it refits the route only until it is first touched.
 - **History:** the owner rejected yellow-on-black, then graphite with a calm blue (both 2026-12-07), then moved from the 2026-12-08 iOS look to design D.
 - **Address search:** limited to Israel's bounding box. When the typed house number isn't in OpenStreetMap, the result is tagged "street", the typed address is kept, and a note asks you to tap the map on the house or use "Use my current location". Tapping the map moves the pin.

@@ -32,14 +32,22 @@ function Fit({ points, line, fitKey }: { points: Pt[]; line?: [number, number][]
   }
   useEffect(fit, [fitKey]) // refit only when the caller says the view should change, not on every drag
   useEffect(() => {
-    // The card can get its size after the map mounts: reload tiles and refit. jsdom has no ResizeObserver.
+    // The card can get its size after the map mounts, and changes height when iOS hides its address bar on scroll:
+    // reload tiles, and refit only until the user has touched the map, so their pan and zoom survive. jsdom has no ResizeObserver.
     if (typeof ResizeObserver === 'undefined') return
+    const el = map.getContainer()
+    let touched = false
+    const touch = () => (touched = true)
+    el.addEventListener('pointerdown', touch)
     const ro = new ResizeObserver(() => {
       map.invalidateSize()
-      fit()
+      if (!touched) fit()
     })
-    ro.observe(map.getContainer())
-    return () => ro.disconnect()
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      el.removeEventListener('pointerdown', touch)
+    }
   }, [fitKey])
   return null
 }
@@ -60,8 +68,7 @@ export function MapView({
   return (
     // Leaflet's controls assume LTR; keep the map itself LTR inside the RTL page.
     <div className={className} dir="ltr">
-      {/* Without a pin to move, one finger scrolls the page instead of panning the map; pinch still zooms. */}
-      <MapContainer center={[32.08, 34.78]} zoom={13} zoomControl={false} dragging={!!onDrag} style={{ height: '100%' }}>
+      <MapContainer center={[32.08, 34.78]} zoom={13} zoomControl={false} style={{ height: '100%' }}>
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
