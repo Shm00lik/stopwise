@@ -32,7 +32,7 @@ export function StopList({ plan }: { plan: Plan }) {
       {plan.stops.map((s, i) => (
         <li key={i} className={i === last ? 'end' : ''}>
           <Mini plan={plan} i={i} />
-          <span className="sname">{s.name}</span>
+          <span className="sname">{i === 0 && plan.fromHere ? t('hereName') : s.name /* the saved name is in the language of when it was planned */}</span>
           {i > 0 && <small className="gap" dir="ltr">+{Math.round(plan.legsS[i - 1] / 60)}</small>}
           {i === 0 ? <time>{t('now')}</time> : <time>{hhmm(plan.times[i - 1])}</time>}
         </li>

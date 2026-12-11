@@ -205,6 +205,13 @@ describe('reopening the app', () => {
     expect(screen.getByText(/^At .* by$/)).toBeTruthy()
   })
 
+  it('names a current-location start in the language shown now, not the one it was planned in', () => {
+    clockAt(new Date(NOW))
+    seed({ places: all(), plan: plan({ fromHere: true, stops: [{ name: 'נקודת יציאה', lat: 32.05, lon: 34.76 }, stop(P.avi), stop(P.dana), stop(P.gym)] }) })
+    openApp()
+    expect(document.querySelector('.stops .sname')?.textContent).toBe('Start')
+  })
+
   it('keeps the result times leaving now: they move forward with the clock', async () => {
     clockAt(new Date(NOW + 15 * MIN)) // planned at 17:00, still looking at it at 17:15
     seed({ places: all(), plan: plan() })
