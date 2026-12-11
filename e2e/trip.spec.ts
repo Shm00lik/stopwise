@@ -105,3 +105,19 @@ test('the Plan tab goes back to the planned trip', async ({ page }) => {
   await tab(page, 'Plan').click()
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Gym'])
 })
+
+test('a trip rule overrides the fastest order and is remembered for next time', async ({ page }) => {
+  await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
+  const rules = page.getByRole('group', { name: 'Rules' })
+  await rules.getByRole('combobox', { name: 'Who' }).selectOption('dana')
+  await rules.getByRole('combobox', { name: 'Rule' }).selectOption('first')
+  await rules.getByRole('button', { name: 'Add rule' }).click()
+  await expect(rules.getByText('Dana first')).toBeVisible()
+  await cta(page).click()
+
+  // Avi → Dana is faster, but Dana must be first.
+  await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Dana', 'Avi', 'Gym'])
+  await page.reload()
+  await page.getByRole('button', { name: 'Edit trip' }).click()
+  await expect(page.getByRole('group', { name: 'Rules' }).getByText('Dana first')).toBeVisible()
+})

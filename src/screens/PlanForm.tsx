@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react'
 import { friendColor, initial } from '../core/friends'
 import { NetError } from '../core/net'
-import { MAX_PICKUPS } from '../core/optimize'
-import { NoRouteError, planTrip } from '../core/plan'
-import { loadTrip, saveTrip, type Place, type Plan, type Stop, type Trip } from '../core/store'
+import { MAX_PICKUPS, obeys, type Rule } from '../core/optimize'
+import { NoRouteError, planTrip, RulesError } from '../core/plan'
+import { keepRules, loadTrip, saveTrip, type Place, type Plan, type Stop, type Trip } from '../core/store'
 import { useLang } from '../i18n'
 import { Icon } from '../icons'
 import { matches } from './Places'
@@ -21,7 +21,21 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
-  const set = (patch: Partial<Trip>) => setTrip({ ...trip, ...patch })
+  const [draft, setDraft] = useState({ a: '', kind: 'first', b: '' })
+  const set = (patch: Partial<Trip>) => {
+    const next = { ...trip, ...patch }
+    setTrip({ ...next, rules: keepRules(next.rules, next.pickupIds) })
+  }
+  const pair = draft.kind === 'before' || draft.kind === 'after'
+  const addRule = () => {
+    const r: Rule =
+      draft.kind === 'after' ? { kind: 'before', a: draft.b, b: draft.a }
+      : pair ? { kind: 'before', a: draft.a, b: draft.b }
+      : { kind: draft.kind as Rule['kind'], a: draft.a }
+    set({ rules: [...(trip.rules ?? []), r] })
+    setDraft({ ...draft, a: '', b: '' })
+  }
+  const ruleText = (r: Rule) => [byId(r.a).name, t(r.kind), r.b ? byId(r.b).name : ''].join(' ').trim()
   const byId = (id: string) => places.find((p) => p.id === id)!
   const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon })
 
@@ -46,9 +60,10 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
         }
       } else start = stop(byId(trip.startId))
       setBusy(t('planning'))
-      onPlanned({ fromHere: trip.startId === 'here', ...(await planTrip(start, trip.pickupIds.map((id) => stop(byId(id))), stop(byId(trip.destId)), new Date())) })
+      onPlanned({ fromHere: trip.startId === 'here', ...(await planTrip(start, trip.pickupIds.map((id) => stop(byId(id))), stop(byId(trip.destId)), new Date(), obeys(trip.rules ?? [], trip.pickupIds))) })
     } catch (e) {
-      if (e instanceof NoRouteError) setErr(t('noRoute', { from: e.from, to: e.to }))
+      if (e instanceof RulesError) setErr(t('rulesConflict'))
+      else if (e instanceof NoRouteError) setErr(t('noRoute', { from: e.from, to: e.to }))
       else if (e instanceof NetError) setErr(t(e.kind === 'offline' ? 'offline' : 'serverDown'))
       else setErr(t('error', { msg: String(e) }))
     } finally {
@@ -102,6 +117,72 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
         </div>
         {full && <p className="hint">{t('maxPickups', { n: MAX_PICKUPS })}</p>}
       </div>
+
+      {trip.pickupIds.length >= 2 && (
+        <div className="field rules" role="group" aria-label={t('rules')}>
+          <h2>{t('rules')}</h2>
+          {trip.rules?.map((r, i) => (
+            <div key={i} className="rule">
+              <span>{ruleText(r)}</span>
+              <button
+                className="icon-btn flat"
+                aria-label={t('removeRule', { rule: ruleText(r) })}
+                onClick={() => set({ rules: trip.rules!.filter((_, j) => j !== i) })}
+              >
+                <Icon name="x" size={20} />
+              </button>
+            </div>
+          ))}
+          <label className="pill bare">
+            <select aria-label={t('ruleWho')} value={draft.a} onChange={(e) => setDraft({ ...draft, a: e.target.value })}>
+              <option value="" disabled>
+                {t('ruleWho')}
+              </option>
+              {trip.pickupIds.map((id) => (
+                <option key={id} value={id}>
+                  {byId(id).name}
+                </option>
+              ))}
+            </select>
+            <Icon name="down" size={22} />
+          </label>
+          <label className="pill bare">
+            <select aria-label={t('ruleKind')} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
+              {(['first', 'notFirst', 'last', 'notLast', 'before', 'after'] as const).map((k) => (
+                <option key={k} value={k}>
+                  {t(k)}
+                </option>
+              ))}
+            </select>
+            <Icon name="down" size={22} />
+          </label>
+          {pair && (
+            <label className="pill bare">
+              <select aria-label={t('ruleOther')} value={draft.b} onChange={(e) => setDraft({ ...draft, b: e.target.value })}>
+                <option value="" disabled>
+                  {t('ruleOther')}
+                </option>
+                {trip.pickupIds
+                  .filter((id) => id !== draft.a)
+                  .map((id) => (
+                    <option key={id} value={id}>
+                      {byId(id).name}
+                    </option>
+                  ))}
+              </select>
+              <Icon name="down" size={22} />
+            </label>
+          )}
+          <button
+            className="btn wide"
+            disabled={!trip.pickupIds.includes(draft.a) || (pair && (!trip.pickupIds.includes(draft.b) || draft.b === draft.a))}
+            onClick={addRule}
+          >
+            <Icon name="plus" />
+            {t('addRule')}
+          </button>
+        </div>
+      )}
 
       <label className="pill">
         <small>{t('destination')}</small>

@@ -115,7 +115,7 @@ describe('planning', () => {
     expect(markers()).toEqual(['start', '1', '2', 'dest'])
     expect(net.count('/table/')).toBe(1)
     expect(net.count('/route/')).toBe(1)
-    expect(stored<Trip>('lastTrip')).toEqual({ startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' })
+    expect(stored<Trip>('lastTrip')).toEqual({ startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym', rules: [] })
     expect(stored<Plan>('activePlan')).toMatchObject({ step: 1, fromHere: false })
   })
 
@@ -242,3 +242,48 @@ describe('after planning', () => {
   })
 })
 
+// Last: OSRM answers are cached per module, so this would hide the table call the planning tests count.
+describe('trip rules', () => {
+  async function addRule(user: ReturnType<typeof openApp>['user'], who: string, kind: string, whom?: string) {
+    await user.selectOptions(select('Who'), who)
+    await user.selectOptions(select('Rule'), kind)
+    if (whom) await user.selectOptions(select('Whom'), whom)
+    await user.click(screen.getByRole('button', { name: 'Add rule' }))
+  }
+
+  it('picks the fastest order that obeys the rules', async () => {
+    clockAt(NOW)
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    await user.selectOptions(select('From'), 'home')
+    await user.click(chip('Dana'))
+    await user.click(chip('Avi'))
+    await user.selectOptions(select('To'), 'gym')
+    await addRule(user, 'avi', 'after', 'dana') // stored as Dana before Avi
+    expect(screen.getByText('Dana before Avi')).toBeTruthy()
+    await user.click(planBtn())
+    await screen.findByText(/^At .* by$/)
+    expect(stopNames()).toEqual(['Home', 'Dana', 'Avi', 'Gym']) // slower than Avi first, but obeys the rule
+    expect(stored<Trip>('lastTrip')?.rules).toEqual([{ kind: 'before', a: 'dana', b: 'avi' }])
+  })
+
+  it('says so when the rules contradict, and drops rules about someone no longer picked up', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    await user.selectOptions(select('From'), 'home')
+    await user.click(chip('Dana'))
+    await user.click(chip('Avi'))
+    await user.click(chip('Noa'))
+    await user.selectOptions(select('To'), 'gym')
+    await addRule(user, 'dana', 'first')
+    await addRule(user, 'avi', 'first')
+    await user.click(planBtn())
+    expect((await screen.findByRole('alert')).textContent).toBe('No pickup order fits all these rules. Remove one and try again.')
+    await user.click(screen.getByRole('button', { name: 'Remove rule: Avi first' }))
+    expect(screen.queryByText('Avi first')).toBeNull()
+    await user.click(chip('Dana'))
+    expect(screen.queryByText('Dana first')).toBeNull()
+  })
+})
