@@ -24,15 +24,18 @@ export function Mini({ plan, i, className = '' }: { plan: Plan; i: number; class
   )
 }
 
+/** The saved "here" name is in the language of when it was planned, so name it in today's. */
+const stopName = (plan: Plan, i: number, t: (k: 'hereName') => string) => (i === 0 && plan.fromHere ? t('hereName') : plan.stops[i].name)
+
 export function StopList({ plan }: { plan: Plan }) {
   const { t } = useLang()
   const last = plan.stops.length - 1
   return (
     <ol className="stops">
-      {plan.stops.map((s, i) => (
+      {plan.stops.map((_, i) => (
         <li key={i} className={i === last ? 'end' : ''}>
           <Mini plan={plan} i={i} />
-          <span className="sname">{i === 0 && plan.fromHere ? t('hereName') : s.name /* the saved name is in the language of when it was planned */}</span>
+          <span className="sname">{stopName(plan, i, t)}</span>
           {i > 0 && <small className="gap" dir="ltr">+{Math.round(plan.legsS[i - 1] / 60)}</small>}
           {i === 0 ? <time>{t('now')}</time> : <time>{hhmm(plan.times[i - 1])}</time>}
         </li>
@@ -70,7 +73,7 @@ export function Result({ plan: planned, onDrive, onEdit }: { plan: Plan; onDrive
       </div>
       <MapView
         className="map rounded"
-        points={plan.stops.map((s, i) => ({ ...s, label: i === 0 ? 'start' : i === last ? 'dest' : String(i), color: i > 0 && i < last ? colorOf(s) : undefined, initial: initial(s.name) }))}
+        points={plan.stops.map((s, i) => ({ ...s, name: stopName(plan, i, t), label: i === 0 ? 'start' : i === last ? 'dest' : String(i), color: i > 0 && i < last ? colorOf(s) : undefined, initial: initial(s.name) }))}
         line={plan.geometry}
       />
       <StopList plan={plan} />

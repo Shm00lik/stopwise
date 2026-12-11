@@ -82,3 +82,13 @@ test('a panned result map keeps its view when the page changes height, as when i
   expect(Math.hypot(after[0] - panned[0], after[1] - panned[1])).toBeLessThan(30)
   expect(Math.hypot(after[0] - fitted[0], after[1] - fitted[1])).toBeGreaterThan(40)
 })
+
+test('tapping a stop on the result map shows its name', async ({ page }) => {
+  await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
+  await cta(page).click()
+  const popup = page.locator('.leaflet-popup-content')
+  await page.locator('.mk', { hasText: /^A$/ }).click()
+  await expect(popup).toHaveText(['Avi'])
+  await page.locator('.mk.dest').click()
+  await expect(popup).toHaveText(['Gym']) // one bubble at a time: Avi's closes
+})

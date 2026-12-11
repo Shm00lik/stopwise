@@ -1,11 +1,11 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect } from 'react'
-import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import type { LatLon } from './core/links'
 
-/** label: 'start' | 'dest' | a stop number; none = a single place being edited. color + initial: a friend's face. */
-type Pt = LatLon & { label?: string; color?: string; initial?: string }
+/** label: 'start' | 'dest' | a stop number; none = a single place being edited. color + initial: a friend's face. name: shown on tap. */
+type Pt = LatLon & { label?: string; color?: string; initial?: string; name?: string }
 
 const PIN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 21.5c-1 0-7.5-6-7.5-11.5a7.5 7.5 0 0 1 15 0c0 5.5-6.5 11.5-7.5 11.5ZM12 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"/></svg>'
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -84,7 +84,13 @@ export function MapView({
             icon={pin(p)}
             draggable={!!onDrag}
             eventHandlers={onDrag && { dragend: (e) => onDrag({ lat: e.target.getLatLng().lat, lon: e.target.getLatLng().lng }) }}
-          />
+          >
+            {p.name && (
+              <Popup closeButton={false} offset={[0, -12]}>
+                <span dir="auto">{p.name}</span>
+              </Popup>
+            )}
+          </Marker>
         ))}
         <Fit points={points} line={line} fitKey={fitKey} />
       </MapContainer>
