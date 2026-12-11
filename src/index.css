@@ -89,9 +89,10 @@ select { appearance: none; -webkit-appearance: none; cursor: pointer; }
 select option { background: var(--surface); color: var(--text); }
 
 /* a start / destination pill: the native select stretched over a small label and a chevron */
-.pill { position: relative; display: block; background: var(--surface); border-radius: 22px; }
-.pill small { position: absolute; inset-inline-start: 18px; inset-block: 0; display: flex; align-items: center; color: var(--muted); font-size: 15px; font-weight: 400; pointer-events: none; }
-.pill select { background: none; min-block-size: 52px; padding-inline: 56px 48px; font-weight: 500; }
+/* Label then value in a row, so the gap after "From" and "To" is the same whatever the label's width. */
+.pill { position: relative; display: flex; align-items: center; background: var(--surface); border-radius: 22px; }
+.pill small { flex: none; padding-inline-start: 18px; color: var(--muted); font-size: 15px; font-weight: 400; }
+.pill select { flex: 1; min-inline-size: 0; background: none; min-block-size: 52px; padding-inline: 10px 48px; font-weight: 500; }
 .pill svg { position: absolute; inset-inline-end: 16px; inset-block-start: 15px; color: var(--muted); pointer-events: none; }
 
 /* ---------- friends: round faces, one colour each ---------- */

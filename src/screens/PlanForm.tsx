@@ -25,8 +25,10 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
   const byId = (id: string) => places.find((p) => p.id === id)!
   const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon })
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
     set({ pickupIds: trip.pickupIds.includes(id) ? trip.pickupIds.filter((x) => x !== id) : [...trip.pickupIds, id] })
+    setQ('') // a pick ends the search, so everyone shows again
+  }
 
   const go = async () => {
     setErr('')

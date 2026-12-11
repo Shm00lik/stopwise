@@ -75,6 +75,18 @@ describe('the plan form', () => {
     expect(screen.getAllByRole('button', { pressed: true }).length + screen.getAllByRole('button', { pressed: false }).length).toBe(2) // Friend 1 and Friend 10
   })
 
+  it('clears the search after picking someone from it, so everyone shows again', async () => {
+    const many: Place[] = Array.from({ length: 11 }, (_, i) => ({ id: 'p' + i, name: 'Friend ' + i, address: 'Street ' + i, lat: 32 + i / 100, lon: 34.8 }))
+    seed({ places: many })
+    const { user } = openApp()
+    const search = screen.getByPlaceholderText('Search…') as HTMLInputElement
+    await user.type(search, 'friend 7')
+    await user.click(chip('Friend 7'))
+    expect(search.value).toBe('')
+    expect(chip('Friend 7').getAttribute('aria-pressed')).toBe('true')
+    expect(chip('Friend 3')).toBeTruthy()
+  })
+
   it('prefills the last trip, skipping places deleted since', () => {
     seed({ places: all(), trip: { startId: 'home', pickupIds: ['avi', 'deleted'], destId: 'gym' } })
     openApp()
