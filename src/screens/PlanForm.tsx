@@ -133,54 +133,57 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
               </button>
             </div>
           ))}
-          <label className="pill bare">
-            <select aria-label={t('ruleWho')} value={draft.a} onChange={(e) => setDraft({ ...draft, a: e.target.value })}>
-              <option value="" disabled>
-                {t('ruleWho')}
-              </option>
-              {trip.pickupIds.map((id) => (
-                <option key={id} value={id}>
-                  {byId(id).name}
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={22} />
-          </label>
-          <label className="pill bare">
-            <select aria-label={t('ruleKind')} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
-              {(['first', 'notFirst', 'last', 'notLast', 'before', 'after'] as const).map((k) => (
-                <option key={k} value={k}>
-                  {t(k)}
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={22} />
-          </label>
-          {pair && (
+          <div className="rule-new" role="group" aria-label={t('newRule')}>
+            <h3>{t('newRule')}</h3>
             <label className="pill bare">
-              <select aria-label={t('ruleOther')} value={draft.b} onChange={(e) => setDraft({ ...draft, b: e.target.value })}>
+              <select aria-label={t('ruleWho')} value={draft.a} onChange={(e) => setDraft({ ...draft, a: e.target.value })}>
                 <option value="" disabled>
-                  {t('ruleOther')}
+                  {t('ruleWho')}
                 </option>
-                {trip.pickupIds
-                  .filter((id) => id !== draft.a)
-                  .map((id) => (
-                    <option key={id} value={id}>
-                      {byId(id).name}
-                    </option>
-                  ))}
+                {trip.pickupIds.map((id) => (
+                  <option key={id} value={id}>
+                    {byId(id).name}
+                  </option>
+                ))}
               </select>
               <Icon name="down" size={22} />
             </label>
-          )}
-          <button
-            className="btn wide"
-            disabled={!trip.pickupIds.includes(draft.a) || (pair && (!trip.pickupIds.includes(draft.b) || draft.b === draft.a))}
-            onClick={addRule}
-          >
-            <Icon name="plus" />
-            {t('addRule')}
-          </button>
+            <label className="pill bare">
+              <select aria-label={t('ruleKind')} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
+                {(['first', 'notFirst', 'last', 'notLast', 'before', 'after'] as const).map((k) => (
+                  <option key={k} value={k}>
+                    {t(k)}
+                  </option>
+                ))}
+              </select>
+              <Icon name="down" size={22} />
+            </label>
+            {pair && (
+              <label className="pill bare">
+                <select aria-label={t('ruleOther')} value={draft.b} onChange={(e) => setDraft({ ...draft, b: e.target.value })}>
+                  <option value="" disabled>
+                    {t('ruleOther')}
+                  </option>
+                  {trip.pickupIds
+                    .filter((id) => id !== draft.a)
+                    .map((id) => (
+                      <option key={id} value={id}>
+                        {byId(id).name}
+                      </option>
+                    ))}
+                </select>
+                <Icon name="down" size={22} />
+              </label>
+            )}
+            <button
+              className="btn wide"
+              disabled={!trip.pickupIds.includes(draft.a) || (pair && (!trip.pickupIds.includes(draft.b) || draft.b === draft.a))}
+              onClick={addRule}
+            >
+              <Icon name="plus" />
+              {t('addRule')}
+            </button>
+          </div>
         </div>
       )}
 

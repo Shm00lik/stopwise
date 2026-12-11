@@ -140,6 +140,10 @@ input[type='search'] { background: var(--surface); }
 .rules h2 { margin: 0; }
 .rule { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 52px; padding-inline-start: 18px; background: var(--surface); border-radius: 22px; font-weight: 500; }
 .pill.bare select { padding-inline-start: 18px; }
+/* the new rule is a form, not a saved rule: a dashed outline box of its own, set apart from the list above */
+.rule-new { display: flex; flex-direction: column; gap: 8px; margin-block-start: 8px; padding: 12px; border: 2px dashed var(--line); border-radius: 34px; }
+.rule-new h3 { margin: 0; padding-inline: 8px; font-size: 15px; font-weight: 500; color: var(--muted); }
+.rule-new .pill, .rule-new .btn { background: var(--raised); }
 
 /* ---------- result ---------- */
 .head p { color: var(--muted); font-size: 17px; }
