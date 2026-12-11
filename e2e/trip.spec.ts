@@ -15,7 +15,7 @@ test('plan the optimal pickup order and drive it to the end', async ({ page, con
 
   // Result: Avi before Dana even though Dana is nearer, with times and the route on the map.
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Dana', 'Gym'])
-  await expect(page.locator('.stops time')).toHaveText(['17:00', '17:10', '17:20', '17:30'])
+  await expect(page.locator('.stops time')).toHaveText(['Now', '17:10', '17:20', '17:30'])
   await expect(page.locator('.clock')).toHaveText('17:30')
   await expect(page.getByText('30 min')).toBeVisible()
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(4)

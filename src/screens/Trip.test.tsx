@@ -106,7 +106,7 @@ describe('planning', () => {
 
     await screen.findByText(/^At .* by$/)
     expect(stopNames()).toEqual(['Home', 'Avi', 'Dana', 'Gym'])
-    expect(stopTimes()).toEqual(['17:00', '17:10', '17:20', '17:30'])
+    expect(stopTimes()).toEqual(['Now', '17:10', '17:20', '17:30'])
     expect(document.querySelector('.clock')?.textContent).toBe('17:30')
     expect(screen.getByText('30 min')).toBeTruthy()
     expect(screen.getByText('18.0 km')).toBeTruthy()

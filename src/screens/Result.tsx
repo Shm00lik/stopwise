@@ -25,6 +25,7 @@ export function Mini({ plan, i, className = '' }: { plan: Plan; i: number; class
 }
 
 export function StopList({ plan }: { plan: Plan }) {
+  const { t } = useLang()
   const last = plan.stops.length - 1
   return (
     <ol className="stops">
@@ -33,7 +34,7 @@ export function StopList({ plan }: { plan: Plan }) {
           <Mini plan={plan} i={i} />
           <span className="sname">{s.name}</span>
           {i > 0 && <small className="gap" dir="ltr">+{Math.round(plan.legsS[i - 1] / 60)}</small>}
-          <time>{hhmm(i === 0 ? plan.leave : plan.times[i - 1])}</time>
+          {i === 0 ? <time>{t('now')}</time> : <time>{hhmm(plan.times[i - 1])}</time>}
         </li>
       ))}
     </ol>

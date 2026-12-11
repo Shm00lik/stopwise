@@ -210,7 +210,7 @@ describe('reopening the app', () => {
     seed({ places: all(), plan: plan() })
     openApp()
     const shown = () => [...document.querySelectorAll('.stops time')].map((e) => e.textContent)
-    expect(shown()).toEqual(['17:15', '17:25', '17:35', '17:45'])
+    expect(shown()).toEqual(['Now', '17:25', '17:35', '17:45'])
     expect(document.querySelector('.head .clock')?.textContent).toBe('17:45')
   })
 
