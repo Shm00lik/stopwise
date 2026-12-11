@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { friendColor, initial } from '../core/friends'
 import { gmapsWebUrl, openNav } from '../core/links'
+import { leaveAt } from '../core/times'
 import type { Plan, Stop } from '../core/store'
 import { hhmm, useLang } from '../i18n'
 import { Icon } from '../icons'
@@ -39,8 +40,19 @@ export function StopList({ plan }: { plan: Plan }) {
   )
 }
 
-export function Result({ plan, onDrive, onEdit }: { plan: Plan; onDrive: () => void; onEdit: () => void }) {
+/** The clock, re-read every 10 s, so the times on screen follow it. */
+function useNow() {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 10_000)
+    return () => clearInterval(id)
+  }, [])
+  return now
+}
+
+export function Result({ plan: planned, onDrive, onEdit }: { plan: Plan; onDrive: () => void; onEdit: () => void }) {
   const { t } = useLang()
+  const plan = leaveAt(planned, useNow()) // "leaving now" stays true while you look at the trip
   const totalS = plan.legsS.reduce((a, b) => a + b, 0)
   const [from, ...rest] = plan.stops
   const last = plan.stops.length - 1

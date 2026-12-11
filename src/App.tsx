@@ -5,6 +5,7 @@ import { LangProvider, useLang } from './i18n'
 import { Drive } from './screens/Drive'
 import { Places } from './screens/Places'
 import { PlanForm } from './screens/PlanForm'
+import { leaveAt } from './core/times'
 import { Result } from './screens/Result'
 
 type Screen = 'places' | 'plan' | 'result' | 'drive'
@@ -41,8 +42,7 @@ function Shell() {
             plan={plan}
             onDrive={() => {
               // You leave when you press Start: shift every ETA from plan time to now.
-              const shift = Date.now() - plan.leave
-              setPlan({ ...plan, driving: true, leave: plan.leave + shift, times: plan.times.map((x) => x + shift) })
+              setPlan({ ...leaveAt(plan, Date.now()), driving: true })
               setScreen('drive')
             }}
             onEdit={() => setScreen('plan')}

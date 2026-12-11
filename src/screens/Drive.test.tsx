@@ -205,6 +205,15 @@ describe('reopening the app', () => {
     expect(screen.getByText(/^At .* by$/)).toBeTruthy()
   })
 
+  it('keeps the result times leaving now: they move forward with the clock', async () => {
+    clockAt(new Date(NOW + 15 * MIN)) // planned at 17:00, still looking at it at 17:15
+    seed({ places: all(), plan: plan() })
+    openApp()
+    const shown = () => [...document.querySelectorAll('.stops time')].map((e) => e.textContent)
+    expect(shown()).toEqual(['17:15', '17:25', '17:35', '17:45'])
+    expect(document.querySelector('.head .clock')?.textContent).toBe('17:45')
+  })
+
   it("drops yesterday's plan (older than 12 hours) and opens the form", () => {
     clockAt(new Date(NOW + 13 * 60 * MIN))
     seed({ places: all(), plan: plan({ driving: true }) })

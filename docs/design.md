@@ -115,7 +115,7 @@ Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer
 - **Icons:** our own, chunky and rounded: 2.6 strokes or solid shapes with cut-outs, no emoji, no icon library (`src/icons.tsx`).
 - **Screens:**
   - Plan: the title "Who are you picking up?", a "From" pill (native select), a 3-column grid of faces (selected = full colour with a white check, the start, destination or a full list = dimmed), a "To" pill and a white Plan pill above the tab bar.
-  - Result: "At {destination} by" with the arrival time in large type, chips for minutes, km and leaving now, a rounded map card, a timeline (avatar, name, +minutes, time) and the white "let's go" pill. "Whole route in Google Maps" and "Edit trip" are quieter.
+  - Result: "At {destination} by" with the arrival time in large type, chips for minutes, km and leaving now, a rounded map card, a timeline (avatar, name, then +minutes beside the time, so every row's numbers line up in one column) and the white "let's go" pill. The times stay "leaving now" while you look: every 10 s the departure and all ETAs move forward with the clock (owner, 2026-12-11). "Whole route in Google Maps" and "Edit trip" are quieter.
   - Drive: a strip of avatars (done dimmed, current ringed, destination pin), a 170px face, "Picking up" and the name, an "Expected" chip, Waze and Google Maps pills, a white "Picked up {name}" pill (the last stop says "Done") and a quiet "End trip".
   - Tab bar: a floating pill with the active tab in white; it keeps the names Plan and Places.
 - **Map markers:** start is a white ring, a pickup is the friend's coloured face with their letter, the destination is a white pin. The route is a white line with a dark casing.

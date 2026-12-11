@@ -144,9 +144,10 @@ input[type='search'] { background: var(--surface); }
 
 .stops { list-style: none; margin: 0; padding: 0 4px; }
 .stops > li { display: flex; align-items: center; gap: 14px; padding-block: 6px; font-size: 19px; }
-.stops .sname { overflow-wrap: anywhere; min-inline-size: 0; }
+.stops .sname { overflow-wrap: anywhere; min-inline-size: 0; margin-inline-end: auto; } /* pushes +min and the time to the row's end */
+/* "+min" sits just before its time, so every row's numbers line up at the end. */
 .stops .gap { color: var(--faint); font-size: 14px; font-weight: 400; }
-.stops time { margin-inline-start: auto; color: var(--soft); }
+.stops time { min-inline-size: 72px; text-align: end; font-variant-numeric: tabular-nums; color: var(--soft); } /* one column, even for the bigger last time */
 .stops .end time { color: var(--text); font-size: 22px; font-weight: 600; }
 
 /* the main action stays in thumb reach above the tab bar */

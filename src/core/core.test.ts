@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bestOrder } from './optimize'
-import { rebase, schedule } from './times'
+import { leaveAt, rebase, schedule } from './times'
 import { distanceM, isAt } from './geo'
 import { gmapsWebUrl, wazeUrl } from './links'
 
@@ -65,6 +65,11 @@ describe('times', () => {
     const t = [at(10, 10), at(10, 15), at(10, 30)].map((d) => d.getTime())
     // arrived at stop 2 at 10:20 (5 min late): stop 1 untouched, stops 2-3 shift +5
     expect(rebase(t, 2, at(10, 20).getTime())).toEqual([at(10, 10), at(10, 20), at(10, 35)].map((d) => d.getTime()))
+  })
+  it('shifts departure and every ETA when leaving later than planned, never earlier', () => {
+    const p = { leave: at(10, 0).getTime(), times: [at(10, 10), at(10, 15)].map((d) => d.getTime()) }
+    expect(leaveAt(p, at(10, 7).getTime())).toEqual({ leave: at(10, 7).getTime(), times: [at(10, 17), at(10, 22)].map((d) => d.getTime()) })
+    expect(leaveAt(p, at(9, 55).getTime())).toEqual(p)
   })
 })
 
