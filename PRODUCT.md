@@ -29,7 +29,7 @@ The pickup order is exactly optimal: it checks every possible order instead of g
 - Drive mode moves to the next stop automatically while Stopwise is on screen.
 - Free and keyless: OSRM, Photon, and OpenStreetMap tiles. There is no backend and no account.
 - Many Israeli house numbers are missing from OpenStreetMap, so you place the exact pin yourself.
-- Dark mode is the default (owner decision, 2026-12-07).
+- Dark only: there is no light mode (owner decision, 2026-12-10; dark was the default since 2026-12-07).
 
 ## Brand Commitments
 Name: Stopwise. No logo beyond the generated app icon.

@@ -15,8 +15,7 @@ A personal PWA for one person (the owner) on an iPhone in Israel. You pick a sta
 - **Always leave now.** There is no planning for a later departure.
 - **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`. Trip rules (first / not first / last / not last / before / after, 2026-12-10) only filter which orders count.
 - **Hebrew (RTL) first, English second.** Every string goes in both dictionaries in `src/i18n.tsx`. Use CSS logical properties so RTL needs no separate styles.
-- **Dark mode by default.** Light mode is available in Places → Settings.
-- **Apple / iOS look** (2026-12-08): iOS system colours, inset grouped lists, large titles, a translucent tab bar. The owner rejected two earlier looks: yellow-on-black, then graphite with blue.
+- **Design D, "Friends"** (2026-12-10, replaces the 2026-12-08 Apple / iOS look): dark only, Fredoka type, round shapes, one colour per friend, a floating pill tab bar. **Light mode was removed.** The owner rejected earlier looks: yellow-on-black, graphite with blue, and the iOS grouped-list style.
 - **Everything runs in Docker**, never on the host: tests, builds and servers.
 - **Mobile-first for iPhone Safari as an installed home-screen app.** Inputs must use ≥16px text, or iOS zooms in on focus. Respect safe-area insets.
 
@@ -31,13 +30,14 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   store.ts       localStorage: places, last trip, active plan, export/import
   times.ts       stop times from leg durations; rebase when driving starts or a stop is reached
   geo.ts         distance, arrival check (100 m)
+  friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id
   links.ts       Waze and Google Maps URLs
 src/screens/     PlanForm, Result, Drive, Places, PlaceEditor
 src/App.tsx      tab bar; screens are switched with React state (no router)
 src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin
 src/i18n.tsx     he/en dictionaries + t()
-src/theme.ts     dark/light, saved as stopwise.theme, applied before first render
 src/icons.tsx    our own SVG icons (no emoji, no icon library)
+src/samplePlaces.ts example places, only in VITE_SAMPLE_PLACES=1 builds
 src/index.css    all styles; design tokens at the top
 ```
 
@@ -52,6 +52,7 @@ docker compose up -d tunnel              # public https link for the phone: ONLY
 ```
 - **Don't start the tunnel unless the owner asks for it** (owner decision, 2026-12-10). By default run only the app locally in Docker (`preview` or `dev`). When asked, start `tunnel` and find the URL with `docker compose logs tunnel`.
 - The link changes whenever those containers restart. To ship a change and keep the same link, run `docker compose run --rm build`: preview serves the new `dist` from the shared folder without a restart.
+- **Sample places for phone testing** (owner request, 2026-12-10): `docker compose run --rm -e VITE_SAMPLE_PLACES=1 build` makes a build that, on a phone with no saved places, starts with the example places in `src/samplePlaces.ts`. It never overwrites saved places. Normal builds don't include them. Run e2e only against a normal build: the first-run flows expect no places.
 
 ## Known limits and gotchas
 - **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.
@@ -61,7 +62,7 @@ docker compose up -d tunnel              # public https link for the phone: ONLY
 - **No real hosting yet:** the Cloudflare quick tunnel is temporary.
 
 ## Working here
-- Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew and dark mode.
+- Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew.
 - **Tests come with the change.**
   - Logic goes in `src/core/*.test.ts`.
   - Screen behaviour goes in `src/screens/*.test.tsx`, using `src/test/harness.tsx`: fake network, `fakeGps().move()`, `clockAt()`.

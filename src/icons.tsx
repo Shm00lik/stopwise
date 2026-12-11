@@ -1,27 +1,35 @@
-// One stroke family, 24px grid, drawn for Stopwise.
-const paths = {
-  route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM6 15V9a3 3 0 0 1 3-3h4M18 9v6a3 3 0 0 1-3 3h-4',
-  pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-  plus: 'M12 5v14M5 12h14',
-  up: 'M6 15l6-6 6 6',
-  down: 'M6 9l6 6 6-6',
-  locate: 'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3M12 19v3M2 12h3M19 12h3',
-  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
-  check: 'M5 12.5l4.5 4.5L19 7',
-  nav: 'M12 3l7 18-7-4-7 4 7-18Z',
-  share: 'M12 15V3M8 7l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
-  download: 'M12 3v12M8 11l4 4 4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2',
-  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z',
-  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
-  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z',
-  edit: 'M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4',
-  x: 'M6 6l12 12M18 6L6 18',
-} as const
+// Our own chunky, rounded icons on a 24px grid (design D): 2.6 strokes, or solid shapes with cut-outs. No emoji, no icon library.
+const line = (d: string) => ({ d, solid: false as const })
+const solid = (d: string, evenodd = true) => ({ d, solid: true as const, evenodd })
 
-export type IconName = keyof typeof paths
+const icons = {
+  route: solid('M5 11.5 6.8 6.6A2 2 0 0 1 8.7 5.3h6.6a2 2 0 0 1 1.9 1.3l1.8 4.9a2.5 2.5 0 0 1 1.5 2.3V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17v-3.2A2.5 2.5 0 0 1 5 11.5ZM7.6 13a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8ZM16.4 13a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z'),
+  people: solid('M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM2.8 19.5a6.2 6.2 0 0 1 12.4 0ZM16.5 6.7a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6ZM15.5 14.2a5 5 0 0 1 6 5.3h-4.4a8 8 0 0 0-1.6-5.3Z', false),
+  pin: solid('M12 21.5c-1 0-7.5-6-7.5-11.5a7.5 7.5 0 0 1 15 0c0 5.5-6.5 11.5-7.5 11.5ZM12 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z'),
+  flag: solid('M12 21.5c-1 0-7.5-6-7.5-11.5a7.5 7.5 0 0 1 15 0c0 5.5-6.5 11.5-7.5 11.5ZM12 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z'), // the destination is a pin
+  me: solid('M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 6.6a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'),
+  plus: line('M12 5v14M5 12h14'),
+  up: line('m6 14.5 6-6 6 6'),
+  down: line('m6 9.5 6 6 6-6'),
+  locate: line('M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v2M12 20v2M2 12h2M20 12h2'),
+  check: line('m5.5 12.5 4.5 4.5 8.5-9'),
+  nav: solid('M12 3.5 19.5 20.5 12 16.5 4.5 20.5 12 3.5Z', false),
+  share: line('M12 15V3.5M8 7.5l4-4 4 4M5 13v5.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V13'),
+  download: line('M12 3.5V15M8 11l4 4 4-4M5 17v1.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V17'),
+  globe: line('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z'),
+  edit: line('M4.5 19.5h3.8L19 8.8 15.2 5 4.5 15.7v3.8ZM13 7.2l3.8 3.8'),
+  x: line('m6.5 6.5 11 11M17.5 6.5l-11 11'),
+}
 
-export const Icon = ({ name, size = 22 }: { name: IconName; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={paths[name]} />
-  </svg>
-)
+export type IconName = keyof typeof icons
+
+export const Icon = ({ name, size = 22 }: { name: IconName; size?: number }) => {
+  const i = icons[name]
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...(i.solid
+      ? { fill: 'currentColor', fillRule: i.evenodd ? 'evenodd' : 'nonzero', stroke: i.evenodd ? 'none' : 'currentColor', strokeWidth: 1.5, strokeLinejoin: 'round' }
+      : { fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' })}>
+      <path d={i.d} />
+    </svg>
+  )
+}

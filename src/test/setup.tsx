@@ -33,6 +33,5 @@ afterEach(async () => {
     const { cleanup } = await import('@testing-library/react')
     cleanup()
     localStorage.clear()
-    document.documentElement.removeAttribute('data-theme')
   }
 })

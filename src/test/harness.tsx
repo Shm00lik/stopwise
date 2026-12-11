@@ -22,9 +22,9 @@ export function seed({ places, trip, plan, lang }: { places?: Place[]; trip?: Tr
   if (plan) localStorage.setItem('stopwise.activePlan', JSON.stringify(plan))
   localStorage.setItem('stopwise.lang', lang ?? 'en')
 }
-export const stored = <T,>(key: 'places' | 'lastTrip' | 'activePlan' | 'theme' | 'lang'): T | null => {
+export const stored = <T,>(key: 'places' | 'lastTrip' | 'activePlan' | 'lang'): T | null => {
   const v = localStorage.getItem('stopwise.' + key)
-  return v == null ? null : key === 'theme' || key === 'lang' ? (v as T) : JSON.parse(v)
+  return v == null ? null : key === 'lang' ? (v as T) : JSON.parse(v)
 }
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })

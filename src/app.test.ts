@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-// Translations, theme and storage details that every screen relies on.
+// Translations and storage details that every screen relies on.
 import { describe, expect, it } from 'vitest'
 import { loadPlan, parseImport, savePlan, type Plan } from './core/store'
 import { hhmm } from './i18n'
-import { applyTheme, getTheme } from './theme'
 import i18nSource from './i18n.tsx?raw'
 
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
@@ -30,21 +29,6 @@ describe('translations', () => {
   it('shows times as 24-hour HH:MM', () => {
     expect(hhmm(new Date(2026, 11, 8, 7, 5).getTime())).toBe('07:05')
     expect(hhmm(new Date(2026, 11, 8, 23, 59).getTime())).toBe('23:59')
-  })
-})
-
-describe('theme', () => {
-  it('is dark unless light was chosen, and remembers the choice', () => {
-    localStorage.clear()
-    expect(getTheme()).toBe('dark')
-    const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }))
-    applyTheme('light')
-    expect(getTheme()).toBe('light')
-    expect(document.documentElement.dataset.theme).toBe('light')
-    expect(meta.content).toBe('#f2f2f7')
-    applyTheme('dark')
-    expect(meta.content).toBe('#000000')
-    meta.remove()
   })
 })
 

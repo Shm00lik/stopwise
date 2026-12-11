@@ -74,7 +74,7 @@ export const test = base.extend<{ fakes: Fakes }>({
 export { expect }
 
 /** Start the app with this saved data, as if the owner had used it before. */
-export async function seed(page: Page, data: { places?: Place[]; lastTrip?: unknown; activePlan?: unknown; lang?: 'he' | 'en'; theme?: 'light' }) {
+export async function seed(page: Page, data: { places?: Place[]; lastTrip?: unknown; activePlan?: unknown; lang?: 'he' | 'en' }) {
   await page.goto('/')
   await page.evaluate((d) => {
     localStorage.clear()

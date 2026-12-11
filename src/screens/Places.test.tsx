@@ -197,21 +197,9 @@ describe('settings', () => {
     expect(stored('lang')).toBe('he')
     unmount()
     openApp()
-    expect(screen.getByRole('heading', { name: 'תכנון' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'את מי אוספים?' })).toBeTruthy()
   })
 
-  it('is dark by default and can switch to light', async () => {
-    seed({ places: all() })
-    const { user } = openApp()
-    await user.click(tab('Places'))
-    const sw = screen.getByRole('switch', { name: 'Dark mode' }) as HTMLInputElement
-    expect(sw.checked).toBe(true)
-    await user.click(sw)
-    expect(sw.checked).toBe(false)
-    expect(document.documentElement.dataset.theme).toBe('light')
-    expect(stored('theme')).toBe('light')
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? '#f2f2f7').toBe('#f2f2f7')
-  })
 })
 
 describe('backup', () => {
