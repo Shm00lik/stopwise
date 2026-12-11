@@ -9,6 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] }, // the Fredoka files too, so the font is instant and works offline
       manifest: {
         name: 'Stopwise',
         short_name: 'Stopwise',
