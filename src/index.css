@@ -165,6 +165,7 @@ input[type='search'] { background: var(--surface); }
   display: flex; flex-direction: column; gap: 8px;
 }
 .cta .btn.primary { box-shadow: var(--shadow); }
+.cta .btn.primary:disabled { opacity: 1; background: var(--raised); color: var(--faint); } /* it floats over the list: solid, so nothing shows through */
 .stack { display: flex; flex-direction: column; gap: 10px; }
 
 /* ---------- drive ---------- */
