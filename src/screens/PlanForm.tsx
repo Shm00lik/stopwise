@@ -77,7 +77,6 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
 
   return (
     <section className="screen">
-      <p className="brand"><img src="logo.svg" alt="" />{t('appName')}</p>
       <h1>{t('planTitle')}</h1>
       <label className="pill">
         <small>{t('start')}</small>
