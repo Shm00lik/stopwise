@@ -16,7 +16,6 @@ When driving friends somewhere, the owner guesses the pickup order and departure
 
 ## Non-goals (now)
 - No traffic adjustment, waiting time at stops or multiplier: the owner's decision (one city, and the same wait at every stop doesn't change the order).
-- No hosting setup yet (deferred by the owner).
 - No accounts, sync, sharing or backend.
 - Later, not now: saved recurring trips, and an iOS app with Live Activities. These are only kept unblocked.
 
@@ -107,7 +106,7 @@ Vitest covering the optimizer (beats nearest-first on a hand-made matrix where g
 Visual styling, icons, the exact layout, and the drag-to-reorder method (pointer events, no library unless it's needed).
 
 ## Known risks
-- Testing on a real iPhone needs HTTPS. Until hosting exists, the options are dev mode with a self-signed certificate over the local network (Safari will warn) or desktop emulation only. Final iOS checks (install, current location, opening Waze and Google Maps) wait for hosting.
+- Testing on a real iPhone needs HTTPS. The app is hosted on GitHub Pages (2026-12-14), built and published from `main`. Final iOS checks (install, current location, opening Waze and Google Maps) are still to do there.
 - The public routing and search servers have no uptime guarantee.
 
 ## Visual design (2026-12-10: design D, "Friends")

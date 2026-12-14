@@ -27,7 +27,7 @@ The pickup order is exactly optimal: it checks every possible order instead of g
 - Trip rules (optional): who must or must not be picked up first or last, and who must be picked up before whom. The order is the fastest one that obeys them all.
 - Result: a map, the route, and the time at each stop.
 - Drive mode moves to the next stop automatically while Stopwise is on screen.
-- Free and keyless: OSRM, Photon, and OpenStreetMap tiles. There is no backend and no account.
+- Free and keyless: OSRM, Photon, and OpenStreetMap tiles. There is no backend and no account. The static app is hosted free on GitHub Pages (2026-12-14).
 - Many Israeli house numbers are missing from OpenStreetMap, so you place the exact pin yourself.
 - Dark only: there is no light mode (owner decision, 2026-12-10; dark was the default since 2026-12-07).
 

@@ -25,7 +25,10 @@ After changing `package.json`, add `--build` so the image reinstalls dependencie
 - Address search: Photon (`photon.komoot.io`), only while adding or editing a place
 - Map: OpenStreetMap tiles through Leaflet
 
-## Still to check on a real iPhone (needs HTTPS hosting)
+## Hosting
+GitHub Pages: https://shm00lik.github.io/stopwise/. Every push to `main` runs the tests and build in Docker and publishes the result (`.github/workflows/pages.yml`).
+
+## Still to check on a real iPhone
 - Adding the app to the Home Screen and opening it in standalone mode
 - Getting the current location
 - Waze and Google Maps buttons opening the apps from the installed PWA

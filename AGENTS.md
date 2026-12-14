@@ -48,7 +48,7 @@ docker compose run --rm --build build    # tsc + vite build
 docker compose up --build -d preview     # http://localhost:4173
 docker compose run --rm pwa-check        # service worker + offline, needs preview
 docker compose run --rm e2e              # Playwright user flows (iPhone WebKit + Android Chromium), needs preview
-docker compose up -d tunnel              # public https link for the phone: ONLY when the owner asks
+docker compose up -d tunnel              # temporary public https link to the local build: ONLY when the owner asks
 ```
 - **Don't start the tunnel unless the owner asks for it** (owner decision, 2026-12-10). By default run only the app locally in Docker (`preview` or `dev`). When asked, start `tunnel` and find the URL with `docker compose logs tunnel`.
 - The link changes whenever those containers restart. To ship a change and keep the same link, run `docker compose run --rm build`: preview serves the new `dist` from the shared folder without a restart.
@@ -59,7 +59,7 @@ docker compose up -d tunnel              # public https link for the phone: ONLY
 - **Background arrival:** iOS freezes PWAs in the background, so arrival is only detected while Stopwise is on screen.
 - **Dark map:** comes from a CSS filter on `.leaflet-tile-pane`, not a second tile service.
 - **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, and the translucent tab bar.
-- **No real hosting yet:** the Cloudflare quick tunnel is temporary.
+- **Hosting:** GitHub Pages at https://shm00lik.github.io/stopwise/ (owner decision, 2026-12-14). `.github/workflows/pages.yml` runs the tests and a normal build (no sample places) in the Docker image on every push to `main`, then publishes `dist`. A push to `main` is a release. An installed app picks up a new version on its next launch or the one after.
 
 ## Working here
 - Make small changes, then run tests and build in Docker before calling something done. For UI changes, check at 375×812 in Hebrew.
