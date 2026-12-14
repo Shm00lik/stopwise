@@ -11,6 +11,7 @@ A personal PWA that plans the best pickup order for a drive with several friends
 | Dev server (http://localhost:5173) | `docker compose up --build dev` |
 | Production preview (http://localhost:4173) | `docker compose up --build -d preview` |
 | PWA check (service worker and offline), after preview is up | `docker compose run --rm pwa-check` |
+| Redraw app icons from `public/logo.svg` | `docker compose run --rm icons` |
 | Browser user flows (iPhone WebKit + Android Chromium), after preview is up | `docker compose run --rm e2e` |
 
 After changing `package.json`, add `--build` so the image reinstalls dependencies, and recreate preview with `docker compose up -d --build -V preview` (`-V` drops its old `node_modules`).

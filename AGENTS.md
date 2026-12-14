@@ -47,6 +47,7 @@ docker compose run --rm --build test     # vitest
 docker compose run --rm --build build    # tsc + vite build
 docker compose up --build -d preview     # http://localhost:4173
 docker compose run --rm pwa-check        # service worker + offline, needs preview
+docker compose run --rm icons            # public/logo.svg → icon-192/512.png
 docker compose run --rm e2e              # Playwright user flows (iPhone WebKit + Android Chromium), needs preview
 docker compose up -d tunnel              # temporary public https link to the local build: ONLY when the owner asks
 ```
