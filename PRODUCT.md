@@ -32,7 +32,7 @@ The pickup order is exactly optimal: it checks every possible order instead of g
 - Dark only: there is no light mode (owner decision, 2026-12-10; dark was the default since 2026-12-07).
 
 ## Brand Commitments
-Name: Stopwise. Logo (owner request, 2026-12-14): the route drawn as an "S" from a small location pin at its top right, through three friend-coloured stops, to a destination ring, white on the dark navy background (`public/logo.svg`). It is the app icon and the favicon.
+Name: Stopwise. Logo (owner request, 2026-12-14): the route drawn as an "S" from a small mint location pin at its top right, through three friend-coloured stops, to a destination ring, white on the dark navy background (`public/logo.svg`). It is the app icon and the favicon.
 
 ## Evidence on Hand
 None. Never invent claims, users or reviews.

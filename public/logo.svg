@@ -18,7 +18,7 @@
     </g>
     <circle cx="172" cy="376" r="12" fill="#17182e"/>
     <path d="M346 140c-10-14-26-28-26-46a26 26 0 0 1 52 0c0 18-16 32-26 46z" fill="#0c0d1c" fill-opacity=".45" transform="translate(0 8)"/>
-    <path d="M346 140c-10-14-26-28-26-46a26 26 0 0 1 52 0c0 18-16 32-26 46z" fill="#ff8a80" stroke="#17182e" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M346 140c-10-14-26-28-26-46a26 26 0 0 1 52 0c0 18-16 32-26 46z" fill="#7be0b0" stroke="#17182e" stroke-width="8" stroke-linejoin="round"/>
     <circle cx="346" cy="94" r="10" fill="#17182e"/>
   </g>
 </svg>
