@@ -26,3 +26,6 @@ dist-ssr
 # Playwright output
 e2e/test-results
 e2e/run.log
+
+# Claude Code working files (agent notes, worktrees)
+.claude/
