@@ -12,7 +12,7 @@ When driving friends somewhere, the owner guesses the pickup order and departure
 - Show the plan: a map with the route and numbered stops, the time at each stop, the total drive time, and the arrival time.
 - Drive mode moves on to the next stop automatically when GPS shows you reached the current one (within 100 m), and tries to open your last-used navigation app to the next stop. This only works while Stopwise is on screen: iOS freezes background web apps, so it can't detect arrival while Waze is in front. Arrival detection in the background needs the future native iOS app.
 - Drive mode: step through the stops, and open the next stop in Waze or Google Maps with one tap, or the whole route in Google Maps.
-- Installable on iPhone, Hebrew (RTL) and English, data only on the device, JSON export and import.
+- Installable on iPhone, Hebrew (RTL) and English, data only on the device.
 
 ## Non-goals (now)
 - No traffic adjustment, waiting time at stops or multiplier: the owner's decision (one city, and the same wait at every stop doesn't change the order).
@@ -48,9 +48,8 @@ type Rule = { kind: 'first' | 'notFirst' | 'last' | 'notLast' | 'before'; a: str
 type Plan = { trip: Trip; order: string[]; legs: { durationS: number; distanceM: number }[];
               geometry: [number, number][]; createdAt: number; step: number };
 ```
-- `stopwise.places`, `stopwise.lastTrip` (prefills the next plan), and `stopwise.activePlan`.
+- `stopwise.places`, `stopwise.home` (your own home, a `Place` kept out of the list), `stopwise.lastTrip` (prefills the next plan), and `stopwise.activePlan`.
 - The active plan, including the current step, is saved so drive mode survives iOS closing the PWA after switching to Waze.
-- Export and import: one JSON file `{ version: 1, places }`. Import replaces everything after a confirmation dialog.
 - `Trip` is plain data, so saved recurring trips can later be a named `Trip[]`.
 
 ### Services
@@ -78,7 +77,12 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 - Shown in 24-hour local time.
 
 ### Screens
-1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete (confirmed in an iOS-style action sheet, not the browser's `confirm()`), export and import.
+1. **Places**: a **My home** card on top, then a searchable list, drag to reorder, add or edit (name, address search, map pin), delete (confirmed in an iOS-style action sheet, not the browser's `confirm()`). The language switch sits in its header, next to +.
+   - **My home** (2026-12-18): your own home, stored apart from the places and not offered in Plan. Its **Share** button opens a sheet with a QR code and **Send link** (the iOS share sheet, for WhatsApp). Both carry the same link.
+   - **Share link** (`src/core/share.ts`): the app's address + `#add=` + base64url of the UTF-8 JSON `[id, name, address, lat, lon]`, the pin rounded to about a metre. The hash never reaches the web server. The QR code is drawn on the phone by `uqr`, error correction H, so the house logo in the middle doesn't break it.
+   - **The QR sheet moves like an iOS sheet** (2026-12-18, owner asked for Apple's motion principles): one critically damped spring (`src/core/spring.ts`, response 0.35 s) drives opening, closing and springing back, always from the sheet's live position and speed, so it can be grabbed mid-motion. The whole sheet drags (owner, 2026-12-18), not just the handle bar: a touch stays a tap until it moves 8 px, so the buttons still work, and a drag that began on a button doesn't press it. It tracks the finger 1:1 (the drag follows the pointer on the whole window, so a mouse let go off the sheet still ends it), rubber-bands when pulled up (stiffly, 60 px at most, with a shadow in the sheet's colour filling below it so no gap shows), and on release projects the flick like iOS scrolling: it closes if the projected stop is past a third of the sheet, carrying the finger's speed into the slide. The backdrop's opacity follows the sheet. With reduced motion it jumps instead of sliding.
+   - **Opening a link** shows "Add {name}?" with the map and an editable name. It saves under the sharer's id, so scanning again updates the address instead of adding a copy. The hash is removed so a reload doesn't offer it again. Every field is checked: a broken link is ignored.
+   - **iPhone:** the Camera opens links in Safari, which doesn't share storage with the installed home-screen app. In Safari (`navigator.standalone === false`) the screen offers **Copy link**. Pasting that link into the Places search in the installed app opens the same "Add" screen.
 2. **Plan**: start (current location or a place), pickups (tap faces, with search, prefilled from the last trip), trip rules (shown once there are 2+ pickups: who, rule, and whom for before/after), destination, and a **Plan** button.
 3. **Result**: a map with the route and friend-coloured markers, a list of stops with times, the total, the arrival time, **Start driving** ("let's go"), and **Open whole route in Google Maps**.
 4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Picked up {name}** (also automatic on arrival), and **End**.
@@ -91,7 +95,7 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 
 ### Hebrew and English
 - Two small dictionary objects (`he`, `en`) and a `t()` helper. No i18n library.
-- `<html dir lang>` is set from the chosen language. The default comes from `navigator.language`, with a toggle in Places.
+- `<html dir lang>` is set from the chosen language. The default comes from `navigator.language`, with a toggle in the Places header.
 - CSS uses logical properties (`margin-inline-start` and so on), so RTL needs no separate styles.
 
 ### Caching and failures

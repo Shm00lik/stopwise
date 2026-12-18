@@ -27,12 +27,14 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   osrm.ts        table + route calls, primary host with fallback
   photon.ts      address search limited to Israel; missingNumber() flags hits without the typed house number
   net.ts         fetch with timeout → NetError
-  store.ts       localStorage: places, last trip, active plan, export/import
+  store.ts       localStorage: places, last trip, active plan
   times.ts       stop times from leg durations; rebase when driving starts or a stop is reached
   geo.ts         distance, arrival check (100 m)
   friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id
   links.ts       Waze and Google Maps URLs
-src/screens/     PlanForm, Result, Drive, Places, PlaceEditor
+  share.ts       my-home share link: place ↔ #add=… (base64url JSON), validated on read
+  spring.ts      critically damped spring, flick projection, rubber-band (the QR sheet's motion)
+src/screens/     PlanForm, Result, Drive, Places, PlaceEditor, ShareHome (QR sheet), AddShared (a friend's link)
 src/App.tsx      tab bar; screens are switched with React state (no router)
 src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin
 src/i18n.tsx     he/en dictionaries + t()
@@ -59,7 +61,8 @@ docker compose up -d tunnel              # temporary public https link to the lo
 - **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.
 - **Background arrival:** iOS freezes PWAs in the background, so arrival is only detected while Stopwise is on screen.
 - **Dark map:** comes from a CSS filter on `.leaflet-tile-pane`, not a second tile service.
-- **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, and the translucent tab bar.
+- **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, the translucent tab bar, and scanning a home QR code.
+- **Shared links on iPhone:** the Camera opens a link in Safari, whose storage is separate from the installed app's. The app works around this with Copy link in Safari and pasting into the Places search. Don't remove the paste path.
 - **Hosting:** GitHub Pages at https://shm00lik.github.io/stopwise/ (owner decision, 2026-12-14). `.github/workflows/pages.yml` runs the tests and a normal build (no sample places) in the Docker image on every push to `main`, then publishes `dist`. A push to `main` is a release. An installed app picks up a new version on its next launch or the one after. The link-preview tags (`og:*` in `index.html`, for WhatsApp and the like) use absolute URLs to this site, so update them if the address changes.
 
 ## Working here

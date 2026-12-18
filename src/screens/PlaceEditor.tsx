@@ -12,8 +12,12 @@ export function PlaceEditor({
   onSave,
   onDelete,
   onCancel,
+  title,
+  namePh,
 }: {
   place: Place | null
+  title?: string
+  namePh?: string
   near?: { lat: number; lon: number }
   onSave: (p: Place) => void
   onDelete?: () => void
@@ -95,10 +99,10 @@ export function PlaceEditor({
           {t('save')}
         </button>
       </div>
-      <h1>{place ? t('editPlace') : t('addPlace')}</h1>
+      <h1>{title ?? (place ? t('editPlace') : t('addPlace'))}</h1>
       <label className="field">
         <span>{t('name')}</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePh')} autoFocus={!place} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={namePh ?? t('namePh')} autoFocus={!place} />
       </label>
       <label className="field">
         <span>{t('address')}</span>
@@ -155,20 +159,20 @@ export function PlaceEditor({
         // iOS-style action sheet: a tap on the dimmed backdrop or Escape cancels
         <div className={asking === 'closing' ? 'scrim closing' : 'scrim'} onClick={closeSheet} onKeyDown={(e) => e.key === 'Escape' && closeSheet()}>
           <div
-            className="sheet"
+            className="action-sheet"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="del-msg"
             onClick={(e) => e.stopPropagation()}
             onAnimationEnd={(e) => asking === 'closing' && e.target === e.currentTarget && setAsking(false)}
           >
-            <div className="sheet-group">
+            <div className="action-group">
               <p id="del-msg">{t('confirmDelete', { name: place!.name })}</p>
               <button className="danger" onClick={onDelete}>
                 {t('deleteName', { name: place!.name })}
               </button>
             </div>
-            <button className="sheet-cancel" autoFocus onClick={closeSheet}>
+            <button className="action-cancel" autoFocus onClick={closeSheet}>
               {t('cancel')}
             </button>
           </div>
