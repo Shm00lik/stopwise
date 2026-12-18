@@ -91,8 +91,7 @@ export function PlaceEditor({
           {t('cancel')}
         </button>
         <button
-          className="btn ghost"
-          style={{ fontWeight: 700 }}
+          className="btn save"
           disabled={!name.trim() || !pos}
           onClick={() => pos && onSave({ id: place?.id ?? crypto.randomUUID(), name: name.trim(), address: address.trim(), ...pos })}
         >
