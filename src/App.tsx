@@ -71,6 +71,7 @@ function Shell() {
         {screen === 'plan' && (
           <PlanForm
             places={places}
+            home={home}
             onPlanned={(p) => {
               setPlan(p)
               setScreen('result')

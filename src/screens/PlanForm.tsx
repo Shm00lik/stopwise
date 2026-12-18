@@ -15,9 +15,11 @@ export const here = () =>
     navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 })
   })
 
-export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p: Plan) => void }) {
+export function PlanForm({ places, home, onPlanned }: { places: Place[]; home: Place | null; onPlanned: (p: Plan) => void }) {
   const { t } = useLang()
-  const [trip, setTrip] = useState<Trip>(() => loadTrip(places) ?? { startId: 'here', pickupIds: [], destId: '' })
+  // Your home can be the start or the destination, never a pickup; its name is yours, so it shows as "My home".
+  const ends = home && !places.some((p) => p.id === home.id) ? [{ ...home, name: t('myHome') }, ...places] : places
+  const [trip, setTrip] = useState<Trip>(() => loadTrip(ends) ?? { startId: 'here', pickupIds: [], destId: '' })
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
@@ -36,7 +38,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
     setDraft({ ...draft, a: '', b: '' })
   }
   const ruleText = (r: Rule) => [byId(r.a).name, t(r.kind), r.b ? byId(r.b).name : ''].join(' ').trim()
-  const byId = (id: string) => places.find((p) => p.id === id)!
+  const byId = (id: string) => ends.find((p) => p.id === id)!
   const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon })
 
   const toggle = (id: string) => {
@@ -55,7 +57,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
           const { coords } = await here()
           start = { name: t('hereName'), lat: coords.latitude, lon: coords.longitude }
         } catch {
-          setTrip({ ...trip, startId: places.find((p) => p.id !== trip.destId && !trip.pickupIds.includes(p.id))?.id ?? 'here' })
+          setTrip({ ...trip, startId: ends.find((p) => p.id !== trip.destId && !trip.pickupIds.includes(p.id))?.id ?? 'here' })
           return setErr(t('locDenied'))
         }
       } else start = stop(byId(trip.startId))
@@ -85,7 +87,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
           onChange={(e) => set({ startId: e.target.value, pickupIds: trip.pickupIds.filter((id) => id !== e.target.value) })}
         >
           <option value="here">{t('here')}</option>
-          {places.map((p) => (
+          {ends.map((p) => (
             <option key={p.id} value={p.id} disabled={p.id === trip.destId}>
               {p.name}
             </option>
@@ -202,7 +204,7 @@ export function PlanForm({ places, onPlanned }: { places: Place[]; onPlanned: (p
           <option value="" disabled>
             {t('choose')}
           </option>
-          {places.map((p) => (
+          {ends.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
