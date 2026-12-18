@@ -151,11 +151,12 @@ describe('editing places', () => {
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     expect(screen.getByRole('alertdialog').textContent).toContain('Delete Avi from your saved places?')
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Edit place' })).toBeTruthy() // cancelled: still editing
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(document.querySelector('.scrim.closing')).toBeTruthy() // slides down; jsdom never ends CSS animations
+    // with reduced motion there is no animation to wait for, so it closes at once
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Edit place' })).toBeTruthy() // cancelled: still editing
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await user.click(screen.getByRole('button', { name: 'Delete Avi' }))
     expect(names()).toEqual(['Home', 'Dana', 'Noa', 'Gym'])

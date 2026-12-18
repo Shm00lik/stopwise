@@ -224,8 +224,13 @@ input[type='search'] { background: var(--surface); }
 .sheet-group button { border-block-start: 1px solid var(--line); }
 .sheet button.danger { color: var(--danger); font-weight: 500; }
 .sheet-cancel { border-radius: 28px; font-weight: 600; }
+/* closing runs the same path back down, a little quicker; no taps while it leaves */
+.scrim.closing { pointer-events: none; animation: fade-out 280ms ease-in forwards; }
+.scrim.closing .sheet { animation: sheet-down 280ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
 @keyframes sheet-up { from { transform: translateY(110%); } }
+@keyframes sheet-down { to { transform: translateY(110%); } }
 
 /* ---------- map ---------- */
 .map { block-size: 44dvh; min-block-size: 260px; overflow: hidden; background: var(--surface); }

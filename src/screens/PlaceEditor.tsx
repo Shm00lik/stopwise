@@ -29,7 +29,9 @@ export function PlaceEditor({
   const [typed, setTyped] = useState(false)
   const [noNumber, setNoNumber] = useState('')
   const [locating, setLocating] = useState(false)
-  const [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState<false | 'open' | 'closing'>(false)
+  // Slide the sheet back down before unmounting; with reduced motion there is no animation to wait for.
+  const closeSheet = () => setAsking(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? false : 'closing')
 
   useEffect(() => {
     if (!typed || address.trim().length < 3) return setHits(null)
@@ -145,21 +147,28 @@ export function PlaceEditor({
         </>
       )}
       {onDelete && (
-        <button className="btn danger" onClick={() => setAsking(true)}>
+        <button className="btn danger" onClick={() => setAsking('open')}>
           {t('delete')}
         </button>
       )}
       {asking && onDelete && (
         // iOS-style action sheet: a tap on the dimmed backdrop or Escape cancels
-        <div className="scrim" onClick={() => setAsking(false)} onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
-          <div className="sheet" role="alertdialog" aria-modal="true" aria-labelledby="del-msg" onClick={(e) => e.stopPropagation()}>
+        <div className={asking === 'closing' ? 'scrim closing' : 'scrim'} onClick={closeSheet} onKeyDown={(e) => e.key === 'Escape' && closeSheet()}>
+          <div
+            className="sheet"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="del-msg"
+            onClick={(e) => e.stopPropagation()}
+            onAnimationEnd={(e) => asking === 'closing' && e.target === e.currentTarget && setAsking(false)}
+          >
             <div className="sheet-group">
               <p id="del-msg">{t('confirmDelete', { name: place!.name })}</p>
               <button className="danger" onClick={onDelete}>
                 {t('deleteName', { name: place!.name })}
               </button>
             </div>
-            <button className="sheet-cancel" autoFocus onClick={() => setAsking(false)}>
+            <button className="sheet-cancel" autoFocus onClick={closeSheet}>
               {t('cancel')}
             </button>
           </div>
