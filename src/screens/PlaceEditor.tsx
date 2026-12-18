@@ -29,6 +29,7 @@ export function PlaceEditor({
   const [typed, setTyped] = useState(false)
   const [noNumber, setNoNumber] = useState('')
   const [locating, setLocating] = useState(false)
+  const [asking, setAsking] = useState(false)
 
   useEffect(() => {
     if (!typed || address.trim().length < 3) return setHits(null)
@@ -144,9 +145,25 @@ export function PlaceEditor({
         </>
       )}
       {onDelete && (
-        <button className="btn danger" onClick={() => confirm(t('confirmDelete', { name: place!.name })) && onDelete()}>
+        <button className="btn danger" onClick={() => setAsking(true)}>
           {t('delete')}
         </button>
+      )}
+      {asking && onDelete && (
+        // iOS-style action sheet: a tap on the dimmed backdrop or Escape cancels
+        <div className="scrim" onClick={() => setAsking(false)} onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
+          <div className="sheet" role="alertdialog" aria-modal="true" aria-labelledby="del-msg" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-group">
+              <p id="del-msg">{t('confirmDelete', { name: place!.name })}</p>
+              <button className="danger" onClick={onDelete}>
+                {t('deleteName', { name: place!.name })}
+              </button>
+            </div>
+            <button className="sheet-cancel" autoFocus onClick={() => setAsking(false)}>
+              {t('cancel')}
+            </button>
+          </div>
+        </div>
       )}
     </section>
   )

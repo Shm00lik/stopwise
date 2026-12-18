@@ -143,16 +143,21 @@ describe('editing places', () => {
     expect(stored<Place[]>('places')![1]).toEqual({ ...P.dana, name: 'Dana K' })
   })
 
-  it('deletes only after confirming', async () => {
+  it('deletes only after confirming in the action sheet', async () => {
     seed({ places: all() })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
     const { user } = openApp()
     await user.click(tab('Places'))
     await user.click(screen.getByRole('button', { name: /^Avi/ }))
     await user.click(screen.getByRole('button', { name: 'Delete' }))
-    expect(confirm).toHaveBeenLastCalledWith('Delete Avi?')
+    expect(screen.getByRole('alertdialog').textContent).toContain('Delete Avi from your saved places?')
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Edit place' })).toBeTruthy() // cancelled: still editing
     await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Avi' }))
     expect(names()).toEqual(['Home', 'Dana', 'Noa', 'Gym'])
     expect(stored<Place[]>('places')!.map((p) => p.id)).toEqual(['home', 'dana', 'noa', 'gym'])
   })

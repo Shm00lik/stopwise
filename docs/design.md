@@ -78,7 +78,7 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 - Shown in 24-hour local time.
 
 ### Screens
-1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete, export and import.
+1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete (confirmed in an iOS-style action sheet, not the browser's `confirm()`), export and import.
 2. **Plan**: start (current location or a place), pickups (tap faces, with search, prefilled from the last trip), trip rules (shown once there are 2+ pickups: who, rule, and whom for before/after), destination, and a **Plan** button.
 3. **Result**: a map with the route and friend-coloured markers, a list of stops with times, the total, the arrival time, **Start driving** ("let's go"), and **Open whole route in Google Maps**.
 4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Picked up {name}** (also automatic on arrival), and **End**.
