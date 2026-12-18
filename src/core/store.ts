@@ -56,20 +56,3 @@ export function loadTrip(places: Place[]): Trip | null {
 export const keepRules = (rules: Rule[] = [], pickupIds: string[]) =>
   rules.filter((r) => pickupIds.includes(r.a) && (!r.b || pickupIds.includes(r.b)))
 
-export const exportJson = (places: Place[]) => JSON.stringify({ version: 1, places }, null, 2)
-
-const isPlace = (p: any): p is Place =>
-  p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.address === 'string' &&
-  Number.isFinite(p.lat) && Number.isFinite(p.lon)
-
-export function parseImport(text: string): Place[] {
-  let data: any
-  try {
-    data = JSON.parse(text)
-  } catch {
-    throw new Error('bad file')
-  }
-  if (data?.version !== 1 || !Array.isArray(data.places) || !data.places.every(isPlace)) throw new Error('bad file')
-  if (new Set(data.places.map((p: Place) => p.id)).size !== data.places.length) throw new Error('bad file')
-  return data.places.map(({ id, name, address, lat, lon }: Place) => ({ id, name, address, lat, lon }))
-}

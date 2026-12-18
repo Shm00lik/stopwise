@@ -1,30 +1,13 @@
 import { useState, type CSSProperties } from 'react'
 import { friendColor, initial } from '../core/friends'
 import { readShare } from '../core/share'
-import { exportJson, parseImport, type Place } from '../core/store'
+import type { Place } from '../core/store'
 import { useLang } from '../i18n'
 import { Icon } from '../icons'
 import { PlaceEditor } from './PlaceEditor'
 import { ShareHome } from './ShareHome'
 
 export const matches = (p: Place, q: string) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase())
-
-async function exportFile(places: Place[]) {
-  const file = new File([exportJson(places)], 'stopwise-places.json', { type: 'application/json' })
-  // iOS: the share sheet lets you "Save to Files"; desktop browsers just download.
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      return await navigator.share({ files: [file] })
-    } catch {
-      return // user closed the share sheet
-    }
-  }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(file)
-  a.download = file.name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-}
 
 export function Places({
   places,
@@ -82,23 +65,19 @@ export function Places({
   }
   const shown = places.map((p, i) => ({ p, i })).filter(({ p }) => matches(p, q))
 
-  const importFile = async (f: File | undefined) => {
-    if (!f) return
-    try {
-      const incoming = parseImport(await f.text())
-      if (confirm(t('importReplace', { n: places.length, m: incoming.length }))) setPlaces(incoming)
-    } catch {
-      alert(t('importBad'))
-    }
-  }
-
   return (
     <section className="screen">
       <div className="top">
         <h1>{t('places')}</h1>
-        <button className="icon-btn accent" aria-label={t('addPlace')} onClick={() => setEditing('new')}>
-          <Icon name="plus" />
-        </button>
+        <span className="top-actions">
+          <button className="btn lang" onClick={() => setLang(lang === 'he' ? 'en' : 'he')}>
+            <Icon name="globe" size={18} />
+            {t('language')}
+          </button>
+          <button className="icon-btn accent" aria-label={t('addPlace')} onClick={() => setEditing('new')}>
+            <Icon name="plus" />
+          </button>
+        </span>
       </div>
       {saved && (
         <div className="toast" role="status">
@@ -181,38 +160,6 @@ export function Places({
         </ul>
       )}
 
-      <div>
-        <h2>{t('settings')}</h2>
-        <ul className="group">
-          <li>
-            <button className="cell" onClick={() => setLang(lang === 'he' ? 'en' : 'he')}>
-              <span className="lead"><Icon name="globe" /></span>
-              <span className="grow"><b>{t('language')}</b></span>
-            </button>
-          </li>
-          <li>
-            <button className="cell" disabled={!places.length} onClick={() => exportFile(places)}>
-              <span className="lead"><Icon name="share" /></span>
-              <span className="grow"><b>{t('export')}</b></span>
-            </button>
-          </li>
-          <li>
-            <label className="cell">
-              <span className="lead"><Icon name="download" /></span>
-              <span className="grow"><b>{t('import')}</b></span>
-              <input
-                type="file"
-                accept=".json,application/json"
-                hidden
-                onChange={(e) => {
-                  importFile(e.target.files?.[0])
-                  e.target.value = ''
-                }}
-              />
-            </label>
-          </li>
-        </ul>
-      </div>
     </section>
   )
 }
