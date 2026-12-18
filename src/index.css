@@ -226,11 +226,10 @@ input[type='search'] { background: var(--surface); }
   position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1200; max-inline-size: 560px; margin-inline: auto;
   display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
   padding: 10px 22px calc(env(safe-area-inset-bottom) + 28px); border-radius: 34px 34px 0 0; background: var(--surface);
-  will-change: transform; /* moved every frame by a spring and the handle (src/screens/ShareHome.tsx) */
+  will-change: transform; /* moved every frame by a spring and by dragging (src/screens/ShareHome.tsx) */
+  touch-action: none; /* the whole sheet drags; nothing in it scrolls */
 }
-/* the handle: a small bar in a tall, wide strip that is easy to catch with a thumb */
-.grab { align-self: stretch; block-size: 34px; margin: -10px -22px -4px; touch-action: none; cursor: grab; display: grid; place-items: center; }
-.grab::before { content: ''; inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--line); }
+.grab { inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--line); margin-block-end: 6px; } /* says "drag me"; the whole sheet drags */
 .sheet h3 { margin: 0; font-size: 24px; font-weight: 600; }
 .sheet p { color: var(--muted); font-size: 15px; font-weight: 400; line-height: 20px; max-inline-size: 300px; }
 .sheet .row { inline-size: 100%; }

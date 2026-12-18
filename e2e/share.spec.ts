@@ -35,12 +35,12 @@ test('share my home, then a friend opens the link and adds it', async ({ page })
   await expect(page.getByRole('heading', { name: 'Who are you picking up?' })).toBeVisible()
 })
 
-test('the QR sheet slides away: a short drag springs back, a long drag, a flick or Close shuts it', async ({ page }) => {
+test('the QR sheet drags from anywhere: a short drag springs back, a long drag, a flick or Close shuts it', async ({ page }) => {
   await seed(page, { places: [P.dana], home: mine })
   await tab(page, 'Places').click()
   const sheet = page.getByRole('dialog')
-  const dragBy = async (dy: number) => {
-    const box = (await page.locator('.grab').boundingBox())!
+  const dragBy = async (dy: number, from = page.locator('.grab')) => {
+    const box = (await from.boundingBox())!
     const x = box.x + box.width / 2, y = box.y + box.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
@@ -68,6 +68,18 @@ test('the QR sheet slides away: a short drag springs back, a long drag, a flick 
   expect(await restingTop()).toBe(top) // a short, slow pull springs back
   await dragBy(220)
   await expect(sheet).toBeHidden()
+
+  // Anywhere on the sheet drags it: the code in the middle, or even a button, which then isn't pressed.
+  await page.evaluate(() => Object.assign(navigator, { share: async () => void ((window as unknown as { sent: boolean }).sent = true) }))
+  await page.getByRole('button', { name: 'Share' }).click()
+  await restingTop()
+  await dragBy(260, sheet.getByRole('img', { name: 'QR' }))
+  await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: 'Share' }).click()
+  await restingTop()
+  await dragBy(260, page.getByRole('button', { name: 'Send link' }))
+  await expect(sheet).toBeHidden()
+  expect(await page.evaluate(() => (window as unknown as { sent?: boolean }).sent)).toBeUndefined()
 
   // A short flick throws it away: where it would land counts, not where the finger let go.
   await page.getByRole('button', { name: 'Share' }).click()

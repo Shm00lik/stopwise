@@ -24,7 +24,7 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
   const dim = useRef<HTMLDivElement>(null)
   const y = useRef(0) // the sheet's live offset in px: every motion starts from here, so nothing ever jumps
   const frame = useRef(0)
-  const drag = useRef<{ from: number; at: number; moves: { y: number; t: number }[] } | null>(null)
+  const drag = useRef<{ from: number; at: number; live: boolean; moves: { y: number; t: number }[] } | null>(null)
   const link = shareLink(location.href, home)
 
   const height = () => sheet.current?.offsetHeight ?? 0
@@ -56,27 +56,35 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // The handle: the sheet tracks the finger 1:1 from wherever it is, even mid-animation.
-  const grab = (e: PointerEvent) => {
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId) // keep tracking when the finger slides off the handle
-    } catch {
-      // no live pointer with that id (a synthetic event): tracking still works while over the handle
-    }
-    cancelAnimationFrame(frame.current)
-    drag.current = { from: e.clientY, at: y.current, moves: [{ y: e.clientY, t: e.timeStamp }] }
+  // Drag anywhere on the sheet. A touch is a tap until it moves 8 px (so the buttons still work); from then the sheet
+  // tracks the finger 1:1 from wherever it is, even mid-animation, and the tap that started it no longer counts.
+  const dragged = useRef(false)
+  const down = (e: PointerEvent) => {
+    dragged.current = false
+    drag.current = { from: e.clientY, at: 0, live: false, moves: [] }
   }
   const pull = (e: PointerEvent) => {
     const d = drag.current
     if (!d) return
+    if (!d.live) {
+      if (Math.abs(e.clientY - d.from) < 8) return
+      d.live = dragged.current = true
+      cancelAnimationFrame(frame.current) // catch it where it is
+      d.at = y.current // from the touch-down point: the first 8 px count too, so the sheet catches up to the finger
+      try {
+        sheet.current!.setPointerCapture(e.pointerId) // keep tracking when the finger leaves the sheet
+      } catch {
+        // no live pointer with that id (a synthetic event): tracking still works over the sheet
+      }
+    }
     const raw = d.at + e.clientY - d.from
     place(raw < 0 ? rubberband(raw, height()) : raw) // up past the top: resist instead of a hard stop
     d.moves = [...d.moves.filter((m) => e.timeStamp - m.t < 100), { y: e.clientY, t: e.timeStamp }]
   }
   const release = (e: PointerEvent) => {
     const d = drag.current
-    if (!d) return
     drag.current = null
+    if (!d?.live) return // a tap: leave it to the button under the finger
     const first = d.moves.find((m) => e.timeStamp - m.t < 100) ?? { y: e.clientY, t: e.timeStamp }
     const v = e.timeStamp > first.t ? ((e.clientY - first.y) / (e.timeStamp - first.t)) * 1000 : 0 // px/s over the last 100 ms
     // Where would this flick land? Close if past a third of the sheet, carrying the finger's speed either way.
@@ -106,8 +114,13 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-title"
+        onPointerDown={down}
+        onPointerMove={pull}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onClickCapture={(e) => dragged.current && (e.preventDefault(), e.stopPropagation())} // a drag that began on a button is not a press
       >
-        <div className="grab" data-testid="grab" onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerCancel={release} />
+        <div className="grab" />
         <h3 id="share-title">{t('homeOf', { name: home.name })}</h3>
         <p>{t('scanHint')}</p>
         <div className="qr">
