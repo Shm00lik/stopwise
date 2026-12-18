@@ -17,7 +17,7 @@ export type Plan = {
   navApp?: 'waze' | 'gmaps' // last app used in drive mode, auto-opened for the next stop
 }
 
-const K = { places: 'stopwise.places', trip: 'stopwise.lastTrip', plan: 'stopwise.activePlan' }
+const K = { home: 'stopwise.home', places: 'stopwise.places', trip: 'stopwise.lastTrip', plan: 'stopwise.activePlan' }
 
 function load<T>(key: string): T | null {
   try {
@@ -32,6 +32,9 @@ const save = (key: string, v: unknown) =>
 
 export const loadPlaces = () => load<Place[]>(K.places) ?? []
 export const savePlaces = (p: Place[]) => save(K.places, p)
+/** Your own home: kept apart from the places list, for sharing by QR code. */
+export const loadHome = () => load<Place>(K.home)
+export const saveHome = (p: Place | null) => save(K.home, p)
 export const saveTrip = (t: Trip) => save(K.trip, t)
 export const loadPlan = () => load<Plan>(K.plan)
 export const savePlan = (p: Plan | null) => save(K.plan, p)

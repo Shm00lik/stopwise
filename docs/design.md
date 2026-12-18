@@ -48,7 +48,7 @@ type Rule = { kind: 'first' | 'notFirst' | 'last' | 'notLast' | 'before'; a: str
 type Plan = { trip: Trip; order: string[]; legs: { durationS: number; distanceM: number }[];
               geometry: [number, number][]; createdAt: number; step: number };
 ```
-- `stopwise.places`, `stopwise.lastTrip` (prefills the next plan), and `stopwise.activePlan`.
+- `stopwise.places`, `stopwise.home` (your own home, a `Place` kept out of the list), `stopwise.lastTrip` (prefills the next plan), and `stopwise.activePlan`.
 - The active plan, including the current step, is saved so drive mode survives iOS closing the PWA after switching to Waze.
 - Export and import: one JSON file `{ version: 1, places }`. Import replaces everything after a confirmation dialog.
 - `Trip` is plain data, so saved recurring trips can later be a named `Trip[]`.
@@ -78,7 +78,11 @@ Adding a place: search, pick a result, and fine-tune the pin by dragging, becaus
 - Shown in 24-hour local time.
 
 ### Screens
-1. **Places**: a searchable list, drag to reorder, add or edit (name, address search, map pin), delete, export and import.
+1. **Places**: a **My home** card on top, then a searchable list, drag to reorder, add or edit (name, address search, map pin), delete, export and import.
+   - **My home** (2026-12-18): your own home, stored apart from the places and not offered in Plan. Its **Share** button opens a sheet with a QR code and **Send link** (the iOS share sheet, for WhatsApp). Both carry the same link.
+   - **Share link** (`src/core/share.ts`): the app's address + `#add=` + base64url of the UTF-8 JSON `[id, name, address, lat, lon]`, the pin rounded to about a metre. The hash never reaches the web server. The QR code is drawn on the phone by `uqr`, error correction H, so the house logo in the middle doesn't break it.
+   - **Opening a link** shows "Add {name}?" with the map and an editable name. It saves under the sharer's id, so scanning again updates the address instead of adding a copy. The hash is removed so a reload doesn't offer it again. Every field is checked: a broken link is ignored.
+   - **iPhone:** the Camera opens links in Safari, which doesn't share storage with the installed home-screen app. In Safari (`navigator.standalone === false`) the screen offers **Copy link**. Pasting that link into the Places search in the installed app opens the same "Add" screen.
 2. **Plan**: start (current location or a place), pickups (tap faces, with search, prefilled from the last trip), trip rules (shown once there are 2+ pickups: who, rule, and whom for before/after), destination, and a **Plan** button.
 3. **Result**: a map with the route and friend-coloured markers, a list of stops with times, the total, the arrival time, **Start driving** ("let's go"), and **Open whole route in Google Maps**.
 4. **Drive**: the current stop in large type, **Waze** and **Google Maps** buttons, **Picked up {name}** (also automatic on arrival), and **End**.
