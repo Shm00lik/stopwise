@@ -52,6 +52,23 @@ describe('the plan form', () => {
     expect(planBtn().disabled).toBe(false)
   })
 
+  it('offers my home as the start or the destination, but not as a pickup', async () => {
+    seed({ places: all() })
+    localStorage.setItem('stopwise.home', JSON.stringify({ id: 'mine', name: 'Noam', address: 'Herzl 12, Ramat Gan', lat: 32.05, lon: 34.8 }))
+    fakeNet()
+    const { user } = openApp()
+    expect(screen.queryByRole('button', { name: /^(My home|Noam)$/ })).toBeNull()
+    await user.selectOptions(select('From'), 'mine')
+    await user.click(chip('Dana'))
+    await user.selectOptions(select('To'), 'gym')
+    await user.click(planBtn())
+    await waitFor(() => expect(stopNames()).toEqual(['My home', 'Dana', 'Gym']))
+    await user.click(screen.getByRole('button', { name: 'Edit trip' }))
+    await user.selectOptions(select('From'), 'gym')
+    await user.selectOptions(select('To'), 'mine')
+    expect(select('To').value).toBe('mine')
+  })
+
   it('lets you tick and untick a pickup', async () => {
     seed({ places: all() })
     const { user } = openApp()
