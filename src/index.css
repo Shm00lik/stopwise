@@ -63,6 +63,7 @@ p { margin: 0; }
 .btn.wide { inline-size: 100%; }
 .btn.ghost { background: none; color: var(--muted); padding-inline: 8px; min-block-size: 44px; }
 .btn.danger { color: var(--danger); }
+.btn.save { background: #fff; color: var(--bg); font-weight: 600; font-size: 16px; min-block-size: 44px; padding-inline: 20px; } /* white like the selected tab */
 .icon-btn {
   display: grid; place-items: center; inline-size: 40px; block-size: 40px; flex: none; margin: 4px;
   border: 0; border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer;
