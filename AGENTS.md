@@ -27,7 +27,7 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   osrm.ts        table + route calls, primary host with fallback
   photon.ts      address search limited to Israel; missingNumber() flags hits without the typed house number
   net.ts         fetch with timeout → NetError
-  store.ts       localStorage: places, last trip, active plan, export/import
+  store.ts       localStorage: places, last trip, active plan
   times.ts       stop times from leg durations; rebase when driving starts or a stop is reached
   geo.ts         distance, arrival check (100 m)
   friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id

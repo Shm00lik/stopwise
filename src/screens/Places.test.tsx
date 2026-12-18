@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The Places tab as the owner uses it: add friends' homes, fix pins, reorder, search, settings, backup.
-import { screen, waitFor, within } from '@testing-library/react'
+// The Places tab as the owner uses it: add friends' homes, fix pins, reorder, search, language.
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Place } from '../core/store'
 import { all, fakeGps, fakeNet, openApp, P, seed, stored, tab } from '../test/harness'
@@ -185,7 +185,7 @@ describe('editing places', () => {
   })
 })
 
-describe('settings', () => {
+describe('language', () => {
   it('switches to Hebrew, right-to-left, and remembers it', async () => {
     seed({ places: all() })
     const { user, unmount } = openApp()
@@ -200,54 +200,4 @@ describe('settings', () => {
     expect(screen.getByRole('heading', { name: 'את מי אוספים?' })).toBeTruthy()
   })
 
-})
-
-describe('backup', () => {
-  const file = (text: string) => new File([text], 'stopwise-places.json', { type: 'application/json' })
-  const input = () => document.querySelector('input[type=file]') as HTMLInputElement
-
-  it('imports a valid export after confirming, replacing the list', async () => {
-    seed({ places: all() })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const { user } = openApp()
-    await user.click(tab('Places'))
-    await user.upload(input(), file(JSON.stringify({ version: 1, places: [P.gym, P.noa] })))
-    await waitFor(() => expect(names()).toEqual(['Gym', 'Noa']))
-    expect(confirm).toHaveBeenCalledWith('Replace your 5 saved places with the 2 in this file?')
-    expect(stored<Place[]>('places')!.map((p) => p.id)).toEqual(['gym', 'noa'])
-  })
-
-  it('keeps everything when the import is cancelled or the file is not an export', async () => {
-    seed({ places: all() })
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
-    const { user } = openApp()
-    await user.click(tab('Places'))
-    await user.upload(input(), file(JSON.stringify({ version: 1, places: [P.gym] })))
-    await waitFor(() => expect(window.confirm).toHaveBeenCalled())
-    await user.upload(input(), file('{"not":"ours"}'))
-    await waitFor(() => expect(alert).toHaveBeenCalledWith("That file isn't a Stopwise export. Nothing was changed."))
-    expect(names()).toEqual(['Home', 'Dana', 'Avi', 'Noa', 'Gym'])
-  })
-
-  it('exports every place through the share sheet, and is disabled with no places', async () => {
-    seed({ places: [P.home, P.gym] })
-    let shared: File | undefined
-    Object.assign(navigator, {
-      canShare: () => true,
-      share: vi.fn(async ({ files }: { files: File[] }) => void (shared = files[0])),
-    })
-    const { user } = openApp()
-    await user.click(tab('Places'))
-    await user.click(screen.getByRole('button', { name: 'Export' }))
-    await waitFor(() => expect(shared).toBeTruthy())
-    expect(shared!.name).toBe('stopwise-places.json')
-    expect(JSON.parse(await shared!.text())).toEqual({ version: 1, places: [P.home, P.gym] })
-  })
-
-  it('cannot export an empty list', () => {
-    seed({})
-    openApp()
-    expect((screen.getByRole('button', { name: 'Export' }) as HTMLButtonElement).disabled).toBe(true)
-  })
 })

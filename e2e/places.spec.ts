@@ -72,34 +72,3 @@ test('edit, reorder, search and delete places', async ({ page }) => {
   await expect(page.locator('.place-row b')).toHaveText(['Home', 'Dana K', 'Avi', 'Gym'])
   expect((await saved<Place[]>(page, 'places')).map((p) => p.id)).toEqual(['home', 'dana', 'avi', 'gym'])
 })
-
-test('back up to a file and restore from it', async ({ page, browserName }) => {
-  await seed(page, { places: [P.home, P.gym] })
-  await tab(page, 'Places').click()
-
-  if (browserName === 'chromium') {
-    // Without a share sheet the export downloads a file.
-    const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Export' }).click()
-    const file = await download
-    expect(file.suggestedFilename()).toBe('stopwise-places.json')
-  }
-
-  page.once('dialog', (d) => {
-    expect(d.message()).toBe('Replace your 2 saved places with the 3 in this file?')
-    d.accept()
-  })
-  await page.locator('input[type=file]').setInputFiles({
-    name: 'backup.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ version: 1, places: [P.dana, P.avi, P.noa] })),
-  })
-  await expect(page.locator('.place-row b')).toHaveText(['Dana', 'Avi', 'Noa'])
-
-  page.once('dialog', (d) => {
-    expect(d.message()).toBe("That file isn't a Stopwise export. Nothing was changed.")
-    d.accept()
-  })
-  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') })
-  await expect(page.locator('.place-row b')).toHaveText(['Dana', 'Avi', 'Noa'])
-})

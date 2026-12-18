@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Translations and storage details that every screen relies on.
 import { describe, expect, it } from 'vitest'
-import { loadPlan, parseImport, savePlan, type Plan } from './core/store'
+import { loadPlan, savePlan, type Plan } from './core/store'
 import { hhmm } from './i18n'
 import i18nSource from './i18n.tsx?raw'
 
@@ -44,13 +44,4 @@ describe('storage', () => {
     expect(localStorage.getItem('stopwise.activePlan')).toBeNull()
   })
 
-  it('drops unknown fields from imported places', () => {
-    const [p] = parseImport(JSON.stringify({ version: 1, places: [{ id: 'a', name: 'A', address: '', lat: 32, lon: 34, evil: '<script>' }] }))
-    expect(p).toEqual({ id: 'a', name: 'A', address: '', lat: 32, lon: 34 })
-  })
-
-  it('rejects places with coordinates that are not numbers', () => {
-    expect(() => parseImport(JSON.stringify({ version: 1, places: [{ id: 'a', name: 'A', address: '', lat: '32', lon: 34 }] }))).toThrow('bad file')
-    expect(() => parseImport(JSON.stringify({ version: 1, places: [{ id: 'a', name: 'A', address: '', lat: null, lon: 34 }] }))).toThrow('bad file')
-  })
 })
