@@ -33,6 +33,7 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id
   links.ts       Waze and Google Maps URLs
   share.ts       my-home share link: place ↔ #add=… (base64url JSON), validated on read
+  spring.ts      critically damped spring, flick projection, rubber-band (the QR sheet's motion)
 src/screens/     PlanForm, Result, Drive, Places, PlaceEditor, ShareHome (QR sheet), AddShared (a friend's link)
 src/App.tsx      tab bar; screens are switched with React state (no router)
 src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin

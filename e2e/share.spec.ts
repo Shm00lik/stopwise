@@ -34,3 +34,59 @@ test('share my home, then a friend opens the link and adds it', async ({ page })
   await page.reload() // the link is used up: no second offer
   await expect(page.getByRole('heading', { name: 'Who are you picking up?' })).toBeVisible()
 })
+
+test('the QR sheet slides away: a short drag springs back, a long drag, a flick or Close shuts it', async ({ page }) => {
+  await seed(page, { places: [P.dana], home: mine })
+  await tab(page, 'Places').click()
+  const sheet = page.getByRole('dialog')
+  const dragBy = async (dy: number) => {
+    const box = (await page.locator('.grab').boundingBox())!
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(x, y + (dy * i) / 8)
+    await page.waitForTimeout(150) // a slow pull: the finger stops before letting go
+    await page.mouse.up()
+  }
+
+  // The sheet's top once it has stopped moving: it springs in, so wait for two readings to agree.
+  const restingTop = async () => {
+    let last = NaN
+    await expect.poll(async () => {
+      const prev = last
+      last = Math.round((await sheet.boundingBox())!.y)
+      await page.waitForTimeout(100)
+      return last === prev
+    }).toBe(true)
+    return last
+  }
+
+  await page.getByRole('button', { name: 'Share' }).click()
+  const top = await restingTop()
+  expect(top).toBeLessThan(812 - 400) // risen fully into view
+  await dragBy(40)
+  expect(await restingTop()).toBe(top) // a short, slow pull springs back
+  await dragBy(220)
+  await expect(sheet).toBeHidden()
+
+  // A short flick throws it away: where it would land counts, not where the finger let go.
+  await page.getByRole('button', { name: 'Share' }).click()
+  await restingTop()
+  // In the page, a move every 16 ms then letting go at once, as a finger does; Playwright's round trips would add gaps.
+  await page.locator('.grab').evaluate(async (grab) => {
+    const r = grab.getBoundingClientRect()
+    const at = (type: string, dy: number) =>
+      grab.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 + dy }))
+    at('pointerdown', 0)
+    for (let i = 1; i <= 6; i++) {
+      await new Promise((ok) => setTimeout(ok, 16))
+      at('pointermove', i * 10)
+    }
+    at('pointerup', 60)
+  })
+  await expect(sheet).toBeHidden()
+
+  await page.getByRole('button', { name: 'Share' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(sheet).toBeHidden()
+})

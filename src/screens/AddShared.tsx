@@ -28,6 +28,15 @@ export function AddShared({ place, exists, onAdd, onCancel }: { place: Place; ex
         <span>{t('name')}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} />
       </label>
+      <div className="stack">
+        <button className="btn primary big wide" disabled={!name.trim()} onClick={() => onAdd({ ...place, name: name.trim() })}>
+          <Icon name={exists ? 'check' : 'plus'} />
+          {exists ? t('updateAddress') : t('addToPlaces')}
+        </button>
+        <button className="btn ghost" onClick={onCancel}>
+          {t('notNow')}
+        </button>
+      </div>
       {inSafari && (
         <div className="note">
           <Icon name="share" size={20} />
@@ -39,15 +48,6 @@ export function AddShared({ place, exists, onAdd, onCancel }: { place: Place; ex
           </span>
         </div>
       )}
-      <div className="cta">
-        <button className="btn primary big wide" disabled={!name.trim()} onClick={() => onAdd({ ...place, name: name.trim() })}>
-          <Icon name={exists ? 'check' : 'plus'} />
-          {exists ? t('updateAddress') : t('addToPlaces')}
-        </button>
-        <button className="btn ghost" onClick={onCancel}>
-          {t('notNow')}
-        </button>
-      </div>
     </section>
   )
 }

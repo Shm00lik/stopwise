@@ -57,6 +57,17 @@ describe('my home', () => {
     expect(readShare(url)).toEqual(mine)
 
     await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('closes at once with reduced motion, where nothing slides', async () => {
+    seed({ places: all() })
+    setHome(mine)
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') }))
+    const { user } = openApp()
+    await user.click(tab('Places'))
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
