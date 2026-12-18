@@ -228,6 +228,7 @@ input[type='search'] { background: var(--surface); }
   padding: 10px 22px calc(env(safe-area-inset-bottom) + 28px); border-radius: 34px 34px 0 0; background: var(--surface);
   will-change: transform; /* moved every frame by a spring and by dragging (src/screens/ShareHome.tsx) */
   touch-action: none; /* the whole sheet drags; nothing in it scrolls */
+  box-shadow: 0 100px 0 var(--surface); /* pulled up (60 px at most), it shows more sheet, not a gap; a shadow adds no layout or touch area */
 }
 .grab { inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--line); margin-block-end: 6px; } /* says "drag me"; the whole sheet drags */
 .sheet h3 { margin: 0; font-size: 24px; font-weight: 600; }

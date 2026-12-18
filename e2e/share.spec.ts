@@ -69,6 +69,28 @@ test('the QR sheet drags from anywhere: a short drag springs back, a long drag, 
   await dragBy(220)
   await expect(sheet).toBeHidden()
 
+  // Pulled up, it gives a little and no more, with sheet (not a gap) under it, then settles back.
+  await page.getByRole('button', { name: 'Share' }).click()
+  expect(await restingTop()).toBe(top)
+  const box = (await page.locator('.grab').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y)
+  await page.mouse.down()
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2, box.y - i * 40)
+  expect(top - (await sheet.boundingBox())!.y).toBeLessThan(60)
+  // Below the lifted sheet, its 100 px shadow in the sheet's colour fills the screen to the bottom: no gap.
+  const gap = await sheet.evaluate((el) => {
+    const css = getComputedStyle(el)
+    const shadow = Number(css.boxShadow.match(/\) 0px (\d+)px/)?.[1] ?? 0) // "rgb(…) 0px 100px 0px 0px"
+    return { below: innerHeight - el.getBoundingClientRect().bottom, shadow, same: css.boxShadow.startsWith(css.backgroundColor) }
+  })
+  expect(gap.below).toBeGreaterThan(0)
+  expect(gap.below).toBeLessThan(gap.shadow)
+  expect(gap.same).toBe(true)
+  await page.mouse.up()
+  expect(await restingTop()).toBe(top)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(sheet).toBeHidden()
+
   // Anywhere on the sheet drags it: the code in the middle, or even a button, which then isn't pressed.
   await page.evaluate(() => Object.assign(navigator, { share: async () => void ((window as unknown as { sent: boolean }).sent = true) }))
   await page.getByRole('button', { name: 'Share' }).click()

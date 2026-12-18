@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { encode } from 'uqr'
 import { shareLink } from '../core/share'
 import { project, rubberband, springAt } from '../core/spring'
@@ -52,16 +52,26 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
   useLayoutEffect(() => {
     place(height()) // start below the screen, before the first paint
     springTo(0, 0)
-    return () => cancelAnimationFrame(frame.current)
+    return () => (cancelAnimationFrame(frame.current), stop.current())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Drag anywhere on the sheet. A touch is a tap until it moves 8 px (so the buttons still work); from then the sheet
   // tracks the finger 1:1 from wherever it is, even mid-animation, and the tap that started it no longer counts.
   const dragged = useRef(false)
-  const down = (e: PointerEvent) => {
+  const stop = useRef(() => {}) // removes the window listeners of the drag in progress
+  const down = (e: ReactPointerEvent) => {
     dragged.current = false
     drag.current = { from: e.clientY, at: 0, live: false, moves: [] }
+    // Follow the pointer on the whole window: a mouse let go off the sheet must still end the drag.
+    addEventListener('pointermove', pull)
+    addEventListener('pointerup', release)
+    addEventListener('pointercancel', release)
+    stop.current = () => {
+      removeEventListener('pointermove', pull)
+      removeEventListener('pointerup', release)
+      removeEventListener('pointercancel', release)
+    }
   }
   const pull = (e: PointerEvent) => {
     const d = drag.current
@@ -71,19 +81,15 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
       d.live = dragged.current = true
       cancelAnimationFrame(frame.current) // catch it where it is
       d.at = y.current // from the touch-down point: the first 8 px count too, so the sheet catches up to the finger
-      try {
-        sheet.current!.setPointerCapture(e.pointerId) // keep tracking when the finger leaves the sheet
-      } catch {
-        // no live pointer with that id (a synthetic event): tracking still works over the sheet
-      }
     }
     const raw = d.at + e.clientY - d.from
-    place(raw < 0 ? rubberband(raw, height()) : raw) // up past the top: resist instead of a hard stop
+    place(raw < 0 ? rubberband(raw, 60) : raw) // up past the top: resist hard, never more than 60 px, instead of a dead stop
     d.moves = [...d.moves.filter((m) => e.timeStamp - m.t < 100), { y: e.clientY, t: e.timeStamp }]
   }
   const release = (e: PointerEvent) => {
     const d = drag.current
     drag.current = null
+    stop.current()
     if (!d?.live) return // a tap: leave it to the button under the finger
     const first = d.moves.find((m) => e.timeStamp - m.t < 100) ?? { y: e.clientY, t: e.timeStamp }
     const v = e.timeStamp > first.t ? ((e.clientY - first.y) / (e.timeStamp - first.t)) * 1000 : 0 // px/s over the last 100 ms
@@ -115,9 +121,6 @@ export function ShareHome({ home, onClose }: { home: Place; onClose: () => void 
         aria-modal="true"
         aria-labelledby="share-title"
         onPointerDown={down}
-        onPointerMove={pull}
-        onPointerUp={release}
-        onPointerCancel={release}
         onClickCapture={(e) => dragged.current && (e.preventDefault(), e.stopPropagation())} // a drag that began on a button is not a press
       >
         <div className="grab" />
