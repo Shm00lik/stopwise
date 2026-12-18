@@ -33,3 +33,4 @@ GitHub Pages: https://shm00lik.github.io/stopwise/. Every push to `main` runs th
 - Adding the app to the Home Screen and opening it in standalone mode
 - Getting the current location
 - Waze and Google Maps buttons opening the apps from the installed PWA
+- Scanning a home's QR code with the Camera, and carrying the link from Safari into the installed app by copy and paste

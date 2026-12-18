@@ -23,6 +23,7 @@ The pickup order is exactly optimal: it checks every possible order instead of g
 
 ## Capabilities and Constraints
 - Saved places (name, address and map pin).
+- My home, shared with whoever picks you up as a QR code their phone's camera opens. It adds your home to their Stopwise (2026-12-18).
 - Plan: start (current location or a place), up to 8 pickups, and a destination, always leaving now.
 - Trip rules (optional): who must or must not be picked up first or last, and who must be picked up before whom. The order is the fastest one that obeys them all.
 - Result: a map, the route, and the time at each stop.

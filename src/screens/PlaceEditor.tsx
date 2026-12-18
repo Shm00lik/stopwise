@@ -12,8 +12,12 @@ export function PlaceEditor({
   onSave,
   onDelete,
   onCancel,
+  title,
+  namePh,
 }: {
   place: Place | null
+  title?: string
+  namePh?: string
   near?: { lat: number; lon: number }
   onSave: (p: Place) => void
   onDelete?: () => void
@@ -92,10 +96,10 @@ export function PlaceEditor({
           {t('save')}
         </button>
       </div>
-      <h1>{place ? t('editPlace') : t('addPlace')}</h1>
+      <h1>{title ?? (place ? t('editPlace') : t('addPlace'))}</h1>
       <label className="field">
         <span>{t('name')}</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePh')} autoFocus={!place} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={namePh ?? t('namePh')} autoFocus={!place} />
       </label>
       <label className="field">
         <span>{t('address')}</span>

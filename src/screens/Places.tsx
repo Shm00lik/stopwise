@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from 'react'
 import { friendColor, initial } from '../core/friends'
+import { readShare } from '../core/share'
 import { exportJson, parseImport, type Place } from '../core/store'
 import { useLang } from '../i18n'
 import { Icon } from '../icons'
 import { PlaceEditor } from './PlaceEditor'
+import { ShareHome } from './ShareHome'
 
 export const matches = (p: Place, q: string) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase())
 
@@ -24,11 +26,39 @@ async function exportFile(places: Place[]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
 }
 
-export function Places({ places, setPlaces }: { places: Place[]; setPlaces: (p: Place[]) => void }) {
+export function Places({
+  places,
+  setPlaces,
+  home,
+  setHome,
+  onShared,
+  saved,
+}: {
+  places: Place[]
+  setPlaces: (p: Place[]) => void
+  home: Place | null
+  setHome: (p: Place | null) => void
+  onShared: (p: Place) => void // a share link pasted into search
+  saved?: string // name of a place just added from a link
+}) {
   const { t, lang, setLang } = useLang()
   const [q, setQ] = useState('')
-  const [editing, setEditing] = useState<Place | 'new' | null>(null)
+  const [editing, setEditing] = useState<Place | 'new' | 'home' | null>(null)
+  const [sharing, setSharing] = useState(false)
 
+  if (editing === 'home') {
+    return (
+      <PlaceEditor
+        place={home}
+        near={places[0]}
+        title={t('myHome')}
+        namePh={t('homeNamePh')}
+        onCancel={() => setEditing(null)}
+        onSave={(p) => (setHome(p), setEditing(null))}
+        onDelete={home ? () => (setHome(null), setEditing(null)) : undefined}
+      />
+    )
+  }
   if (editing) {
     const cur = editing === 'new' ? null : editing
     return (
@@ -70,7 +100,49 @@ export function Places({ places, setPlaces }: { places: Place[]; setPlaces: (p: 
           <Icon name="plus" />
         </button>
       </div>
-      {places.length > 0 && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} />}
+      {saved && (
+        <div className="toast" role="status">
+          <Icon name="check" />
+          {t('savedPlace', { name: saved })}
+        </div>
+      )}
+      {home ? (
+        <div className="home">
+          <button className="cell" aria-label={`${t('myHome')}: ${home.name}`} onClick={() => setEditing('home')}>
+            <span className="badge"><Icon name="home" size={26} /></span>
+            <span className="grow">
+              <small>{t('myHome')}</small>
+              <b>{home.name}</b>
+              <span className="addr">{home.address}</span>
+            </span>
+          </button>
+          <button className="btn share" onClick={() => setSharing(true)}>
+            <Icon name="qr" size={18} />
+            {t('share')}
+          </button>
+        </div>
+      ) : (
+        <button className="home-empty" onClick={() => setEditing('home')}>
+          <span className="badge"><Icon name="home" size={26} /></span>
+          <span>
+            <b>{t('addHome')}</b>
+            <small>{t('addHomeHint')}</small>
+          </span>
+        </button>
+      )}
+      {sharing && home && <ShareHome home={home} onClose={() => setSharing(false)} />}
+      {places.length > 0 && (
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => {
+            const shared = readShare(e.target.value)
+            if (shared) return onShared(shared) // the iPhone way in: a link copied from Safari
+            setQ(e.target.value)
+          }}
+          placeholder={t('search')}
+        />
+      )}
       {places.length === 0 && (
         <>
           <p className="hint">{t('noPlaces')}</p>
