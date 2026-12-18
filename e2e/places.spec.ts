@@ -66,9 +66,9 @@ test('edit, reorder, search and delete places', async ({ page }) => {
   await expect(page.locator('.place-row b')).toHaveText(['Avi'])
   await page.getByPlaceholder('Search…').fill('')
 
-  page.once('dialog', (d) => d.accept())
   await page.getByRole('button', { name: /^Noa/ }).click()
   await page.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('button', { name: 'Delete Noa' }).click()
   await expect(page.locator('.place-row b')).toHaveText(['Home', 'Dana K', 'Avi', 'Gym'])
   expect((await saved<Place[]>(page, 'places')).map((p) => p.id)).toEqual(['home', 'dana', 'avi', 'gym'])
 })

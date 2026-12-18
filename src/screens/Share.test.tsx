@@ -32,11 +32,11 @@ describe('my home', () => {
   it('can be edited and removed', async () => {
     seed({ places: all() })
     setHome(mine)
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     const { user } = openApp()
     await user.click(tab('Places'))
     await user.click(screen.getByRole('button', { name: 'My home: Noam' }))
     await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Noam' }))
     expect(screen.getByRole('button', { name: /Add your home/ })).toBeTruthy()
     expect(stored('home')).toBeNull()
   })
