@@ -191,6 +191,31 @@ describe('editing places', () => {
   })
 })
 
+describe('phone numbers', () => {
+  it("saves a friend's phone, refuses one with letters, and drops an empty one", async () => {
+    seed({ places: [P.dana] })
+    const { user } = openApp()
+    await user.click(tab('Places'))
+    await user.click(screen.getByRole('button', { name: /^Dana/ }))
+    const phone = screen.getByLabelText('Phone') as HTMLInputElement
+    expect(phone.autocomplete).toBe('off') // not the owner's own number
+    const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement
+    await user.type(phone, 'call me')
+    expect(save.disabled).toBe(true)
+    expect(screen.getByText(/Only digits/)).toBeTruthy()
+    await user.clear(phone)
+    await user.type(phone, '+972 50-1234567')
+    await user.click(save)
+    expect(stored<Place[]>('places')![0].phone).toBe('+972 50-1234567')
+
+    await user.click(screen.getByRole('button', { name: /^Dana/ }))
+    await user.clear(screen.getByLabelText('Phone'))
+    await user.type(screen.getByLabelText('Phone'), '   ')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(stored<Place[]>('places')![0]).not.toHaveProperty('phone')
+  })
+})
+
 describe('language', () => {
   it('switches to Hebrew, right-to-left, and remembers it', async () => {
     seed({ places: all() })

@@ -10,6 +10,8 @@ import { colorOf, Mini } from './Result'
 
 const COOLDOWN_MS = 60_000 // two stops in the same building must not both be skipped by one fix
 
+const tel = (phone: string) => 'tel:' + phone.replace(/[^\d+]/g, '')
+
 const open = (app: 'waze' | 'gmaps', s: LatLon) =>
   openNav(app === 'waze' ? wazeUrl(s) : gmapsWebUrl(null, [s]))
 
@@ -18,11 +20,14 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
   const last = plan.stops.length - 1
   const s = plan.stops[plan.step]
   const [arrived, setArrived] = useState('')
+  const [asking, setAsking] = useState(false) // arrived at a stop with a phone: call or not, then move on
+  const askingRef = useRef(false)
+  const navOnReturn = useRef(false) // called from the prompt: open navigation once the phone app hands the screen back
   const lastAdvance = useRef(0)
   const planRef = useRef(plan)
   planRef.current = plan
 
-  const advance = (auto: boolean) => {
+  const advance = (auto: boolean, nav = auto) => {
     const p = planRef.current
     const next = { ...p, times: rebase(p.times, p.step, Date.now()), step: p.step + 1 }
     lastAdvance.current = Date.now()
@@ -30,7 +35,7 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
     if (auto) {
       setArrived(t('arrivedAt', { name: p.stops[p.step].name }))
       // iOS may require a tap here; the big buttons stay as the fallback.
-      if (p.navApp) open(p.navApp, next.stops[next.step])
+      if (p.navApp && nav) open(p.navApp, next.stops[next.step])
     }
   }
 
@@ -40,8 +45,10 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
     const id = navigator.geolocation.watchPosition(
       ({ coords }) => {
         const p = planRef.current
-        if (p.step >= p.stops.length - 1 || Date.now() - lastAdvance.current < COOLDOWN_MS) return
-        if (isAt({ lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy }, p.stops[p.step])) advance(true)
+        if (askingRef.current || p.step >= p.stops.length - 1 || Date.now() - lastAdvance.current < COOLDOWN_MS) return
+        if (!isAt({ lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy }, p.stops[p.step])) return
+        if (p.stops[p.step].phone) setAsking((askingRef.current = true))
+        else advance(true)
       },
       () => {}, // no GPS: manual Next still works
       { enableHighAccuracy: true, maximumAge: 5000 },
@@ -55,13 +62,25 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
     let lock: WakeLockSentinel | undefined
     const get = () => navigator.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => {})
     get()
-    const onVis = () => document.visibilityState === 'visible' && get()
+    const onVis = () => {
+      if (document.visibilityState !== 'visible') return
+      get()
+      const p = planRef.current
+      if (navOnReturn.current && p.navApp) open(p.navApp, p.stops[p.step])
+      navOnReturn.current = false
+    }
     document.addEventListener('visibilitychange', onVis)
     return () => {
       document.removeEventListener('visibilitychange', onVis)
       lock?.release()
     }
   }, [])
+
+  const answer = (called: boolean) => {
+    setAsking((askingRef.current = false))
+    navOnReturn.current = called
+    advance(true, !called)
+  }
 
   const go = (app: 'waze' | 'gmaps') => {
     if (plan.navApp !== app) setPlan({ ...plan, navApp: app })
@@ -91,6 +110,12 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
         <p>{plan.step === last ? t('finalStop') : t('pickingUp')}</p>
         <h1 className="next">{s.name}</h1>
         <p className="eta when">{t('expected', { time: '' })}<b>{hhmm(plan.times[plan.step - 1])}</b></p>
+        {s.phone && plan.step < last && (
+          <a className="btn big wide call" href={tel(s.phone)}>
+            <Icon name="phone" />
+            {t('callName', { name: s.name })}
+          </a>
+        )}
       </div>
       <div className="row apps">
         <button className="btn big" onClick={() => go('waze')}>
@@ -116,6 +141,24 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
         <button className="btn ghost danger" onClick={onEnd}>
           {t('end')}
         </button>
+      )}
+      {asking && s.phone && (
+        <div className="ask" role="dialog" aria-modal="true" aria-labelledby="ask-q" style={{ '--c': colorOf(s) } as CSSProperties}>
+          <p className="toast">
+            <Icon name="check" />
+            {t('arrivedAt', { name: s.name })}
+          </p>
+          <span className="bigface" aria-hidden="true">{initial(s.name)}</span>
+          <h2 id="ask-q">{t('callQ', { name: s.name })}</h2>
+          <p className="num" dir="ltr">{s.phone}</p>
+          <a className="btn bigcall" href={tel(s.phone)} onClick={() => answer(true)}>
+            <Icon name="phone" size={32} />
+            {t('callName', { name: s.name })}
+          </a>
+          <button className="btn big wide" onClick={() => answer(false)}>
+            {t('skipCall')}
+          </button>
+        </div>
       )}
     </section>
   )

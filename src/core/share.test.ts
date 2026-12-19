@@ -23,6 +23,17 @@ describe('share links', () => {
     expect(readShare('  ' + link + '  ')?.name).toBe('נועם') // pasted with spaces
   })
 
+  it('carries a phone number when there is one, and old links without one still read', () => {
+    const enc = (v: unknown) => '#add=' + btoa(JSON.stringify(v))
+    expect(readShare(shareLink(BASE, { ...home, phone: '050-123 4567' }))?.phone).toBe('050-123 4567')
+    expect(readShare(shareLink(BASE, home))).not.toHaveProperty('phone')
+    expect(readShare(enc(['x', 'Dana', 'a', 32, 34]))).not.toHaveProperty('phone')
+    expect(readShare(enc(['x', 'Dana', 'a', 32, 34, '+972 (50) 1234567']))?.phone).toBe('+972 (50) 1234567')
+    expect(readShare(enc(['x', 'Dana', 'a', 32, 34, 'call me']))).toBeNull()
+    expect(readShare(enc(['x', 'Dana', 'a', 32, 34, '1'.repeat(21)]))).toBeNull()
+    expect(readShare(enc(['x', 'Dana', 'a', 32, 34, 504]))).toBeNull()
+  })
+
   it('rejects anything that is not a valid shared place', () => {
     const enc = (v: unknown) => '#add=' + btoa(JSON.stringify(v))
     expect(readShare(BASE)).toBeNull()

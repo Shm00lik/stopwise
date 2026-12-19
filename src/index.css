@@ -80,6 +80,7 @@ p { margin: 0; }
 
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field > span { font-size: 15px; color: var(--muted); padding-inline: 8px; }
+[dir='rtl'] .field input[type='tel'] { text-align: right; } /* typed left-to-right so a leading + stays put, but lined up with the Hebrew fields */
 input, select {
   inline-size: 100%; min-block-size: 48px; padding-inline: 18px;
   font-size: 18px; /* ≥16px: iOS won't zoom on focus */
@@ -199,6 +200,22 @@ input[type='search'] { background: var(--surface); }
   animation: toast-in 300ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+
+/* calling the friend: green, so it never reads as navigation */
+:root { --call: #34c759; }
+a.btn { text-decoration: none; }
+.btn.call { margin-block-start: 16px; background: var(--call); color: #fff; font-weight: 600; font-size: 20px; }
+.ask {
+  position: fixed; inset: 0; z-index: 1300; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  padding: calc(env(safe-area-inset-top) + 40px) max(24px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(24px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bg)), var(--bg) 70%);
+  animation: toast-in 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.ask .bigface { margin-block-start: 24px; box-shadow: 0 0 0 14px color-mix(in srgb, var(--c) 22%, transparent), 0 0 0 30px color-mix(in srgb, var(--c) 10%, transparent); }
+.ask h2 { margin: 36px 0 0; padding: 0; font-size: 38px; line-height: 1.15; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.ask .num { color: var(--soft); font-size: 18px; font-weight: 400; }
+.ask .btn { inline-size: 100%; max-inline-size: 520px; }
+.btn.bigcall { margin-block-start: auto; min-block-size: 92px; border-radius: 46px; gap: 14px; background: var(--call); color: #fff; font-size: 26px; font-weight: 600; box-shadow: 0 14px 34px #34c75955; white-space: normal; }
 
 /* ---------- place editor ---------- */
 .note { display: flex; gap: 10px; padding: 14px 18px; border-radius: 24px; background: var(--surface); line-height: 20px; font-size: 15px; font-weight: 400; }

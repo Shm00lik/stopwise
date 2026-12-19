@@ -1,8 +1,8 @@
 import type { Rule } from './optimize'
 
-export type Place = { id: string; name: string; address: string; lat: number; lon: number }
+export type Place = { id: string; name: string; address: string; lat: number; lon: number; phone?: string }
 export type Trip = { startId: string | 'here'; pickupIds: string[]; destId: string; rules?: Rule[] }
-export type Stop = { id?: string; name: string; lat: number; lon: number } // id: the place, for its colour; absent for "here" and old plans
+export type Stop = { id?: string; name: string; lat: number; lon: number; phone?: string } // id: the place, for its colour; absent for "here" and old plans
 /** Snapshot of stops (not ids) so drive mode survives edits/deletes of places. */
 export type Plan = {
   stops: Stop[] // start, pickups in order, destination
