@@ -96,6 +96,34 @@ describe("a friend's link", () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
+  it('carries my phone number to the friend who adds my home', async () => {
+    seed({ places: all() })
+    setHome(mine)
+    const share = vi.fn(async () => {})
+    Object.assign(navigator, { share })
+    const { user, unmount } = openApp()
+    await user.click(tab('Places'))
+    await user.click(screen.getByRole('button', { name: 'My home: Noam' }))
+    const phone = screen.getByLabelText('Phone') as HTMLInputElement
+    expect(phone.type).toBe('tel')
+    expect(phone.autocomplete).toBe('tel') // iOS can offer the owner's own number
+    expect(screen.getByText(/goes with your home in the QR code/)).toBeTruthy()
+    await user.type(phone, ' 050-123 4567 ')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(stored<Place>('home')!.phone).toBe('050-123 4567')
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+    await user.click(screen.getByRole('button', { name: 'Send link' }))
+    const [[{ url }]] = share.mock.calls as unknown as [[{ url: string }]]
+
+    unmount()
+    localStorage.clear() // now on the friend's phone
+    seed({ places: [P.dana] })
+    history.replaceState(null, '', url)
+    const friend = openApp()
+    await friend.user.click(screen.getByRole('button', { name: 'Add to places' }))
+    expect(stored<Place[]>('places')!.find((p) => p.id === mine.id)!.phone).toBe('050-123 4567')
+  })
+
   it('updates the address when that home is already saved', async () => {
     seed({ places: [{ ...mine, address: 'Old street 1', lat: 31.9 }, P.dana] })
     openLink(mine)

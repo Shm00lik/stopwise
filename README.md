@@ -34,3 +34,4 @@ GitHub Pages: https://shm00lik.github.io/stopwise/. Every push to `main` runs th
 - Getting the current location
 - Waze and Google Maps buttons opening the apps from the installed PWA
 - Scanning a home's QR code with the Camera, and carrying the link from Safari into the installed app by copy and paste
+- Calling a friend from drive mode (`tel:`), then Waze or Google Maps opening for the next stop when you come back

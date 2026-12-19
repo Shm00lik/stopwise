@@ -36,6 +36,7 @@ export function Places({
         near={places[0]}
         title={t('myHome')}
         namePh={t('homeNamePh')}
+        isHome
         onCancel={() => setEditing(null)}
         onSave={(p) => (setHome(p), setEditing(null))}
         onDelete={home ? () => (setHome(null), setEditing(null)) : undefined}

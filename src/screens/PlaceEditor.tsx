@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { missingNumber, searchAddress, type Hit } from '../core/photon'
+import { PHONE } from '../core/share'
 import type { Place } from '../core/store'
 import { useLang } from '../i18n'
 import { Icon } from '../icons'
@@ -14,10 +15,12 @@ export function PlaceEditor({
   onCancel,
   title,
   namePh,
+  isHome,
 }: {
   place: Place | null
   title?: string
   namePh?: string
+  isHome?: boolean // its phone travels in the QR code, and iOS may autofill the owner's own number
   near?: { lat: number; lon: number }
   onSave: (p: Place) => void
   onDelete?: () => void
@@ -26,7 +29,9 @@ export function PlaceEditor({
   const { t, lang } = useLang()
   const [name, setName] = useState(place?.name ?? '')
   const [address, setAddress] = useState(place?.address ?? '')
+  const [phone, setPhone] = useState(place?.phone ?? '')
   const [pos, setPos] = useState(place ? { lat: place.lat, lon: place.lon } : null)
+  const badPhone = phone.trim() !== '' && !PHONE.test(phone.trim())
   const [fitKey, setFitKey] = useState('initial')
   const [hits, setHits] = useState<Hit[] | null>(null)
   const [msg, setMsg] = useState('')
@@ -92,8 +97,10 @@ export function PlaceEditor({
         </button>
         <button
           className="btn save"
-          disabled={!name.trim() || !pos}
-          onClick={() => pos && onSave({ id: place?.id ?? crypto.randomUUID(), name: name.trim(), address: address.trim(), ...pos })}
+          disabled={!name.trim() || !pos || badPhone}
+          onClick={() =>
+            pos && onSave({ id: place?.id ?? crypto.randomUUID(), name: name.trim(), address: address.trim(), ...pos, ...(phone.trim() ? { phone: phone.trim() } : {}) })
+          }
         >
           {t('save')}
         </button>
@@ -103,6 +110,11 @@ export function PlaceEditor({
         <span>{t('name')}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={namePh ?? t('namePh')} autoFocus={!place} />
       </label>
+      <label className="field">
+        <span>{t('phone')}</span>
+        <input type="tel" inputMode="tel" dir="ltr" autoComplete={isHome ? 'tel' : 'off'} value={phone} onChange={(e) => setPhone(e.target.value)} />
+      </label>
+      <p className={badPhone ? 'error' : 'hint'}>{badPhone ? t('badPhone') : t(isHome ? 'homePhoneHint' : 'phoneHint')}</p>
       <label className="field">
         <span>{t('address')}</span>
         <input

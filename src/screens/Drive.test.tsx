@@ -9,6 +9,7 @@ import { advanceClock, all, clockAt, fakeGps, openApp, P, seed, stored } from '.
 const NOW = new Date(2026, 11, 8, 17, 0).getTime()
 const MIN = 60_000
 const stop = ({ name, lat, lon }: { name: string; lat: number; lon: number }) => ({ name, lat, lon })
+const AVI_PHONE = '050-123 4567'
 
 /** Home → Avi (17:10) → Dana (17:20) → Gym (17:30), planned at 17:00. */
 const plan = (over: Partial<Plan> = {}): Plan => ({
@@ -32,9 +33,9 @@ const saved = () => stored<Plan>('activePlan')
 const times = () => saved()!.times.map((t) => new Date(t).toTimeString().slice(0, 5))
 
 /** Open the app on the result screen and press Start driving. */
-async function startDriving(at = NOW) {
+async function startDriving(at = NOW, over: Partial<Plan> = {}) {
   clockAt(new Date(NOW))
-  seed({ places: all(), plan: plan() })
+  seed({ places: all(), plan: plan(over) })
   const gps = fakeGps()
   const app = openApp()
   vi.setSystemTime(at)
@@ -186,6 +187,72 @@ describe('handing off to navigation apps', () => {
     vi.mocked(openNav).mockClear()
     await user.click(btn(/^Picked up/))
     expect(openNav).not.toHaveBeenCalled()
+  })
+})
+
+describe('calling the friend', () => {
+  const withPhone = { stops: [stop(P.home), { ...stop(P.avi), phone: AVI_PHONE }, stop(P.dana), { ...stop(P.gym), phone: '03-1234567' }] }
+  const ask = () => screen.queryByRole('dialog')
+  const callLinks = () => [...document.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href'))
+
+  it('shows a call button only for a stop that has a number, never at the destination', async () => {
+    const { user } = await startDriving(NOW, withPhone)
+    expect(screen.getByRole('link', { name: 'Call Avi' }).getAttribute('href')).toBe('tel:0501234567')
+    await user.click(btn(/^Picked up/))
+    expect(callLinks()).toEqual([]) // Dana has none
+    await user.click(btn(/^Picked up/))
+    expect(callLinks()).toEqual([]) // the gym has one, but it's the destination
+  })
+
+  it('on arrival asks to call instead of moving on, and ignores more fixes while it asks', async () => {
+    const { user, gps } = await startDriving(NOW, withPhone)
+    await user.click(btn('Waze'))
+    vi.mocked(openNav).mockClear()
+    gps.move(P.avi)
+    expect(within(ask()!).getByText('Arrived at Avi')).toBeTruthy()
+    expect(within(ask()!).getByRole('heading', { name: 'Call Avi?' })).toBeTruthy()
+    expect(heading()).toBe('Avi')
+    expect(saved()!.step).toBe(1)
+    expect(openNav).not.toHaveBeenCalled()
+    advanceClock(2 * MIN)
+    gps.move(P.avi)
+    expect(saved()!.step).toBe(1)
+  })
+
+  it("moves on and opens navigation when you choose not to call", async () => {
+    const { user, gps } = await startDriving(NOW, withPhone)
+    await user.click(btn('Waze'))
+    gps.move(P.avi)
+    await user.click(within(ask()!).getByRole('button', { name: "Don't call · next stop" }))
+    expect(ask()).toBeNull()
+    expect(heading()).toBe('Dana')
+    expect(openNav).toHaveBeenLastCalledWith('https://waze.com/ul?ll=32.09,34.78&navigate=yes')
+  })
+
+  it('moves on when you call, and opens navigation once you are back in Stopwise', async () => {
+    const { user, gps } = await startDriving(NOW, withPhone)
+    await user.click(btn('Waze'))
+    vi.mocked(openNav).mockClear()
+    gps.move(P.avi)
+    const call = within(ask()!).getByRole('link', { name: 'Call Avi' })
+    expect(call.getAttribute('href')).toBe('tel:0501234567')
+    await user.click(call)
+    expect(ask()).toBeNull()
+    expect(heading()).toBe('Dana')
+    expect(openNav).not.toHaveBeenCalled() // the phone app is on screen now
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(openNav).toHaveBeenLastCalledWith('https://waze.com/ul?ll=32.09,34.78&navigate=yes')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(openNav).toHaveBeenCalledTimes(1) // only once
+  })
+
+  it('still moves on by itself at a stop without a number', async () => {
+    const { user, gps } = await startDriving(NOW, withPhone)
+    await user.click(btn(/^Picked up/))
+    advanceClock(MIN + 1)
+    gps.move(P.dana)
+    expect(ask()).toBeNull()
+    expect(heading()).toBe('Gym')
   })
 })
 

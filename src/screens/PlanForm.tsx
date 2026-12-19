@@ -39,7 +39,7 @@ export function PlanForm({ places, home, onPlanned }: { places: Place[]; home: P
   }
   const ruleText = (r: Rule) => [byId(r.a).name, t(r.kind), r.b ? byId(r.b).name : ''].join(' ').trim()
   const byId = (id: string) => ends.find((p) => p.id === id)!
-  const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon })
+  const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, phone: p.phone })
 
   const toggle = (id: string) => {
     set({ pickupIds: trip.pickupIds.includes(id) ? trip.pickupIds.filter((x) => x !== id) : [...trip.pickupIds, id] })
