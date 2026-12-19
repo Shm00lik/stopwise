@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { readShare } from './core/share'
-import { loadHome, loadPlaces, loadPlan, saveHome, savePlaces, savePlan, type Place, type Plan } from './core/store'
+import { loadHome, loadPlaces, loadPlan, markTourSeen, saveHome, savePlaces, savePlan, tourSeen, type Place, type Plan } from './core/store'
 import { Icon } from './icons'
 import { LangProvider, useLang } from './i18n'
 import { AddShared } from './screens/AddShared'
@@ -9,8 +9,10 @@ import { Places } from './screens/Places'
 import { PlanForm } from './screens/PlanForm'
 import { leaveAt } from './core/times'
 import { Result } from './screens/Result'
+import { Tour, TourResult } from './screens/Tour'
 
 type Screen = 'places' | 'plan' | 'result' | 'drive'
+const TOUR_SCREENS: Screen[] = ['places', 'plan', 'result']
 
 function Shell() {
   const { t } = useLang()
@@ -27,6 +29,10 @@ function Shell() {
   // A friend's home, from the link in their QR code
   const [shared, setShared] = useState(() => readShare(location.hash))
   const [saved, setSaved] = useState('')
+  // The tour starts for someone with nothing saved who hasn't seen it; "?" on Places replays it.
+  const [tour, setTour] = useState<number | null>(() => (!tourSeen() && !places.length && !loadHome() && !plan && !readShare(location.hash) ? 0 : null))
+  const [adding, setAdding] = useState(false) // the tour's last button opens the add-place form
+  const [before, setBefore] = useState<Screen>(screen)
 
   useEffect(() => {
     const take = () => {
@@ -42,7 +48,14 @@ function Shell() {
 
   const setPlaces = (p: Place[]) => (savePlaces(p), setPlacesState(p))
   const setHome = (p: Place | null) => (saveHome(p), setHomeState(p))
-  const go = (s: Screen) => (setSaved(''), setScreen(s))
+  const go = (s: Screen) => (setSaved(''), setAdding(false), setScreen(s))
+  const tourTo = (n: number) => (setTour(n), setScreen(TOUR_SCREENS[n]))
+  const closeTour = (addPlace: boolean) => {
+    markTourSeen()
+    setTour(null)
+    setAdding(addPlace)
+    setScreen(addPlace ? 'places' : before)
+  }
 
   if (shared) {
     const exists = places.some((p) => p.id === shared.id)
@@ -63,11 +76,10 @@ function Shell() {
     )
   }
   const setPlan = (p: Plan | null) => (savePlan(p), setPlanState(p))
-
   return (
     <>
       <main>
-        {screen === 'places' && <Places places={places} setPlaces={setPlaces} home={home} setHome={setHome} onShared={setShared} saved={saved} />}
+        {screen === 'places' && <Places key={adding ? 'adding' : 'places'} places={places} setPlaces={setPlaces} home={home} setHome={setHome} onShared={setShared} saved={saved} startAdding={adding} onTour={() => (setBefore(screen), tourTo(0))} />}
         {screen === 'plan' && (
           <PlanForm
             places={places}
@@ -78,7 +90,8 @@ function Shell() {
             }}
           />
         )}
-        {screen === 'result' && plan && (
+        {screen === 'result' && tour === 2 && <TourResult />}
+        {screen === 'result' && tour !== 2 && plan && (
           <Result
             plan={plan}
             onDrive={() => {
@@ -100,6 +113,7 @@ function Shell() {
           />
         )}
       </main>
+      {tour !== null && <Tour step={tour} onStep={tourTo} onClose={closeTour} firstPlace={!places.length} />}
       {screen !== 'drive' && (
         <nav className="tabs">
           <button aria-current={screen === 'plan' || screen === 'result'} onClick={() => go(plan ? 'result' : 'plan')}>

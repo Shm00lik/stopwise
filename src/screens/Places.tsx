@@ -16,6 +16,8 @@ export function Places({
   setHome,
   onShared,
   saved,
+  startAdding,
+  onTour,
 }: {
   places: Place[]
   setPlaces: (p: Place[]) => void
@@ -23,10 +25,12 @@ export function Places({
   setHome: (p: Place | null) => void
   onShared: (p: Place) => void // a share link pasted into search
   saved?: string // name of a place just added from a link
+  startAdding?: boolean // the tour's last button opens the add-place form
+  onTour: () => void // replay the first-run tour
 }) {
   const { t, lang, setLang } = useLang()
   const [q, setQ] = useState('')
-  const [editing, setEditing] = useState<Place | 'new' | 'home' | null>(null)
+  const [editing, setEditing] = useState<Place | 'new' | 'home' | null>(startAdding ? 'new' : null)
   const [sharing, setSharing] = useState(false)
 
   if (editing === 'home') {
@@ -75,7 +79,10 @@ export function Places({
             <Icon name="globe" size={18} />
             {t('language')}
           </button>
-          <button className="icon-btn accent" aria-label={t('addPlace')} onClick={() => setEditing('new')}>
+          <button className="icon-btn flat" aria-label={t('tourHelp')} onClick={onTour}>
+            <Icon name="help" />
+          </button>
+          <button className="icon-btn accent" aria-label={t('addPlace')} data-tour={places.length ? 'add' : undefined} onClick={() => setEditing('new')}>
             <Icon name="plus" />
           </button>
         </span>
@@ -126,7 +133,7 @@ export function Places({
       {places.length === 0 && (
         <>
           <p className="hint">{t('noPlaces')}</p>
-          <button className="btn primary big wide" onClick={() => setEditing('new')}>
+          <button className="btn primary big wide" data-tour="add" onClick={() => setEditing('new')}>
             <Icon name="plus" />
             {t('addPlace')}
           </button>

@@ -78,7 +78,7 @@ export function Result({ plan: planned, onDrive, onEdit }: { plan: Plan; onDrive
       />
       <StopList plan={plan} />
       <div className="cta">
-        <button className="btn primary big wide" onClick={onDrive}>
+        <button className="btn primary big wide" data-tour="drive" onClick={onDrive}>
           <Icon name="route" />
           {t('startDriving')}
         </button>

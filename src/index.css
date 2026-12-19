@@ -337,3 +337,26 @@ button.link { padding: 0; border: 0; background: none; color: var(--text); font-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- first-run tour: a card over the real screen, one thing outlined ---------- */
+.tour { position: fixed; inset: 0; z-index: 3000; } /* covers everything, so taps can't reach the screen behind */
+.tour-shade { position: absolute; inset: 0; background: #080916bd; }
+.tour-spot {
+  position: absolute; border-radius: 32px; pointer-events: none;
+  box-shadow: 0 0 0 100vmax #080916bd, 0 0 0 3px var(--ok), 0 0 22px 4px var(--ok-soft);
+  transition: left 300ms cubic-bezier(0.25, 1, 0.5, 1), top 300ms cubic-bezier(0.25, 1, 0.5, 1), width 300ms cubic-bezier(0.25, 1, 0.5, 1), height 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.tour-card {
+  position: absolute; inset-inline: max(16px, env(safe-area-inset-left)); inset-block-end: calc(env(safe-area-inset-bottom) + 34px);
+  max-inline-size: 528px; margin-inline: auto; padding: 20px 20px 16px; border-radius: 28px; background: var(--raised); box-shadow: var(--shadow);
+  animation: toast-in 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.tour-card.high { inset-block-end: auto; inset-block-start: calc(env(safe-area-inset-top) + 200px); }
+.tour-card h3 { margin: 0 0 6px; font-size: 23px; line-height: 1.2; font-weight: 600; }
+.tour-card p { color: var(--soft); font-size: 16px; line-height: 21px; font-weight: 400; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-start: 18px; }
+.tour-skip { min-block-size: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+.tour-next { min-block-size: 46px; padding-inline: 22px; border: 0; border-radius: 23px; background: var(--cta); color: var(--cta-ink); font-size: 17px; font-weight: 600; cursor: pointer; }
+.tour-dots { display: flex; gap: 7px; }
+.tour-dots i { inline-size: 8px; block-size: 8px; border-radius: 4px; background: var(--line); transition: inline-size 200ms; }
+.tour-dots i.on { inline-size: 22px; background: var(--text); }
