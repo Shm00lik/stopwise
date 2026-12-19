@@ -17,7 +17,7 @@ export type Plan = {
   navApp?: 'waze' | 'gmaps' // last app used in drive mode, auto-opened for the next stop
 }
 
-const K = { home: 'stopwise.home', places: 'stopwise.places', trip: 'stopwise.lastTrip', plan: 'stopwise.activePlan', tour: 'stopwise.tour' }
+const K = { home: 'stopwise.home', places: 'stopwise.places', trip: 'stopwise.lastTrip', plan: 'stopwise.activePlan', tour: 'stopwise.tour', recent: 'stopwise.recentDests' }
 
 function load<T>(key: string): T | null {
   try {
@@ -60,3 +60,7 @@ export const keepRules = (rules: Rule[] = [], pickupIds: string[]) =>
 /** The first-run tour is shown once; anything stored here means it was finished or skipped. */
 export const tourSeen = () => localStorage.getItem(K.tour) != null
 export const markTourSeen = () => localStorage.setItem(K.tour, '1')
+
+/** The last few destinations, newest first: one-tap chips on Plan. */
+export const loadRecent = () => load<string[]>(K.recent) ?? []
+export const pushRecent = (id: string) => save(K.recent, [id, ...loadRecent().filter((x) => x !== id)].slice(0, 3))

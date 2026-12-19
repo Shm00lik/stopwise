@@ -50,7 +50,7 @@ describe('starting', () => {
     expect(progress()).toBe('Picking up')
     expect(eta()).toBe('17:10')
     expect(document.querySelector('nav.tabs')).toBeNull()
-    expect(screen.getByText(/Keep Stopwise open/)).toBeTruthy()
+    expect(screen.getByText(/keep screen on/)).toBeTruthy()
     expect(saved()).toMatchObject({ driving: true, step: 1 })
   })
 
@@ -68,6 +68,7 @@ describe('starting', () => {
       const { user } = await startDriving()
       expect(request).toHaveBeenCalledWith('screen')
       await user.click(btn('End trip'))
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'End trip' }))
       expect(release).toHaveBeenCalled()
     } finally {
       Object.defineProperty(navigator, 'wakeLock', { value: undefined, configurable: true })
@@ -103,10 +104,19 @@ describe('moving through the stops by hand', () => {
     expect(eta()).toBe('17:25')
   })
 
+  it('asks before ending the trip, and Keep driving carries on', async () => {
+    const { user } = await startDriving()
+    await user.click(btn('End trip'))
+    await user.click(btn('Keep driving'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(saved()).toMatchObject({ driving: true, step: 1 })
+  })
+
   it('ends the trip early from End trip', async () => {
     const { user, gps } = await startDriving()
     expect(gps.watching()).toBe(1)
     await user.click(btn('End trip'))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'End trip' }))
     expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
     expect(saved()).toBeNull()
     expect(gps.watching()).toBe(0) // stops watching GPS

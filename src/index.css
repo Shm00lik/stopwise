@@ -100,20 +100,20 @@ select option { background: var(--surface); color: var(--text); }
 .pill svg { position: absolute; inset-inline-end: 16px; inset-block-start: 15px; color: var(--muted); pointer-events: none; }
 
 /* ---------- friends: round faces, one colour each ---------- */
-.faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; padding-block: 8px 4px; }
+.faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; padding-block: 8px 4px; }
 .f {
   display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative;
-  padding: 0; border: 0; background: none; font-size: 16px; font-weight: 500; cursor: pointer; min-inline-size: 0;
+  padding: 0; border: 0; background: none; font-size: 14px; font-weight: 500; cursor: pointer; min-inline-size: 0; overflow-wrap: anywhere; text-align: center;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .f:disabled { opacity: 0.35; cursor: default; }
 .face, .mini, .bigface { display: grid; place-items: center; border-radius: 50%; font-weight: 600; background: var(--c); color: var(--bg); flex: none; }
-.face { inline-size: 78px; block-size: 78px; font-size: 32px; transition: transform 160ms cubic-bezier(0.25, 1, 0.5, 1); }
+.face { inline-size: 64px; block-size: 64px; font-size: 27px; transition: transform 160ms cubic-bezier(0.25, 1, 0.5, 1); }
 .f[aria-pressed='false'] { color: var(--muted); }
 .f[aria-pressed='false'] .face { background: var(--raised); color: var(--c); }
 .f:active:not(:disabled) .face { transform: scale(0.94); }
 .f .ok {
-  position: absolute; inset-block-start: -2px; inset-inline-end: calc(50% - 50px); inline-size: 28px; block-size: 28px; border-radius: 50%;
+  position: absolute; inset-block-start: -2px; inset-inline-end: calc(50% - 40px); inline-size: 24px; block-size: 24px; border-radius: 50%;
   background: #fff; color: var(--bg); display: grid; place-items: center; box-shadow: 0 0 0 4px var(--bg); z-index: 1;
 }
 .mini { inline-size: 40px; block-size: 40px; font-size: 18px; }
@@ -168,6 +168,10 @@ input[type='search'] { background: var(--surface); }
   position: sticky; inset-block-end: calc(env(safe-area-inset-bottom) + 92px); z-index: 500;
   display: flex; flex-direction: column; gap: 8px;
 }
+main:has(.cta)::after { /* a fade to the screen's edge, so the list never shows between the button and the tab bar; fixed, so it adds no scroll height */
+  content: ''; position: fixed; z-index: 400; inset-inline: 0; inset-block-end: 0; block-size: calc(env(safe-area-inset-bottom) + 160px);
+  pointer-events: none; background: linear-gradient(transparent, var(--bg) 70%);
+}
 .cta .btn.primary { box-shadow: var(--shadow); }
 .cta .btn.primary:disabled { opacity: 1; background: var(--raised); color: var(--faint); } /* it floats over the list: solid, so nothing shows through */
 .stack { display: flex; flex-direction: column; gap: 10px; }
@@ -187,8 +191,8 @@ input[type='search'] { background: var(--surface); }
 .hero .eta { margin-block-start: 10px; background: var(--surface); border-radius: 99px; padding: 6px 18px; font-size: 20px; color: var(--text); }
 .hero .eta b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .apps { margin-block-start: 8px; }
-.apps .btn { min-block-size: 54px; border-radius: 27px; }
-.live { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 400; color: var(--faint); line-height: 19px; padding-inline: 8px; text-align: center; }
+.apps .btn { min-block-size: 66px; border-radius: 33px; font-size: 20px; }
+.live { display: flex; align-items: center; justify-content: center; gap: 8px; align-self: center; font-size: 14px; font-weight: 500; color: var(--ok); background: var(--ok-soft); border-radius: 18px; line-height: 19px; padding: 8px 16px; text-align: center; }
 .live::before { /* GPS is watching: the only looping motion in the app */
   content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ok);
   animation: live 1.8s ease-out infinite;
@@ -361,3 +365,55 @@ html.tour-lock, html.tour-lock body { overflow: hidden; overscroll-behavior: non
 .tour-dots { display: flex; gap: 7px; }
 .tour-dots i { inline-size: 8px; block-size: 8px; border-radius: 4px; background: var(--line); transition: inline-size 200ms; }
 .tour-dots i.on { inline-size: 22px; background: var(--text); }
+
+/* ---------- plan: one route card, destination chips, search ---------- */
+.route { display: flex; flex-direction: column; background: var(--surface); border-radius: 30px; padding-block: 4px; position: relative; }
+.route .pill { background: none; border-radius: 0; min-block-size: 54px; }
+.route .pill + .pill { border-block-start: 1px dashed var(--line); }
+.route .pill small { min-inline-size: 50px; padding-inline-start: 0; }
+.route .pill select { padding-inline-start: 4px; }
+.route .pill svg { inset-block-start: 16px; }
+.route .pill > i { flex: none; margin-inline: 22px 12px; }
+.rdot { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 3.5px solid #fff; }
+.rpin { inline-size: 14px; block-size: 14px; border-radius: 4px; background: #fff; }
+.rgap { inline-size: 14px; block-size: 14px; }
+.route::before { content: ''; position: absolute; inset-inline-start: 28.5px; inset-block: 30px; inline-size: 2px; background: var(--line); }
+.who { gap: 8px; padding-block: 8px; padding-inline-end: 16px; }
+.who .minis { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.who .mini { inline-size: 32px; block-size: 32px; font-size: 15px; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.who .empty { flex: 1; min-inline-size: 0; color: var(--faint); font-size: 15px; font-weight: 400; }
+.who em { flex: none; font-style: normal; font-size: 13px; font-weight: 500; color: var(--ok); background: var(--ok-soft); border-radius: 99px; padding: 3px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; padding-inline: 16px; border: 0; border-radius: 20px;
+  background: var(--surface); color: var(--soft); font-size: 16px; font-weight: 500; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color 160ms, color 160ms;
+}
+.chip[aria-pressed='true'] { background: #fff; color: var(--bg); font-weight: 600; }
+.chip:active { opacity: 0.7; }
+.rules-row { justify-content: space-between; border: 0; inline-size: 100%; padding-inline: 20px 16px; min-block-size: 52px; color: var(--soft); font-size: 17px; cursor: pointer; text-align: start; }
+.rules-row svg { position: static; }
+.rules h2 { display: none; }
+
+/* ---------- result: a docked "let's go" and the edit chip beside the headline ---------- */
+.head { position: relative; }
+.head .edit { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+main:has(.result) { padding-block-end: calc(env(safe-area-inset-bottom) + 100px); } /* room under the last stop for the docked button */
+.result .cta { inset-block-end: calc(env(safe-area-inset-bottom) + 16px); }
+
+/* ---------- drive: "picked up" is the main action, in the friend's own colour ---------- */
+.btn.pick { background: var(--c); color: var(--bg); font-weight: 600; font-size: 22px; min-block-size: 70px; border-radius: 35px; box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 35%, transparent); }
+.then { text-align: center; color: var(--muted); font-size: 15px; font-weight: 400; }
+.drive { position: relative; }
+.endx { position: absolute; inset-block-start: -4px; inset-inline-end: -6px; z-index: 2; margin: 0; background: var(--surface); color: var(--soft); }
+.confirm { position: fixed; inset: 0; z-index: 1400; display: flex; align-items: flex-end; background: #080916bd; animation: toast-in 200ms cubic-bezier(0.25, 1, 0.5, 1); }
+.confirm .sheet { inline-size: 100%; max-inline-size: 560px; margin-inline: auto; display: flex; flex-direction: column; gap: 6px; padding: 24px 20px calc(env(safe-area-inset-bottom) + 20px); border-radius: 32px 32px 0 0; background: var(--raised); }
+.confirm h2 { margin: 0 0 10px; padding: 0; font-size: 26px; color: var(--text); text-align: center; }
+.confirm .keep { background: #fff; color: var(--bg); font-weight: 600; }
+
+/* ---------- the running trip, as a banner on Plan ---------- */
+.banner { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 18px; padding-inline: 18px 12px; border-radius: 28px; background: #fff; color: var(--bg); }
+.banner .txt { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.banner b { font-size: 18px; font-weight: 600; }
+.banner small { color: #5b5e8a; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.banner .btn { min-block-size: 44px; padding-inline: 18px; border-radius: 22px; background: var(--bg); color: #fff; font-size: 16px; }
