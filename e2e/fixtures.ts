@@ -74,11 +74,11 @@ export const test = base.extend<{ fakes: Fakes }>({
 export { expect }
 
 /** Start the app with this saved data, as if the owner had used it before. */
-export async function seed(page: Page, data: { places?: Place[]; home?: Place; lastTrip?: unknown; activePlan?: unknown; lang?: 'he' | 'en' }) {
+export async function seed(page: Page, data: { places?: Place[]; home?: Place; lastTrip?: unknown; activePlan?: unknown; lang?: 'he' | 'en'; tour?: string | null }) {
   await page.goto('/')
   await page.evaluate((d) => {
     localStorage.clear()
-    for (const [k, v] of Object.entries(d)) localStorage.setItem('stopwise.' + k, typeof v === 'string' ? v : JSON.stringify(v))
+    for (const [k, v] of Object.entries({ tour: '1', ...d })) if (v != null) localStorage.setItem('stopwise.' + k, typeof v === 'string' ? v : JSON.stringify(v))
   }, data)
   await page.reload()
 }

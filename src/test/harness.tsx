@@ -16,7 +16,8 @@ export const P = {
 } satisfies Record<string, Place>
 export const all = () => [P.home, P.dana, P.avi, P.noa, P.gym]
 
-export function seed({ places, trip, plan, lang }: { places?: Place[]; trip?: Trip; plan?: Plan; lang?: 'he' | 'en' }) {
+export function seed({ places, trip, plan, lang, tour }: { places?: Place[]; trip?: Trip; plan?: Plan; lang?: 'he' | 'en'; tour?: boolean }) {
+  if (!tour) localStorage.setItem('stopwise.tour', '1') // tests start past the first-run tour unless they ask for it
   if (places) localStorage.setItem('stopwise.places', JSON.stringify(places))
   if (trip) localStorage.setItem('stopwise.lastTrip', JSON.stringify(trip))
   if (plan) localStorage.setItem('stopwise.activePlan', JSON.stringify(plan))

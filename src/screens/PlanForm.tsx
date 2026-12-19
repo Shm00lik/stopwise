@@ -80,7 +80,7 @@ export function PlanForm({ places, home, onPlanned }: { places: Place[]; home: P
   return (
     <section className="screen">
       <h1>{t('planTitle')}</h1>
-      <label className="pill">
+      <label className="pill" data-tour="plan">
         <small>{t('start')}</small>
         <select
           value={trip.startId}
@@ -189,7 +189,7 @@ export function PlanForm({ places, home, onPlanned }: { places: Place[]; home: P
         </div>
       )}
 
-      <label className="pill">
+      <label className="pill" data-tour="plan">
         <small>{t('destination')}</small>
         <select
           value={trip.destId}
@@ -219,7 +219,7 @@ export function PlanForm({ places, home, onPlanned }: { places: Place[]; home: P
         </p>
       )}
       <div className="cta">
-        <button className="btn primary big wide" disabled={!canPlan} onClick={go}>
+        <button className="btn primary big wide" data-tour="plan" disabled={!canPlan} onClick={go}>
           {!busy && <Icon name="route" />}
           {busy || (err ? t('retry') : t('planBtn'))}
         </button>
