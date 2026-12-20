@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { readShare } from './core/share'
 import { loadHome, loadPlaces, loadPlan, markTourSeen, saveHome, savePlaces, savePlan, tourSeen, type Place, type Plan } from './core/store'
-import { Icon } from './icons'
 import { LangProvider, useLang } from './i18n'
 import { AddShared } from './screens/AddShared'
 import { Drive } from './screens/Drive'
@@ -31,7 +30,6 @@ function Resume({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
 }
 
 function Shell() {
-  const { t } = useLang()
   const [places, setPlacesState] = useState(loadPlaces)
   // A plan older than 12 h is yesterday's trip: start fresh.
   const [plan, setPlanState] = useState(() => {
@@ -69,22 +67,24 @@ function Shell() {
   const go = (s: Screen) => {
     setSaved('')
     setAdding(false)
-    if (s !== screen) history.pushState({ screen: s }, '')
+    if (s !== screen) history.pushState({ screen: s, idx: (history.state?.idx ?? 0) + 1 }, '')
     setScreen(s)
   }
   useEffect(() => {
-    history.replaceState({ screen }, '')
-    const back = (e: PopStateEvent) => {
+    history.replaceState({ screen, idx: 0 }, '')
+    const pop = (e: PopStateEvent) => {
       const s: Screen | undefined = e.state?.screen
       if (!s) return
       setSaved('')
       setAdding(false)
       setScreen(needsPlan(s) && !loadPlan() ? 'plan' : s)
     }
-    addEventListener('popstate', back)
-    return () => removeEventListener('popstate', back)
+    addEventListener('popstate', pop)
+    return () => removeEventListener('popstate', pop)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  // The arrow on Places: one step back if there is one (so the history stays clean), else to Plan.
+  const back = () => (history.state?.idx > 0 ? history.back() : go('plan'))
   const tourTo = (n: number) => (setTour(n), setScreen(TOUR_SCREENS[n]))
   const resume = () => go(plan?.driving ? 'drive' : 'result')
   const closeTour = (addPlace: boolean) => {
@@ -116,7 +116,7 @@ function Shell() {
   return (
     <>
       <main>
-        {screen === 'places' && <Places key={adding ? 'adding' : 'places'} places={places} setPlaces={setPlaces} home={home} setHome={setHome} onShared={setShared} saved={saved} startAdding={adding} onTour={() => (setBefore(screen), tourTo(0))} />}
+        {screen === 'places' && <Places key={adding ? 'adding' : 'places'} places={places} setPlaces={setPlaces} home={home} setHome={setHome} onShared={setShared} onBack={back} saved={saved} startAdding={adding} onTour={() => (setBefore(screen), tourTo(0))} />}
         {screen === 'plan' && (
           <PlanForm
             places={places}
@@ -126,6 +126,8 @@ function Shell() {
               go('result')
             }}
             banner={plan && <Resume plan={plan} onOpen={resume} />}
+            onPlaces={() => go('places')}
+            onAddFriend={() => (go('places'), setAdding(true))}
           />
         )}
         {screen === 'result' && tour === 2 && <TourResult />}
@@ -152,18 +154,6 @@ function Shell() {
         )}
       </main>
       {tour !== null && <Tour step={tour} onStep={tourTo} onClose={closeTour} firstPlace={!places.length} />}
-      {screen !== 'drive' && (screen !== 'result' || tour !== null) && (
-        <nav className="tabs">
-          <button aria-current={screen === 'plan' || screen === 'result'} onClick={() => go('plan')}>
-            <Icon name="route" />
-            {t('plan')}
-          </button>
-          <button aria-current={screen === 'places'} onClick={() => go('places')}>
-            <Icon name="people" />
-            {t('places')}
-          </button>
-        </nav>
-      )}
     </>
   )
 }

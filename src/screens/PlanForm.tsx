@@ -15,7 +15,7 @@ export const here = () =>
     navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 })
   })
 
-export function PlanForm({ places, home, onPlanned, banner }: { places: Place[]; home: Place | null; onPlanned: (p: Plan) => void; banner?: ReactNode }) {
+export function PlanForm({ places, home, onPlanned, banner, onPlaces, onAddFriend }: { places: Place[]; home: Place | null; onPlanned: (p: Plan) => void; banner?: ReactNode; onPlaces: () => void; onAddFriend: () => void }) {
   const { t } = useLang()
   // Your home can be the start or the destination, never a pickup; its name is yours, so it shows as "My home".
   const ends = home && !places.some((p) => p.id === home.id) ? [{ ...home, name: t('myHome') }, ...places] : places
@@ -89,7 +89,12 @@ export function PlanForm({ places, home, onPlanned, banner }: { places: Place[];
   return (
     <section className="screen plan">
       {banner}
-      <h1>{banner ? t('newTrip') : t('planTitle')}</h1>
+      <div className="top">
+        <h1>{banner ? t('newTrip') : t('planTitle')}</h1>
+        <button className="icon-btn big" aria-label={t('places')} onClick={onPlaces}>
+          <Icon name="people" size={26} />
+        </button>
+      </div>
       <div className="route" data-tour="plan">
         <label className="pill">
           <i className="rdot" />
@@ -172,6 +177,12 @@ export function PlanForm({ places, home, onPlanned, banner }: { places: Place[];
               </button>
             )
           })}
+          <button className="f new" onClick={onAddFriend}>
+            <span className="face" aria-hidden="true">
+              <Icon name="plus" size={28} />
+            </span>
+            {t('newFriend')}
+          </button>
         </div>
         {full && <p className="hint">{t('maxPickups', { n: MAX_PICKUPS })}</p>}
         {q && !shown.length && <p className="hint">{t('noMatches')}</p>}

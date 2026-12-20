@@ -15,7 +15,7 @@ A personal PWA for one person (the owner) on an iPhone in Israel. You pick a sta
 - **Always leave now.** There is no planning for a later departure.
 - **Exactly optimal order.** Brute force over every order, k ≤ 8. Never use a heuristic or OSRM `/trip`. Trip rules (first / not first / last / not last / before / after, 2026-12-10) only filter which orders count.
 - **Hebrew (RTL) first, English second.** Every string goes in both dictionaries in `src/i18n.tsx`. Use CSS logical properties so RTL needs no separate styles.
-- **Design D, "Friends"** (2026-12-10, replaces the 2026-12-08 Apple / iOS look): dark only, Fredoka type, round shapes, one colour per friend, a floating pill tab bar. **Light mode was removed.** The owner rejected earlier looks: yellow-on-black, graphite with blue, and the iOS grouped-list style.
+- **Design D, "Friends"** (2026-12-10, replaces the 2026-12-08 Apple / iOS look): dark only, Fredoka type, round shapes, one colour per friend, no tab bar (Plan is home; a friends button opens Places; owner 2026-12-20). **Light mode was removed.** The owner rejected earlier looks: yellow-on-black, graphite with blue, and the iOS grouped-list style.
 - **Everything runs in Docker**, never on the host: tests, builds and servers.
 - **Mobile-first for iPhone Safari as an installed home-screen app.** Inputs must use ≥16px text, or iOS zooms in on focus. Respect safe-area insets.
 
@@ -35,7 +35,7 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   share.ts       my-home share link: place (with phone) ↔ #add=… (base64url JSON), validated on read; PHONE pattern
   spring.ts      critically damped spring, flick projection, rubber-band (the QR sheet's motion)
 src/screens/     PlanForm, Result, Drive, Places, PlaceEditor, ShareHome (QR sheet), AddShared (a friend's link)
-src/App.tsx      tab bar; screens are switched with React state (no router)
+src/App.tsx      screens switched with React state, each change a history step so the phone back gesture works (no router)
 src/MapView.tsx  Leaflet map, route line, divIcon markers, tap-to-move pin
 src/i18n.tsx     he/en dictionaries + t()
 src/icons.tsx    our own SVG icons (no emoji, no icon library)
@@ -61,7 +61,7 @@ docker compose up -d tunnel              # temporary public https link to the lo
 - **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.
 - **Background arrival:** iOS freezes PWAs in the background, so arrival is only detected while Stopwise is on screen.
 - **Dark map:** comes from a CSS filter on `.leaflet-tile-pane`, not a second tile service.
-- **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, the translucent tab bar, scanning a home QR code, and the `tel:` call from the installed app followed by the nav handoff on return.
+- **Not verified on the real iPhone yet:** installing, getting the current location, the Waze/Google Maps handoff, the phone back gesture, scanning a home QR code, and the `tel:` call from the installed app followed by the nav handoff on return.
 - **Shared links on iPhone:** the Camera opens a link in Safari, whose storage is separate from the installed app's. The app works around this with Copy link in Safari and pasting into the Places search. Don't remove the paste path.
 - **Hosting:** GitHub Pages at https://shm00lik.github.io/stopwise/ (owner decision, 2026-12-14). `.github/workflows/pages.yml` runs the tests and a normal build (no sample places) in the Docker image on every push to `main`, then publishes `dist`. A push to `main` is a release. An installed app picks up a new version on its next launch or the one after. The link-preview tags (`og:*` in `index.html`, for WhatsApp and the like) use absolute URLs to this site, so update them if the address changes.
 

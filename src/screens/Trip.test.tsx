@@ -245,6 +245,18 @@ describe('a smoother flow', () => {
     expect(select('To').value).toBe('gym')
   })
 
+  it('has no tab bar: a friends button opens Places, its arrow comes back, and + New friend opens the add form', async () => {
+    seed({ places: all() })
+    const { user } = openApp()
+    expect(document.querySelector('nav')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Places' }))
+    expect(screen.getByRole('heading', { name: 'Places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Plan' })) // the arrow
+    expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'New friend' }))
+    expect(screen.getByRole('heading', { name: 'Add place' })).toBeTruthy()
+  })
+
   it('the phone back gesture returns to the screen you came from', async () => {
     seed({ places: all() })
     fakeNet({ dur: roads })

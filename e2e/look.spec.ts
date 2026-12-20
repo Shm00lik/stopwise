@@ -25,10 +25,9 @@ for (const lang of ['en', 'he'] as const) {
       expect(r.smallInputs, `${screen} has inputs iOS would zoom into`).toBe(0)
     }
     await check('plan')
-    // The main action sits above the tab bar, not hidden behind it.
+    // The main action sits inside the screen, clear of the bottom edge.
     const btn = (await cta(page).boundingBox())!
-    const bar = (await page.locator('nav.tabs').boundingBox())!
-    expect(btn.y + btn.height).toBeLessThanOrEqual(bar.y)
+    expect(btn.y + btn.height).toBeLessThanOrEqual(page.viewportSize()!.height - 8)
     await cta(page).click()
     await expect(page.locator('.clock')).toBeVisible()
     await check('result')
