@@ -11,6 +11,7 @@ const icons = {
   plus: line('M12 5v14M5 12h14'),
   up: line('m6 14.5 6-6 6 6'),
   down: line('m6 9.5 6 6 6-6'),
+  back: line('m14.5 6-6 6 6 6'),
   locate: line('M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v2M12 20v2M2 12h2M20 12h2'),
   check: line('m5.5 12.5 4.5 4.5 8.5-9'),
   nav: solid('M12 3.5 19.5 20.5 12 16.5 4.5 20.5 12 3.5Z', false),

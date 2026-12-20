@@ -15,6 +15,7 @@ export function Places({
   home,
   setHome,
   onShared,
+  onBack,
   saved,
   startAdding,
   onTour,
@@ -24,6 +25,7 @@ export function Places({
   home: Place | null
   setHome: (p: Place | null) => void
   onShared: (p: Place) => void // a share link pasted into search
+  onBack: () => void // to Plan
   saved?: string // name of a place just added from a link
   startAdding?: boolean // the tour's last button opens the add-place form
   onTour: () => void // replay the first-run tour
@@ -73,11 +75,14 @@ export function Places({
   return (
     <section className="screen">
       <div className="top">
+        <button className="icon-btn back" aria-label={t('plan')} onClick={onBack}>
+          <Icon name="back" size={26} />
+        </button>
         <h1>{t('places')}</h1>
         <span className="top-actions">
           <button className="btn lang" onClick={() => setLang(lang === 'he' ? 'en' : 'he')}>
-            <Icon name="globe" size={18} />
-            {t('language')}
+            <Icon name="globe" size={22} />
+            <span className="sr">{t('language')}</span>
           </button>
           <button className="icon-btn flat" aria-label={t('tourHelp')} onClick={onTour}>
             <Icon name="help" />

@@ -123,4 +123,9 @@ export function openApp() {
   return { user, ...r }
 }
 
-export const tab = (name: 'Plan' | 'Places') => within(document.querySelector('nav.tabs') as HTMLElement).getByRole('button', { name })
+/** Between Plan and Places: the friends button on Plan, the arrow on Places. Already there: a button that does nothing. */
+export const tab = (name: 'Plan' | 'Places') => {
+  const top = document.querySelector('.top') as HTMLElement
+  const els = within(top).queryAllByRole('button', { name })
+  return els[0] ?? document.createElement('button')
+}

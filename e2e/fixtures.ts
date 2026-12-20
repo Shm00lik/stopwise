@@ -86,6 +86,6 @@ export async function seed(page: Page, data: { places?: Place[]; home?: Place; l
 export const saved = <T>(page: Page, key: string) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem('stopwise.' + k) ?? 'null'), key) as Promise<T>
 
-/** The bottom tab bar (scoped, because the Plan tab and the Plan button share a name). */
-export const tab = (page: Page, name: string) => page.locator('nav.tabs').getByRole('button', { name })
+/** Plan's friends button and Places' back arrow, in the header row (scoped: the Plan button shares a name). */
+export const tab = (page: Page, name: string) => page.locator('.top').getByRole('button', { name })
 export const cta = (page: Page) => page.locator('.cta').getByRole('button').first()

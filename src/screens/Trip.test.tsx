@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // Planning a trip and reading the result, the way the owner does it standing by the car.
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { openNav, type LatLon } from '../core/links'
+import type { LatLon } from '../core/links'
 import type { Place, Plan, Trip } from '../core/store'
-import { all, clockAt, fakeGps, fakeNet, openApp, seed, stored, tab } from '../test/harness'
+import { all, clockAt, fakeGps, fakeNet, openApp, P, seed, stored, tab } from '../test/harness'
 
 const NOW = new Date(2026, 11, 8, 17, 0)
 const idOf = (p: LatLon) => all().find((x) => x.lat === p.lat && x.lon === p.lon)?.id ?? 'here'
@@ -57,7 +57,8 @@ describe('the plan form', () => {
     localStorage.setItem('stopwise.home', JSON.stringify({ id: 'mine', name: 'Noam', address: 'Herzl 12, Ramat Gan', lat: 32.05, lon: 34.8 }))
     fakeNet()
     const { user } = openApp()
-    expect(screen.queryByRole('button', { name: /^(My home|Noam)$/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Noam' })).toBeNull() // home keeps its own name only in storage
+    expect(chip('My home').getAttribute('aria-pressed')).toBe('false') // a one-tap destination, not a friend
     await user.selectOptions(select('From'), 'mine')
     await user.click(chip('Dana'))
     await user.selectOptions(select('To'), 'gym')
@@ -148,20 +149,6 @@ describe('planning', () => {
     await screen.findByText(/^At .* by$/)
     expect(stopNames()).toEqual(['Start', 'Noa', 'Gym'])
     expect(screen.getAllByTestId('marker')[0].textContent).toBe('start@32.0500,34.7600')
-    await user.click(screen.getByRole('button', { name: 'Whole route in Google Maps' }))
-    // From wherever you are: no origin, Noa as a waypoint, Gym as the destination.
-    expect(openNav).toHaveBeenCalledWith('https://www.google.com/maps/dir/?api=1&destination=32.11,34.8&waypoints=32.07,34.77&travelmode=driving')
-  })
-
-  it('opens the whole route from the start place when the trip starts at a place', async () => {
-    seed({ places: all() })
-    fakeNet({ dur: roads })
-    const { user } = openApp()
-    await planHomeToGym(user)
-    await user.click(await screen.findByRole('button', { name: 'Whole route in Google Maps' }))
-    expect(openNav).toHaveBeenCalledWith(
-      'https://www.google.com/maps/dir/?api=1&origin=32.08,34.78&destination=32.11,34.8&waypoints=32.1,34.79%7C32.09,34.78&travelmode=driving',
-    )
   })
 
   it('shows progress while planning and blocks a second tap', async () => {
@@ -231,6 +218,59 @@ describe('planning', () => {
   })
 })
 
+describe('a smoother flow', () => {
+  const toChips = () => within(screen.getByRole('group', { name: 'To' }))
+
+  it('always has a search box, and the button says what is missing', async () => {
+    seed({ places: [P.dana, P.gym] })
+    const { user } = openApp()
+    expect(screen.getByRole('searchbox')).toBeTruthy() // not only after 6 places
+    expect(planBtn().textContent).toBe('Pick a destination')
+    await user.click(chip('Dana'))
+    await user.selectOptions(select('To'), 'gym')
+    expect(planBtn().textContent).toBe('Plan · 1 friend')
+  })
+
+  it('offers the last destination as a one-tap chip', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    expect(screen.queryByRole('group', { name: 'To' })).toBeNull()
+    await planHomeToGym(user)
+    await user.click(await screen.findByRole('button', { name: 'Edit trip' }))
+    expect(toChips().getByRole('button', { name: 'Gym' }).getAttribute('aria-pressed')).toBe('true')
+    await user.click(chip('Dana')) // untick, then change the destination with a tap
+    await user.selectOptions(select('To'), 'noa')
+    await user.click(toChips().getByRole('button', { name: 'Gym' }))
+    expect(select('To').value).toBe('gym')
+  })
+
+  it('has no tab bar: a friends button opens Places, its arrow comes back, and + New friend opens the add form', async () => {
+    seed({ places: all() })
+    const { user } = openApp()
+    expect(document.querySelector('nav')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Places' }))
+    expect(screen.getByRole('heading', { name: 'Places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Plan' })) // the arrow
+    expect(screen.getByRole('heading', { name: 'Who are you picking up?' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'New friend' }))
+    expect(screen.getByRole('heading', { name: 'Add place' })).toBeTruthy()
+  })
+
+  it('the phone back gesture returns to the screen you came from', async () => {
+    seed({ places: all() })
+    fakeNet({ dur: roads })
+    const { user } = openApp()
+    await planHomeToGym(user)
+    await screen.findByText(/^At .* by$/)
+    act(() => history.back())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'New trip' })).toBeTruthy()) // the form, with the trip on its banner
+    await user.click(tab('Places'))
+    act(() => history.back())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'New trip' })).toBeTruthy())
+  })
+})
+
 describe('after planning', () => {
   it('goes back to the form with the same choices, and the Plan tab returns to the result', async () => {
     seed({ places: all() })
@@ -242,7 +282,9 @@ describe('after planning', () => {
     expect(chip('Dana').getAttribute('aria-pressed')).toBe('true')
     expect(chip('Avi').getAttribute('aria-pressed')).toBe('true')
     await user.click(tab('Places'))
-    await user.click(tab('Plan'))
+    await user.click(tab('Plan')) // the Plan tab is always the form; the running trip is one tap away on its banner
+    expect(screen.getByRole('heading', { name: 'New trip' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Resume' }))
     await waitFor(() => expect(screen.getByText(/^At .* by$/)).toBeTruthy())
   })
 
@@ -262,6 +304,8 @@ describe('after planning', () => {
 // Last: OSRM answers are cached per module, so this would hide the table call the planning tests count.
 describe('trip rules', () => {
   async function addRule(user: ReturnType<typeof openApp>['user'], who: string, kind: string, whom?: string) {
+    const row = screen.getByRole('button', { name: /^Order rules/ })
+    if (row.getAttribute('aria-expanded') === 'false') await user.click(row)
     await user.selectOptions(select('Who'), who)
     await user.selectOptions(select('Rule'), kind)
     if (whom) await user.selectOptions(select('Whom'), whom)

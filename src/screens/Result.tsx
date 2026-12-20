@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { friendColor, initial } from '../core/friends'
-import { gmapsWebUrl, openNav } from '../core/links'
 import { leaveAt } from '../core/times'
 import type { Plan, Stop } from '../core/store'
 import { hhmm, useLang } from '../i18n'
@@ -58,11 +57,14 @@ export function Result({ plan: planned, onDrive, onEdit }: { plan: Plan; onDrive
   const { t } = useLang()
   const plan = leaveAt(planned, useNow()) // "leaving now" stays true while you look at the trip
   const totalS = plan.legsS.reduce((a, b) => a + b, 0)
-  const [from, ...rest] = plan.stops
   const last = plan.stops.length - 1
   return (
-    <section className="screen">
+    <section className="screen result">
       <div className="head">
+        <button className="chip edit" onClick={onEdit}>
+          <Icon name="edit" size={18} />
+          {t('editTrip')}
+        </button>
         <p>{t('arriveAt', { name: plan.stops[last].name })}</p>
         <b className="clock">{hhmm(plan.times[plan.times.length - 1])}</b>
         <div className="stats">
@@ -81,14 +83,6 @@ export function Result({ plan: planned, onDrive, onEdit }: { plan: Plan; onDrive
         <button className="btn primary big wide" data-tour="drive" onClick={onDrive}>
           <Icon name="route" />
           {t('startDriving')}
-        </button>
-      </div>
-      <div className="stack">
-        <button className="btn wide" onClick={() => openNav(gmapsWebUrl(plan.fromHere ? null : from, rest))}>
-          {t('wholeRoute')}
-        </button>
-        <button className="btn ghost wide" onClick={onEdit}>
-          {t('editTrip')}
         </button>
       </div>
     </section>

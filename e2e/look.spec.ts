@@ -25,16 +25,17 @@ for (const lang of ['en', 'he'] as const) {
       expect(r.smallInputs, `${screen} has inputs iOS would zoom into`).toBe(0)
     }
     await check('plan')
-    // The main action sits above the tab bar, not hidden behind it.
+    // The main action sits inside the screen, clear of the bottom edge.
     const btn = (await cta(page).boundingBox())!
-    const bar = (await page.locator('nav.tabs').boundingBox())!
-    expect(btn.y + btn.height).toBeLessThanOrEqual(bar.y)
+    expect(btn.y + btn.height).toBeLessThanOrEqual(page.viewportSize()!.height - 8)
     await cta(page).click()
     await expect(page.locator('.clock')).toBeVisible()
     await check('result')
     await page.locator('.cta button').click()
     await check('drive')
-    await page.getByRole('button', { name: lang === 'he' ? 'סיום הנסיעה' : 'End trip' }).click()
+    const end = lang === 'he' ? 'סיום הנסיעה' : 'End trip'
+    await page.getByRole('button', { name: end }).click() // the ✕ asks first
+    await page.getByRole('dialog').getByRole('button', { name: end }).click()
     await tab(page, lang === 'he' ? 'מקומות' : 'Places').click()
     await check('places')
     await page.locator('.place-row .cell').first().click()
@@ -58,6 +59,8 @@ test('a panned result map keeps its view when the page changes height, as when i
   await cta(page).click()
   const map = page.locator('.leaflet-container')
   await expect(map).toBeVisible()
+  // A long trip's page scrolls; Playwright's WebKit zooms out on a resize when a page only just fits the screen, so make it scroll.
+  await page.addStyleTag({ content: 'main { min-block-size: calc(100dvh + 120px); }' })
   await page.waitForTimeout(500) // let the first fit settle
   // Where the first marker sits, measured from the map's centre: kept if the view is kept, reset by a refit.
   const offset = () =>

@@ -55,17 +55,6 @@ test('hand off to Waze, come back after iOS closed the app, and carry on at the 
   expect((await saved<{ navApp: string }>(page, 'activePlan')).navApp).toBe('waze')
 })
 
-test('open the whole route in Google Maps from the result', async ({ page }) => {
-  await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
-  await cta(page).click()
-  await page.getByRole('button', { name: 'Whole route in Google Maps' }).click()
-  await page.waitForURL(/google\.com\/maps\/dir/)
-  const url = new URL(page.url())
-  expect(url.searchParams.get('origin')).toBe('32.08,34.78')
-  expect(url.searchParams.get('waypoints')).toBe('32.1,34.79|32.09,34.78')
-  expect(url.searchParams.get('destination')).toBe('32.11,34.8')
-})
-
 test('plan from the current location', async ({ page }) => {
   await seed(page, { places: all() })
   await page.getByRole('button', { name: 'Noa', exact: true }).click()
@@ -97,18 +86,21 @@ test('without location permission it asks for a start place instead', async ({ p
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Gym'])
 })
 
-test('the Plan tab goes back to the planned trip', async ({ page }) => {
+test('the Plan tab is the form, and the running trip is one tap away on its banner', async ({ page }) => {
   await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['avi'], destId: 'gym' } })
   await cta(page).click()
   await expect(page.getByText(/^At .* by$/)).toBeVisible()
+  await page.getByRole('button', { name: 'Edit trip' }).click() // the result has no tab bar: its own button is the way out
   await tab(page, 'Places').click()
   await tab(page, 'Plan').click()
+  await page.getByRole('button', { name: 'Resume' }).click()
   await expect(page.locator('.stops .sname')).toHaveText(['Home', 'Avi', 'Gym'])
 })
 
 test('a trip rule overrides the fastest order and is remembered for next time', async ({ page }) => {
   await seed(page, { places: all(), lastTrip: { startId: 'home', pickupIds: ['dana', 'avi'], destId: 'gym' } })
   const rules = page.getByRole('group', { name: 'Rules' })
+  await rules.getByRole('button', { name: /^Order rules/ }).click()
   await rules.getByRole('combobox', { name: 'Who' }).selectOption('dana')
   await rules.getByRole('combobox', { name: 'Rule' }).selectOption('first')
   await rules.getByRole('button', { name: 'Add rule' }).click()

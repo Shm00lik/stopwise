@@ -20,6 +20,7 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
   const last = plan.stops.length - 1
   const s = plan.stops[plan.step]
   const [arrived, setArrived] = useState('')
+  const [confirming, setConfirming] = useState(false) // End trip asks first: it is one tap from the wheel
   const [asking, setAsking] = useState(false) // arrived at a stop with a phone: call or not, then move on
   const askingRef = useRef(false)
   const navOnReturn = useRef(false) // called from the prompt: open navigation once the phone app hands the screen back
@@ -95,6 +96,11 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
           {arrived}
         </p>
       )}
+      {plan.step < last && (
+        <button className="icon-btn endx" aria-label={t('end')} onClick={() => setConfirming(true)}>
+          <Icon name="x" size={22} />
+        </button>
+      )}
       <div className="hero" style={{ '--c': colorOf(s) } as CSSProperties}>
         <div className="strip progress">
           {plan.stops.slice(1).map((_, k) => (
@@ -126,21 +132,32 @@ export function Drive({ plan, setPlan, onEnd }: { plan: Plan; setPlan: (p: Plan)
         </button>
       </div>
       {plan.step < last ? (
-        <button className="btn primary big wide" onClick={() => advance(false)}>
+        <button className="btn big wide pick" style={{ '--c': colorOf(s) } as CSSProperties} onClick={() => advance(false)}>
           <Icon name="check" />
           {t('pickedUp', { name: s.name })}
         </button>
       ) : (
-        <button className="btn primary big wide" onClick={onEnd}>
+        <button className="btn big wide pick" style={{ '--c': colorOf(s) } as CSSProperties} onClick={onEnd}>
           <Icon name="check" />
           {t('done')}
         </button>
       )}
-      {plan.step < last && <p className="live">{t('autoAdvance')}</p>}
       {plan.step < last && (
-        <button className="btn ghost danger" onClick={onEnd}>
-          {t('end')}
-        </button>
+        <p className="then">{t('thenNext', { name: plan.stops[plan.step + 1].name, time: hhmm(plan.times[plan.step]) })}</p>
+      )}
+      {plan.step < last && <p className="live">{t('autoAdvance')}</p>}
+      {confirming && (
+        <div className="confirm" role="dialog" aria-modal="true" aria-labelledby="end-q">
+          <div className="sheet">
+            <h2 id="end-q">{t('endQ')}</h2>
+            <button className="btn big wide keep" onClick={() => setConfirming(false)}>
+              {t('keepGoing')}
+            </button>
+            <button className="btn ghost danger wide" onClick={onEnd}>
+              {t('end')}
+            </button>
+          </div>
+        </div>
       )}
       {asking && s.phone && (
         <div className="ask" role="dialog" aria-modal="true" aria-labelledby="ask-q" style={{ '--c': colorOf(s) } as CSSProperties}>
