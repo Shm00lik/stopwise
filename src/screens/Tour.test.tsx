@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The first-run tour: shown once to a brand-new user, short, skippable, replayable.
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fakeNet, openApp, P, seed, stored } from '../test/harness'
 
@@ -41,6 +41,16 @@ describe('first-run tour', () => {
     unmount()
     openApp()
     expect(dialog()).toBeNull()
+  })
+
+  it('locks page scrolling while it is up and lets go when it ends', async () => {
+    seed({ tour: true })
+    const { user } = openApp()
+    const lock = () => document.documentElement.classList.contains('tour-lock')
+    expect(lock()).toBe(true)
+    for (const type of ['wheel', 'touchmove']) expect(fireEvent(dialog()!, new Event(type, { bubbles: true, cancelable: true }))).toBe(false) // false = preventDefault was called
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(lock()).toBe(false)
   })
 
   it('Escape skips it', async () => {
