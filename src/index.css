@@ -339,7 +339,8 @@ button.link { padding: 0; border: 0; background: none; color: var(--text); font-
 }
 
 /* ---------- first-run tour: a card over the real screen, one thing outlined ---------- */
-.tour { position: fixed; inset: 0; z-index: 3000; } /* covers everything, so taps can't reach the screen behind */
+.tour { position: fixed; inset: 0; z-index: 3000; touch-action: none; overscroll-behavior: none; }
+html.tour-lock, html.tour-lock body { overflow: hidden; overscroll-behavior: none; } /* covers everything, so taps can't reach the screen behind */
 .tour-shade { position: absolute; inset: 0; background: #080916bd; }
 .tour-spot {
   position: absolute; border-radius: 32px; pointer-events: none;

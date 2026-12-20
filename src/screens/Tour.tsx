@@ -25,7 +25,23 @@ export function Tour({ step, onStep, onClose, firstPlace }: { step: number; onSt
   const { t } = useLang()
   const [box, setBox] = useState<Box | null>(null)
   const next = useRef<HTMLButtonElement>(null)
+  const root = useRef<HTMLDivElement>(null)
   const last = step === TOUR_STEPS - 1
+
+  // No scrolling while the tour is up: the outline is measured at scroll 0 and must stay on its target.
+  useEffect(() => {
+    const el = root.current
+    const stop = (e: Event) => e.preventDefault()
+    document.documentElement.classList.add('tour-lock')
+    el?.addEventListener('touchmove', stop, { passive: false }) // non-passive, or iOS still rubber-bands the page behind
+    el?.addEventListener('wheel', stop, { passive: false })
+    return () => {
+      document.documentElement.classList.remove('tour-lock')
+      el?.removeEventListener('touchmove', stop)
+      el?.removeEventListener('wheel', stop)
+    }
+  }, [])
+  useLayoutEffect(() => scrollTo(0, 0), [step]) // declared before the measuring effect, so that one sees scroll 0
 
   useLayoutEffect(() => {
     const update = () => setBox(measure(TARGET[step]))
@@ -45,7 +61,7 @@ export function Tour({ step, onStep, onClose, firstPlace }: { step: number; onSt
   const low = box ? box.y > innerHeight * 0.55 : false // a target low on the screen puts the card high, over the map
   const [title, body] = COPY[step]
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label={t(title)}>
+    <div className="tour" ref={root} role="dialog" aria-modal="true" aria-label={t(title)}>
       {box ? <div className="tour-spot" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} /> : <div className="tour-shade" />}
       <div className={`tour-card ${low ? 'high' : ''}`} key={step}>
         <h3>{t(title)}</h3>
