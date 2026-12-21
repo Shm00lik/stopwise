@@ -1,0 +1,4 @@
+<resources>
+    <!-- debug builds only: the emulator address for the PC, to test a local build of the site -->
+    <string name="debug_origin">http://10.0.2.2:4173</string>
+</resources>
