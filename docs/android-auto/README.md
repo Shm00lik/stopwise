@@ -89,14 +89,25 @@ cd android && ./gradlew testDebugUnitTest assembleDebug     # APK: app/build/out
 The debug build also has a "Car probe" screen (not a launcher icon) and a `url` extra for pointing the WebView at a local build; neither exists in the release build.
 
 ## Install on a real Android phone
-Use the signed release APK (`Stopwise-android-auto.apk`, version 1.1 / code 2). It loads the live site https://shm00lik.github.io/stopwise/ and works with the current `main` site: the app's injected script covers the car hand-off (see the table below).
-1. Copy the APK to the phone and open it. Allow *Install unknown apps* for the app you opened it from when asked.
-2. Open **Stopwise** once. Answer the first-run box: *Allow calls* (Phone permission) and *Allow opening navigation* (Display over other apps). Allow Location when the site asks.
-3. Android Auto developer mode: Settings -> Apps -> Android Auto -> (in the app) Version: tap it about 10 times until "Developer mode" is on. Three-dot menu -> **Developer settings** -> tick **Unknown sources**.
-4. Force-stop Android Auto (Settings -> Apps -> Android Auto -> Force stop), then connect to the car.
-5. In the car: the media apps list now has **Stopwise** (the "S" icon).
-6. At home plan the trip in the app and press **Start driving**. In the car open Stopwise -> *Continue trip*: **Navigate** opens Waze (or Google Maps if Waze is missing), **Call** rings the friend, **Picked up** moves on. *End trip* in the app clears the car.
-Add each friend's phone number in the app (Places -> edit) so Call works. Friends saved in Chrome do not carry over: the app has its own storage.
+Use the signed release APK (`Stopwise-android-auto.apk`, version 1.3 / code 4). It loads the live site https://shm00lik.github.io/stopwise/ and works with the current `main` site (see the table below). These steps were walked through on a freshly reset emulator (Android Auto never set up for developer mode, Stopwise not installed); the screenshots are `phone-*.png`.
+
+1. **Install.** Copy the APK to the phone and open it. Android asks to allow *Install unknown apps* for the app you opened it from; allow it. (The emulator walkthrough used `adb install`.)
+2. **Open Stopwise once** and answer the *Set up the car buttons* box ([phone-04](phone-04-first-run.png)):
+   - **Allow calls** -> system box *Allow Stopwise to make and manage phone calls?* -> **Allow** ([phone-05](phone-05-allow-calls.png)).
+   - The box comes back (`1.3` fix: older builds never asked again) ([phone-06](phone-06-dialog-again.png)). Tap **Allow opening navigation**. Android shows the *Display over other apps* list ([phone-07](phone-07-overlay-list.png)); tap **Stopwise**, switch **Allow display over other apps** on ([phone-08](phone-08-overlay-toggle.png)), press back twice.
+   - Choose **Later** instead and the box never returns, and Call/Navigate from the car may do nothing.
+3. **Android Auto developer mode.** Settings -> Apps -> Android Auto (on some phones: Connected devices -> Android Auto). Scroll to the bottom, tap **Version** 10 times. A box *Allow development settings?* appears ([phone-01](phone-01-dev-settings-dialog.png)); tap **OK**. (The toast counts down "N steps away", but it lags; keep tapping.)
+4. **Unknown sources.** Three-dot menu -> **Developer settings** -> tick **Unknown sources** ([off](phone-02-unknown-sources-off.png), [on](phone-03-unknown-sources-on.png)). Without it Android Auto hides Stopwise because it is not from Google Play.
+5. **Force-stop Android Auto** (Settings -> Apps -> Android Auto -> Force stop), then connect the phone to the car. On the emulator, instead: three-dot menu -> **Start head unit server**, run `adb forward tcp:5277 tcp:5277` and start the Desktop Head Unit.
+6. **In the car** the app list now has **Stopwise** (the "S" icon in the left rail, [phone-10](phone-10-dhu-first-connect-idle.png)). With no trip it says *No active trip*.
+7. **In the Stopwise app**: save your friends (Places -> **+**, name, phone, address: pick a search result, then **Save**), then plan the trip ([phone-11](phone-11-plan-result.png)). The first time you plan from *Current location* Android asks for location: **While using the app** ([phone-09](phone-09-location.png)). On an emulator without GPS set a location first, or planning fails with *Try again*.
+8. Press **Start driving**. Within a few seconds the car shows the trip ([phone-13](phone-13-dhu-trip-arrived.png)): the friend's badge, name and expected time, and **Navigate** / **Call** / **Picked up** buttons.
+9. **Navigate** opens Waze, or Google Maps if Waze is not installed, to the current stop only ([phone-14](phone-14-dhu-picked-up-navigate-step2.png): Picked up, then Navigate moved Google Maps to Avi). **Call** rings the saved number. **Picked up** moves the car to the next stop.
+10. **End the trip** in the app: X, then **End trip** ([phone-15](phone-15-app-drive-screen.png), [phone-16](phone-16-end-trip-confirm.png)). The car goes back to *No active trip* ([phone-17](phone-17-dhu-after-end-trip.png)).
+
+The app's own drive screen and the car's screen keep separate steps: pressing *Picked up* in the car does not advance the phone screen, and the other way round.
+
+Needs: internet on the phone (the app is the website; the car map thumbnail uses OpenStreetMap tiles), Waze or Google Maps.
 
 ## What works against the current live `main` site (tested on the release build, real origin https://shm00lik.github.io)
 | Feature | Needs PR web changes? |

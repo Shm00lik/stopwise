@@ -29,6 +29,7 @@ import androidx.webkit.WebViewFeature
  */
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var setupDialog: AlertDialog? = null
     private var geo: Pair<String, GeolocationPermissions.Callback>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,14 +83,14 @@ class MainActivity : Activity() {
         setContentView(web)
         web.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         web.loadUrl(if (debuggable) intent.getStringExtra("url") ?: SITE else SITE) // debug builds can point at a local build for testing
-        firstRunSetup()
     }
 
     private fun firstRunSetup() {
         val prefs = getSharedPreferences("setup", MODE_PRIVATE)
-        if (prefs.getBoolean("shown", false)) return
-        prefs.edit().putBoolean("shown", true).apply()
-        AlertDialog.Builder(this)
+        val callOk = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+        if (prefs.getBoolean("later", false) || (callOk && Settings.canDrawOverlays(this))) return
+        if (setupDialog?.isShowing == true) return
+        setupDialog = AlertDialog.Builder(this)
             .setTitle(R.string.setup_title)
             .setMessage(R.string.setup_text)
             .setPositiveButton(R.string.grant_call) { _, _ ->
@@ -98,8 +99,13 @@ class MainActivity : Activity() {
             .setNeutralButton(R.string.grant_overlay) { _, _ ->
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             }
-            .setNegativeButton(R.string.later, null)
+            .setNegativeButton(R.string.later) { _, _ -> prefs.edit().putBoolean("later", true).apply() }
             .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::web.isInitialized) firstRunSetup() // asks again until both are granted or the user taps Later
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
