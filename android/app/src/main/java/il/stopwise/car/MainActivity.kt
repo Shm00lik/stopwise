@@ -19,6 +19,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 
 /**
  * The Stopwise website full screen (no address bar), plus the car hand-off: the site calls
@@ -51,7 +53,13 @@ class MainActivity : Activity() {
             setGeolocationEnabled(true)
         }
         web.addJavascriptInterface(Bridge(), "StopwiseCar")
+        // the site (even a deploy without the car hand-off code) writes the plan to localStorage; report it from there
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, PlanImport.HOOK, setOf("https://$SITE_HOST", "http://10.0.2.2:4173"))
+        }
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) { view.evaluateJavascript(PlanImport.HOOK, null) } // fallback when document-start scripts are not supported
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
                 if (uri.host == SITE_HOST || (debuggable && uri.host == "10.0.2.2")) return false
@@ -106,6 +114,16 @@ class MainActivity : Activity() {
 
     /** What the website calls from JavaScript. */
     private inner class Bridge {
+        /** The raw saved plan from the localStorage hook. A new trip starts at its own step; unchanged trips leave the car's progress alone. */
+        @JavascriptInterface
+        fun plan(planJson: String) {
+            val json = PlanImport.tripJson(planJson) ?: return
+            val old = Store.load(applicationContext)?.trip
+            if (old != null && Trip.parse(json)?.stops?.map { it.id to it.eta } == old.stops.map { it.id to it.eta }) return
+            Store.saveTrip(applicationContext, json)
+            Handler(Looper.getMainLooper()).post { CarMediaService.refresh?.invoke() }
+        }
+
         @JavascriptInterface
         fun send(json: String) {
             if (Trip.parse(json) == null) return

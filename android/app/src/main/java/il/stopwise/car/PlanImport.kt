@@ -1,0 +1,29 @@
+package il.stopwise.car
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Turns the web app's saved plan (localStorage `stopwise.activePlan`, see src/core/store.ts) into the v1 trip JSON, so sites without the hand-off code (older deploys) still reach the car. */
+object PlanImport {
+    /** Null unless Start driving was pressed (`driving`) and the plan is usable. Same shape as carPayload in src/core/car.ts. */
+    fun tripJson(planJson: String): String? = try {
+        val p = JSONObject(planJson)
+        if (!p.optBoolean("driving")) null else {
+            val s = p.getJSONArray("stops")
+            val times = p.getJSONArray("times")
+            val stops = JSONArray()
+            for (i in 0 until s.length()) {
+                val o = s.getJSONObject(i)
+                stops.put(JSONObject().put("id", o.optString("id", o.getString("name"))).put("name", o.getString("name"))
+                    .put("address", o.optString("address")).put("phone", o.optString("phone"))
+                    .put("lat", o.getDouble("lat")).put("lon", o.getDouble("lon"))
+                    .put("eta", if (i == 0) p.getLong("leave") else times.getLong(i - 1)))
+            }
+            JSONObject().put("v", 1).put("nav", p.optString("navApp", "waze")).put("fromHere", p.optBoolean("fromHere")).put("stops", stops).toString()
+        }
+    } catch (e: Exception) { null }
+
+    /** Runs in every page at document start: reports the saved plan now and whenever the site writes it. */
+    const val HOOK = """(function(){if(window.__swHook)return;window.__swHook=1;var K='stopwise.activePlan',o=Storage.prototype.setItem,send=function(v){if(v&&window.StopwiseCar&&StopwiseCar.plan){try{StopwiseCar.plan(v)}catch(e){}}};send(localStorage.getItem(K));
+Storage.prototype.setItem=function(k,v){o.apply(this,arguments);if(k===K)send(v);};})();"""
+}

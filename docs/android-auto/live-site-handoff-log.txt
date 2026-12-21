@@ -1,0 +1,7 @@
+Proof run (emulator, app loads https://shm00lik.github.io/stopwise/ = current main, which has NO car hand-off code).
+1. page: https://shm00lik.github.io/stopwise/  bridge=object   (StopwiseCar exists, the page never calls it)
+2. adb run-as il.stopwise.car rm shared_prefs/trip.xml ; relaunch app
+   -> trip.xml again has the stops of the saved plan (kfar yona, Asrieli, Test1, Gym, Hertzelia): start-of-page push works
+3. page JS: localStorage.setItem('stopwise.activePlan', <plan with stops kfar yona, Test9, Hertzelia, driving:true>)
+   -> trip.xml stops: kfar yona, Test9, Hertzelia: the setItem hook works on the live site
+4. DHU shows "Test9 · 8:51 PM / then Hertzelia · 10:13 PM" (23-dhu-new-icon-live-site-trip.png)
