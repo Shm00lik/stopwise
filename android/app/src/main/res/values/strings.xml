@@ -19,4 +19,5 @@
     <string name="later">Later</string>
     <string name="no_trip_title">No active trip</string>
     <string name="no_trip_sub">Plan one in Stopwise on your phone</string>
+    <string name="debug_origin" translatable="false"></string>
 </resources>

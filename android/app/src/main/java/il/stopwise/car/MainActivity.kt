@@ -38,6 +38,8 @@ class MainActivity : Activity() {
         window.navigationBarColor = bg
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (debuggable) WebView.setWebContentsDebuggingEnabled(true)
+        val debugOrigin = getString(R.string.debug_origin) // empty except in debug builds
+        val debugHost = if (debugOrigin.isEmpty()) "" else Uri.parse(debugOrigin).host ?: ""
 
         web = WebView(this)
         web.setBackgroundColor(bg)
@@ -55,14 +57,14 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(), "StopwiseCar")
         // the site (even a deploy without the car hand-off code) writes the plan to localStorage; report it from there
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(web, PlanImport.HOOK, setOf("https://$SITE_HOST", "http://10.0.2.2:4173"))
+            WebViewCompat.addDocumentStartJavaScript(web, PlanImport.HOOK, setOfNotNull("https://$SITE_HOST", debugOrigin.ifEmpty { null }))
         }
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) { view.evaluateJavascript(PlanImport.HOOK, null) } // fallback when document-start scripts are not supported
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                if (uri.host == SITE_HOST || (debuggable && uri.host == "10.0.2.2")) return false
+                if (uri.host == SITE_HOST || (debugHost.isNotEmpty() && uri.host == debugHost)) return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (e: Exception) { /* no app for it */ }
                 return true
             }

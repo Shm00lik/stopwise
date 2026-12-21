@@ -14,8 +14,8 @@ android {
         applicationId = "il.stopwise.car"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
     // keystore.properties is git-ignored and holds the release key; without it the release build is simply unsigned
     signingConfigs {
