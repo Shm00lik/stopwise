@@ -27,7 +27,13 @@ PWA screens (Docker Playwright, 390x844, current main):
 |---|---|
 | ![](11-dhu-now-playing-avi.png) | ![](12-dhu-now-playing-destination.png) |
 
-What the DHU shows: the three custom actions are the icon buttons under the progress bar (navigate arrow, phone, check mark). The `Then: ...` album line is not shown by the car, so the next friend is only visible in the browse list. The app's launcher icon shows as a plain white circle in the DHU (Android Auto tints it); not fixed.
+**Route picture (added after feedback that the screen was boring):** the Now Playing picture is now a drawn sketch of the trip (`RouteArt.kt`): friends as their coloured circles in order, joined by a line, the next one big and ringed, done legs dashed and dimmed. No map tiles (a media app cannot show a real map in the car).
+
+| Browse list (Start trip has a mini route) | Now Playing with the route picture |
+|---|---|
+| ![](13-dhu-browse-list-route.png) | ![](14-dhu-now-playing-route.png) |
+
+What the DHU shows: the three custom actions are the icon buttons under the progress bar (navigate arrow, phone, check mark). The `Then: ...` album line is not shown by the car, so the next friend is only visible in the browse list. The launcher icon is now the coloured pin.
 
 Car app, as the media service publishes it (`ProbeActivity`, debug build only, reads the service the way a car would; **not** the Android Auto renderer):
 
