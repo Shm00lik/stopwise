@@ -26,8 +26,8 @@ object PlanImport {
         }
     } catch (e: Exception) { null }
 
-    /** Runs in every page at document start: reports the saved plan now and whenever the site writes it. */
-    const val HOOK = """(function(){if(window.__swHook)return;window.__swHook=1;var K='stopwise.activePlan',o=Storage.prototype.setItem,r=Storage.prototype.removeItem,send=function(v){if(window.StopwiseCar&&StopwiseCar.plan){try{StopwiseCar.plan(v||'')}catch(e){}}};send(localStorage.getItem(K));
+    /** Runs in every page at document start: reports the saved plan now and whenever the site writes it. Older sites do not save a stop's address in the plan, so it is filled in from the saved places (stopwise.places) by id. */
+    const val HOOK = """(function(){if(window.__swHook)return;window.__swHook=1;var K='stopwise.activePlan',o=Storage.prototype.setItem,r=Storage.prototype.removeItem,send=function(v){if(window.StopwiseCar&&StopwiseCar.plan){try{v=v||'';try{var p=JSON.parse(v),pl=JSON.parse(localStorage.getItem('stopwise.places')||'[]');p.stops.forEach(function(s){if(!s.address){var m=pl.filter(function(x){return x.id===s.id})[0];if(m)s.address=m.address}});v=JSON.stringify(p)}catch(e){}StopwiseCar.plan(v)}catch(e){}}};send(localStorage.getItem(K));
 Storage.prototype.setItem=function(k,v){o.apply(this,arguments);if(k===K)send(v);};
 Storage.prototype.removeItem=function(k){r.apply(this,arguments);if(k===K)send('');};})();"""
 }

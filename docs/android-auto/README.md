@@ -86,12 +86,31 @@ Needs JDK 17 and the Android SDK (platform 36). `android/local.properties` (not 
 ```
 cd android && ./gradlew testDebugUnitTest assembleDebug     # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
-The debug build also has a "Car probe" screen (not a launcher icon) that connects to the service like a car would, and a `url` extra for pointing the WebView at a local build. Use `assembleRelease` with your own signing for a build without them. (Android builds run on the host, not Docker.)
+The debug build also has a "Car probe" screen (not a launcher icon) and a `url` extra for pointing the WebView at a local build; neither exists in the release build.
 
-## Setup for a friend (Android phone + Android Auto car)
-1. Install `app-debug.apk` (allow installing from your browser or files app when asked). Open **Stopwise**: it is the whole app (add friends, plan, drive). Answer the first-run box: *Allow calls* and *Allow opening navigation* (yes to both).
-2. Android Auto developer mode: open **Android Auto** settings, scroll to *Version*, tap it about 10 times until "Developer mode" is on. Menu (three dots) -> **Developer settings** -> tick **Unknown sources**.
-3. Connect to the car. Stopwise appears in the media apps list.
-4. At home, plan the trip in the app and press **Start driving**. In the car: Media -> Stopwise -> *Continue trip*.
-5. In the car: **Navigate** opens Waze (or Google Maps if Waze is missing), **Call** rings the friend, **Picked up** moves on to the next friend.
-Add each friend's phone number in the app (Places -> edit) so Call works.
+## Install on a real Android phone
+Use the signed release APK (`Stopwise-android-auto.apk`, version 1.1 / code 2). It loads the live site https://shm00lik.github.io/stopwise/ and works with the current `main` site: the app's injected script covers the car hand-off (see the table below).
+1. Copy the APK to the phone and open it. Allow *Install unknown apps* for the app you opened it from when asked.
+2. Open **Stopwise** once. Answer the first-run box: *Allow calls* (Phone permission) and *Allow opening navigation* (Display over other apps). Allow Location when the site asks.
+3. Android Auto developer mode: Settings -> Apps -> Android Auto -> (in the app) Version: tap it about 10 times until "Developer mode" is on. Three-dot menu -> **Developer settings** -> tick **Unknown sources**.
+4. Force-stop Android Auto (Settings -> Apps -> Android Auto -> Force stop), then connect to the car.
+5. In the car: the media apps list now has **Stopwise** (the "S" icon).
+6. At home plan the trip in the app and press **Start driving**. In the car open Stopwise -> *Continue trip*: **Navigate** opens Waze (or Google Maps if Waze is missing), **Call** rings the friend, **Picked up** moves on. *End trip* in the app clears the car.
+Add each friend's phone number in the app (Places -> edit) so Call works. Friends saved in Chrome do not carry over: the app has its own storage.
+
+## What works against the current live `main` site (tested on the release build, real origin https://shm00lik.github.io)
+| Feature | Needs PR web changes? |
+|---|---|
+| Trip reaches the car on Start driving | No: the app's injected script reads the plan the site saves in localStorage (`stopwise.activePlan`, `driving: true`) |
+| Friend colours and name badges | No: `id` is already in main's plan stops |
+| Phone numbers / Call | No: `phone` is already in main's plan stops |
+| Address in the car rows and drive screen | No: main's plan lacks it, so the injected script fills it from `stopwise.places` by id |
+| ETAs, "+minutes", map thumbnail | No: `leave` and `times` are in main's plan (ETA, lat/lon) |
+| Navigate to the current stop; Picked up | No: all inside the Android app |
+| End trip clears the car | No: main's End trip removes the plan key, and the script reports it |
+| Opening the app with no trip clears a stale car trip | No (same script) |
+| Hebrew | Car strings are in `values-iw`; the site is Hebrew itself. Not screenshot-tested in the DHU |
+Only `src/core/car.ts` (bridge call, intent link for Android Chrome, `endCar`) and the stop `address` are in the PR; they make the hand-off faster and are not needed for the app.
+
+## Building the release APK (maintainer)
+`android/keystore.properties` (git-ignored) points to the release keystore, kept outside the repo. Without it `assembleRelease` builds an unsigned APK. R8 is on; `proguard-rules.pro` keeps the web bridge. Never commit the keystore or its password; updates only install over the app if signed with the same key.
