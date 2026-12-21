@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.support.v4.media.MediaBrowserCompat.MediaItem
 import android.support.v4.media.MediaDescriptionCompat
 import android.support.v4.media.MediaMetadataCompat
@@ -25,6 +27,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private lateinit var session: MediaSessionCompat
     private var player: MediaPlayer? = null
     private var progress: Progress? = null
+    private var thumb: android.graphics.Bitmap? = null
+    private var thumbKey: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -52,30 +56,24 @@ class CarMediaService : MediaBrowserServiceCompat() {
         if (p != null) {
             val stops = p.trip.stops
             val last = stops.size - 1
-            val gmaps = p.trip.nav == "gmaps"
-            val app = getString(if (gmaps) R.string.gmaps else R.string.waze)
-            items += item(TRIP, getString(R.string.arrive_at, time(stops[last].eta)), getString(R.string.trip_summary, last, stops.drop(1).joinToString(" › ") { it.name }), RouteArt.of(p, 192), getString(R.string.g_trip))
-            if (!p.done) {
-                val cur = stops[p.step]
-                items += item(GO, getString(R.string.go_with, app, cur.name), getString(R.string.opens_to, app, cur.address.ifBlank { cur.name }), Avatar.nav(gmaps, 96), getString(R.string.g_next))
-                if (cur.phone.isNotBlank()) items += item(CALL_ROW, getString(R.string.call_name, cur.name), cur.phone, glyph(R.drawable.ic_call, "#7be0b0"))
-                if (!p.isDestination) items += item(DONE_ROW, getString(R.string.picked_name, cur.name), getString(R.string.then_line, stops[p.step + 1].name, time(stops[p.step + 1].eta)), glyph(R.drawable.ic_check, "#ffd36e"))
-            }
+            // the top row: arrival, tap to resume (opens the drive screen); picture = map of the route, or the sketch until/unless it loads
+            items += item(TRIP, getString(R.string.continue_title, time(stops[last].eta)), getString(R.string.continue_sub, last, stops.drop(1).joinToString(" › ") { it.name }), thumb ?: RouteArt.of(p, 192), getString(R.string.g_trip))
             for (i in 1..last) items += friend(p, i, getString(R.string.g_order))
+            loadThumb(p.trip)
         }
         result.sendResult(items)
     }
 
-    /** Round coloured button picture for an action row (white glyph from a vector drawable). */
-    private fun glyph(res: Int, bg: String): android.graphics.Bitmap {
-        val size = 96
-        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(bmp)
-        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        p.color = android.graphics.Color.parseColor(bg)
-        c.drawCircle(size / 2f, size / 2f, size / 2f, p)
-        getDrawable(res)?.mutate()?.let { it.setTint(android.graphics.Color.parseColor("#1a1a38")); it.setBounds(size / 5, size / 5, size - size / 5, size - size / 5); it.draw(c) }
-        return bmp
+    /** Fetches the map picture once per trip, then refreshes the list. */
+    private fun loadThumb(trip: Trip) {
+        val key = trip.stops.joinToString("|") { it.lat.toString() + it.lon }
+        if (key == thumbKey) return
+        thumbKey = key
+        thumb = null
+        Thread {
+            val bmp = MapThumb.load(applicationContext, trip)
+            if (bmp != null) Handler(Looper.getMainLooper()).post { if (thumbKey == key) { thumb = bmp; notifyChildrenChanged(ROOT) } }
+        }.start()
     }
 
     /** One timeline row like the web app's Result: time, +minutes from the previous stop, address. */
@@ -125,8 +123,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
             .setActions(PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
             .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0f)
         if (cur != null) {
-            val gm = p.trip.nav == "gmaps"
-            st.addCustomAction(NAVIGATE, getString(if (gm) R.string.gmaps else R.string.waze), if (gm) R.drawable.ic_gmaps else R.drawable.ic_waze)
+            st.addCustomAction(NAVIGATE, getString(R.string.navigate), R.drawable.ic_navigate)
             st.addCustomAction(CALL, getString(R.string.call), R.drawable.ic_call)
             if (!p.isDestination) st.addCustomAction(PICKED_UP, getString(R.string.picked_up), R.drawable.ic_check)
         }
@@ -135,11 +132,14 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
+    private fun wazeInstalled() = try { packageManager.getPackageInfo("com.waze", 0); true } catch (e: Exception) { false }
+
     private fun navigate() {
         val p = progress ?: return
         val cur = p.current ?: return
-        val url = if (p.trip.nav == "gmaps") Links.gmaps(p.trip.stops.drop(p.step)) else Links.waze(cur)
-        val pkg = if (p.trip.nav == "gmaps") "com.google.android.apps.maps" else "com.waze"
+        val gmaps = NavChoice.pick(p.trip.nav, wazeInstalled()) == NavChoice.App.GMAPS
+        val url = if (gmaps) Links.gmaps(p.trip.stops.drop(p.step)) else Links.waze(cur)
+        val pkg = if (gmaps) "com.google.android.apps.maps" else "com.waze"
         val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             startActivity(Intent(view).setPackage(pkg))
@@ -175,9 +175,6 @@ class CarMediaService : MediaBrowserServiceCompat() {
             startPlayer()
             when {
                 mediaId.startsWith(STOP) -> setStep(p.jump(mediaId.removePrefix(STOP).toInt()))
-                mediaId == CALL_ROW -> call()
-                mediaId == DONE_ROW -> progress?.let { if (!it.done) setStep(it.advance()) }
-                mediaId == GO -> { setStep(p); navigate() }
                 else -> setStep(p)
             }
         }
@@ -193,9 +190,6 @@ class CarMediaService : MediaBrowserServiceCompat() {
     companion object {
         const val ROOT = "root"
         const val TRIP = "trip"
-        const val GO = "go"
-        const val CALL_ROW = "callrow"
-        const val DONE_ROW = "donerow"
         const val STOP = "stop:"
         const val NAVIGATE = "il.stopwise.car.NAVIGATE"
         const val CALL = "il.stopwise.car.CALL"

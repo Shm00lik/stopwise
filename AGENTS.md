@@ -32,7 +32,7 @@ src/core/        pure TS, no React; each module has a *.test.ts next to it
   geo.ts         distance, arrival check (100 m)
   friends.ts     friendColor(id): fixed 8-colour palette, picked by a hash of the place id
   links.ts       Waze and Google Maps URLs
-  car.ts         trip payload + Android intent URL sent to the car app (Android only, no-op elsewhere)
+  car.ts         trip payload sent to the car app: JS bridge inside the Android shell app, intent link in Android Chrome, nothing elsewhere
   share.ts       my-home share link: place (with phone) ↔ #add=… (base64url JSON), validated on read; PHONE pattern
   spring.ts      critically damped spring, flick projection, rubber-band (the QR sheet's motion)
 src/screens/     PlanForm, Result, Drive, Places, PlaceEditor, ShareHome (QR sheet), AddShared (a friend's link)
@@ -60,7 +60,7 @@ docker compose up -d tunnel              # temporary public https link to the lo
 - **Sample places for phone testing** (owner request, 2026-12-10): `docker compose run --rm -e VITE_SAMPLE_PLACES=1 build` makes a build that, on a phone with no saved places, starts with the example places in `src/samplePlaces.ts`. It never overwrites saved places. Normal builds don't include them. Run e2e only against a normal build: the first-run flows expect no places.
 
 ## Known limits and gotchas
-- **Android Auto car app (2026-12-21, owner decision):** optional, sideloaded APK, media-app type, no server. Not checked in a real car: see docs/android-auto/README.md.
+- **Android Auto car app (2026-12-21, owner decision):** optional, sideloaded APK, media-app type, no server; the APK is also a full-screen WebView of the GitHub Pages site (2026-12-21, owner decision), so Android friends install one app. Not checked in a real car: see docs/android-auto/README.md.
 - **Missing house numbers:** OSM lacks many Israeli house numbers. The fix is for the user to place the pin (tap the map, drag it, or "Use my current location"), not another geocoder.
 - **Background arrival:** iOS freezes PWAs in the background, so arrival is only detected while Stopwise is on screen.
 - **Dark map:** comes from a CSS filter on `.leaflet-tile-pane`, not a second tile service.

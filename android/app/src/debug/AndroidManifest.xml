@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic">
         <!-- debug builds only: a stand-in for the car screen, to check the media service without a head unit -->
         <activity android:name=".ProbeActivity" android:exported="true" android:label="Car probe">
         </activity>

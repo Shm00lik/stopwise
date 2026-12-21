@@ -1,12 +1,13 @@
 # Stopwise car app (Android Auto)
 
-A small native Android app (`android/`, Kotlin) that shows tonight's trip in Android Auto as a **media app**. It is optional: the PWA works the same without it, and on iPhone nothing changes.
+A native Android app (`android/`, Kotlin) that **is the Stopwise website in a full-screen WebView** (no address bar, installed from an APK) and also shows tonight's trip in Android Auto as a **media app**. The web app itself is unchanged for iPhone and desktop.
 
 ## What it does
-- **Hand-off:** on Android, pressing *Start driving* on the Result screen also sends the trip to the car app on the same phone (`src/core/car.ts`): an `intent://trip#Intent;scheme=stopwise;package=il.stopwise.car;S.trip=<json>;...` link. The car app's invisible `TripReceiverActivity` stores it and closes, so the PWA stays on screen. Without the app installed, the link's fallback is a hash-only change of the page: no reload, no error. Everywhere else (iPhone, desktop) it does nothing.
-- **Car home screen (browse) = tonight's trip**, like the site's Result: a *Tonight's trip* row (route sketch icon, `Arrive 7:01 PM`, `3 stops · Dana › Avi › Gym`); a *Next* group with big labelled rows **Go with Waze → <friend>** (opens Waze to that stop; Google Maps with the whole remaining route if that is the PWA's app), **Call <friend>** (shows the number) and **Picked up <friend>** (subtitle `then <next friend> · time`); a *Pickup order* timeline with each friend's coloured circle, time, `+minutes` and address. Done friends are dimmed. Tapping a row does its action.
-- **Car Now Playing = drive screen:** big name badge in the friend's colour (target ring for the destination), title `Dana · 6:42 PM`, subtitle address and `then Avi · 6:51 PM`. Three icon buttons: Waze (or map pin for Google Maps), Call, Picked up (not on the destination). No progress bar, time or Play/Pause pill. A silent looping track keeps the media session active.
-- **Navigate / Call:** Waze has no waypoints, so it gets the next stop; Google Maps gets the whole remaining route. Call dials the friend's optional phone (*Phone* field in the PWA place editor, also in the exported JSON).
+- **The app = the site:** it opens https://shm00lik.github.io/stopwise/ full screen (geolocation, back button and the service worker work as in Chrome; Waze / Maps / tel: links open the right app). The WebView has its own storage, so friends saved in Chrome do not carry over. Debug builds can be pointed at a local build with `--es url`. Launcher icon = the site icon.
+- **Hand-off:** pressing *Start driving* calls `window.StopwiseCar.send(tripJson)`, a JavaScript bridge the app adds to its WebView (`src/core/car.ts`). In Chrome on Android the old `intent://` link still works; on iPhone and desktop nothing happens. The bridge stores the trip and refreshes the car.
+- **Car home screen:** a *Tonight's trip* row `Arrive 7:50 PM · Continue trip ›` / `3 stops · Dana › Avi › Gym · tap to resume`, with a small static map of the route as its picture (OpenStreetMap tiles downloaded once per trip with an identifying User-Agent, at most 4 tiles, cached; route and stops drawn on them, "© OpenStreetMap" in the corner; the drawn sketch if offline); tapping it opens the drive screen. Below it, *Pickup order*: each friend's coloured circle, time, `+minutes` and address; done friends are dimmed; tapping one makes it the current stop.
+- **Car Now Playing = drive screen:** big name badge in the friend's colour (target ring for the destination), title `Dana · 6:42 PM`, subtitle address and `then Avi · 6:51 PM`. Three icon buttons: **Navigate** (generic arrow), Call, Picked up (not on the destination). No progress bar, time or Play/Pause pill. A silent looping track keeps the media session active.
+- **Navigate / Call:** Navigate opens Waze if it is installed (next stop only: Waze has no waypoints), otherwise Google Maps with the whole remaining route; the web app's saved choice (Google Maps) wins. Call dials the friend's optional phone (*Phone* field in the PWA place editor).
 - No planning in the car. Hebrew and English strings (`values-iw`).
 
 
@@ -19,7 +20,15 @@ PWA screens (Docker Playwright, 390x844, current main):
 
 **In the real Android Auto, on the Desktop Head Unit (DHU)**, window-only screenshots, driven by clicking the DHU. The phone is the Play emulator with Android Auto 18.2 and the *Unknown sources* developer toggle on:
 
-| Home screen: trip, Waze/Call/Picked up rows, pickup order | Drive screen (Now Playing) |
+Newest (site-in-app build): the app showing the site (Result after Plan), the car home with *Continue trip* and the map thumbnail, and the drive screen with the generic Navigate button:
+
+| App on the phone | Car home | Car drive screen |
+|---|---|---|
+| ![](22-app-shows-site.png) | ![](20-dhu-home-continue.png) | ![](21-dhu-drive-navigate.png) |
+
+Earlier build (before the *Next* rows were removed), kept for the call and last-stop checks:
+
+| Home screen (old) | Drive screen (old) |
 |---|---|
 | ![](16-dhu-home-trip.png) | ![](15-dhu-drive-screen.png) |
 
@@ -57,6 +66,9 @@ adb shell dumpsys telecom                          # Call TC@1 state=ACTIVE hand
 ```
 
 ## NOT verified (needs a real phone and car)
+- **Live site in the app:** the proof run loaded a local build of the same code over `http://10.0.2.2:4173` (debug-only override), not the GitHub Pages URL, which serves it only after this reaches `main`.
+- **Map thumbnail** is tiny in the DHU row (rows allow only a small icon); tiles were fetched from OpenStreetMap on the emulator. Not tried offline in the car.
+- The car header icon may still show the old pin until Android Auto refreshes its icon cache.
 - **A real car screen.** The DHU is Google's simulator; a real head unit can lay things out differently (size, which buttons fit). Pressing the Navigate and Call buttons inside the DHU was not tried (only on the phone side, above).
 - Navigate / Call pressed **from the car** while the phone is locked or another app is on screen. Android restricts starting activities from the background; the app asks for *Display over other apps* and *Phone* permission (the phone-side screen has both buttons) to get around that, but this was only tested with the app in front. Calls use `TelecomManager.placeCall`, which does not need an activity.
 - Waze itself taking over the car screen; real calls; real USB / Bluetooth; Chrome intent URLs from the *installed* PWA (WebAPK) rather than a Chrome tab.
@@ -66,12 +78,12 @@ Needs JDK 17 and the Android SDK (platform 36). `android/local.properties` (not 
 ```
 cd android && ./gradlew testDebugUnitTest assembleDebug     # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
-The debug build also has a "Car probe" launcher icon: a plain screen that connects to the service like a car would. Use `assembleRelease` with your own signing for a build without it. (Android builds run on the host, not Docker: the emulator needs the host's hypervisor.)
+The debug build also has a "Car probe" screen (not a launcher icon) that connects to the service like a car would, and a `url` extra for pointing the WebView at a local build. Use `assembleRelease` with your own signing for a build without them. (Android builds run on the host, not Docker.)
 
 ## Setup for a friend (Android phone + Android Auto car)
-1. Install `app-debug.apk` (allow installing from your browser or files app when asked). Open **Stopwise** once. Tap *Allow calls* and *Allow opening navigation from the car* and say yes to both.
+1. Install `app-debug.apk` (allow installing from your browser or files app when asked). Open **Stopwise**: it is the whole app (add friends, plan, drive). Answer the first-run box: *Allow calls* and *Allow opening navigation* (yes to both).
 2. Android Auto developer mode: open **Android Auto** settings, scroll to *Version*, tap it about 10 times until "Developer mode" is on. Menu (three dots) -> **Developer settings** -> tick **Unknown sources**.
 3. Connect to the car. Stopwise appears in the media apps list.
-4. At home, plan the trip in the Stopwise web app and press **Start driving**. In the car: Media -> Stopwise -> *Start trip*.
-5. In the car: **Navigate** opens Waze / Google Maps, **Call** rings the friend, **Picked up** moves on to the next friend.
-Add each friend's phone number in the web app (Places -> edit) so Call works.
+4. At home, plan the trip in the app and press **Start driving**. In the car: Media -> Stopwise -> *Continue trip*.
+5. In the car: **Navigate** opens Waze (or Google Maps if Waze is missing), **Call** rings the friend, **Picked up** moves on to the next friend.
+Add each friend's phone number in the app (Places -> edit) so Call works.

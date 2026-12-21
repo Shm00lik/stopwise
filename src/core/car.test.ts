@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { carIntentUrl, carPayload } from './car'
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { carIntentUrl, carPayload, sendToCar } from './car'
 import type { Plan } from './store'
 
 const plan: Plan = {
@@ -25,5 +26,21 @@ describe('car hand-off', () => {
     const trip = url.split(';S.trip=')[1].split(';S.browser_fallback_url=')[0]
     expect(JSON.parse(decodeURIComponent(trip))).toEqual(carPayload(plan))
     expect(url).toContain('S.browser_fallback_url=https%3A%2F%2Fx.io%2Fstopwise%2F%23no-car-app;end')
+  })
+
+  describe('sendToCar', () => {
+    afterEach(() => { delete (window as unknown as { StopwiseCar?: unknown }).StopwiseCar })
+
+    it('uses the shell app bridge when it exists', () => {
+      const send = vi.fn()
+      ;(window as unknown as { StopwiseCar: unknown }).StopwiseCar = { send }
+      sendToCar(plan)
+      expect(send).toHaveBeenCalledOnce()
+      expect(JSON.parse(send.mock.calls[0][0]).stops).toHaveLength(3)
+    })
+
+    it('does nothing on desktop (no bridge, not Android)', () => {
+      expect(() => sendToCar(plan)).not.toThrow()
+    })
   })
 })

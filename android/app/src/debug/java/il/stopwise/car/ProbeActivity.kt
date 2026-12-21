@@ -68,7 +68,7 @@ class ProbeActivity : Activity() {
         c.playbackState?.customActions?.forEach { a ->
             buttons.addView(Button(this).apply { text = a.name; setOnClickListener { c.transportControls.sendCustomAction(a.action, null) } })
         }
-        buttons.addView(Button(this).apply { text = "Start trip"; setOnClickListener { c.transportControls.playFromMediaId(CarMediaService.GO, null) } })
+        buttons.addView(Button(this).apply { text = "Start trip"; setOnClickListener { c.transportControls.playFromMediaId(CarMediaService.TRIP, null) } })
     }
 
     override fun onStart() { super.onStart(); browser.connect() }
