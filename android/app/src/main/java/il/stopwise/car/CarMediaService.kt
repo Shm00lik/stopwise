@@ -50,7 +50,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val p = Store.load(this)
         val items = mutableListOf<MediaItem>()
         if (p != null) {
-            items += item(START, getString(R.string.start_trip), p.trip.stops.drop(1).joinToString(" › ") { it.name }, null)
+            items += item(START, getString(R.string.start_trip), p.trip.stops.drop(1).joinToString(" › ") { it.name }, RouteArt.of(p, 192))
             val last = p.trip.stops.size - 1
             p.trip.stops.forEachIndexed { i, s ->
                 // time first: the car cuts long subtitles at the end
@@ -89,7 +89,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
                 val titleRes = if (p.isDestination) R.string.head_to else R.string.next_pickup
                 meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(titleRes, cur.name))
                 meta.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, listOfNotNull(getString(R.string.arrive_at, time(cur.eta)), cur.address.ifBlank { null }).joinToString(" · "))
-                meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, Avatar.of(cur, 512, p.isDestination))
+                meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, RouteArt.of(p, 512))
                 if (p.then.isNotEmpty()) meta.putString(MediaMetadataCompat.METADATA_KEY_ALBUM, getString(R.string.then, p.then.joinToString(", ")))
             }
         }
