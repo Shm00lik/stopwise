@@ -3,10 +3,6 @@
     <application>
         <!-- debug builds only: a stand-in for the car screen, to check the media service without a head unit -->
         <activity android:name=".ProbeActivity" android:exported="true" android:label="Car probe">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
         </activity>
     </application>
 </manifest>
