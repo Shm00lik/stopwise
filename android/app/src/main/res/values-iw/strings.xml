@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Stopwise</string>
+    <string name="no_trip">אין נסיעה עדיין. תכננו אותה ב-Stopwise בטלפון ולחצו על כפתור ההתחלה.</string>
+    <string name="start_trip">יוצאים לדרך</string>
+    <string name="tonight">הנסיעה של הערב</string>
+    <string name="next_pickup">איסוף הבא: %1$s</string>
+    <string name="head_to">נוסעים אל: %1$s</string>
+    <string name="arrive_at">הגעה %1$s</string>
+    <string name="then">אחר כך: %1$s</string>
+    <string name="trip_done">הנסיעה הסתיימה</string>
+    <string name="navigate">נווט</string>
+    <string name="call">התקשר</string>
+    <string name="picked_up">אספתי</string>
+    <string name="no_phone">אין מספר טלפון עבור %1$s</string>
+    <string name="no_nav_app">Waze ו-Google Maps לא מותקנים</string>
+    <string name="open_hint">פתחו את Stopwise בטלפון כדי לאשר שיחות וניווט מהאוטו.</string>
+    <string name="grant_call">אישור שיחות</string>
+    <string name="grant_overlay">אישור פתיחת ניווט מהאוטו</string>
+</resources>

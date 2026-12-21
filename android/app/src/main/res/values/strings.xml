@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Stopwise</string>
+    <string name="no_trip">No trip yet. Plan it in Stopwise on your phone and press the start button.</string>
+    <string name="start_trip">Start trip</string>
+    <string name="tonight">Tonight\'s trip</string>
+    <string name="next_pickup">Next pickup: %1$s</string>
+    <string name="head_to">Head to: %1$s</string>
+    <string name="arrive_at">Arrive %1$s</string>
+    <string name="then">Then: %1$s</string>
+    <string name="trip_done">Trip finished</string>
+    <string name="navigate">Navigate</string>
+    <string name="call">Call</string>
+    <string name="picked_up">Picked up</string>
+    <string name="no_phone">No phone number for %1$s</string>
+    <string name="no_nav_app">Waze and Google Maps are not installed</string>
+    <string name="open_hint">Open Stopwise on your phone to allow calls and navigation from the car.</string>
+    <string name="grant_call">Allow calls</string>
+    <string name="grant_overlay">Allow opening navigation from the car</string>
+</resources>
