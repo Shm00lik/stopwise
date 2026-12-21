@@ -17,6 +17,18 @@ PWA screens (Docker Playwright, 390x844, current main):
 |---|---|---|
 | ![](01-pwa-plan.png) | ![](02-pwa-result-start-driving.png) | ![](03-pwa-drive.png) |
 
+**In the real Android Auto, on the Desktop Head Unit (DHU)**, driven by clicking the DHU window (screenshots are of that window only). The phone is the Play emulator with Android Auto 18.2 and the *Unknown sources* developer toggle on:
+
+| Browse list: avatars, ETA and address per stop | Now Playing for the first pickup |
+|---|---|
+| ![](09-dhu-browse-list.png) | ![](10-dhu-now-playing-dana.png) |
+
+| After *Picked up* (check button): next friend | After a second *Picked up*: destination, no Picked up button |
+|---|---|
+| ![](11-dhu-now-playing-avi.png) | ![](12-dhu-now-playing-destination.png) |
+
+What the DHU shows: the three custom actions are the icon buttons under the progress bar (navigate arrow, phone, check mark). The `Then: ...` album line is not shown by the car, so the next friend is only visible in the browse list. The app's launcher icon shows as a plain white circle in the DHU (Android Auto tints it); not fixed.
+
 Car app, as the media service publishes it (`ProbeActivity`, debug build only, reads the service the way a car would; **not** the Android Auto renderer):
 
 | Hand-off received: browse list with friend avatars + Now Playing | *Call* pressed: Telecom call is `ACTIVE` to Dana's number |
@@ -40,8 +52,7 @@ adb shell dumpsys telecom                          # Call TC@1 state=ACTIVE hand
 ```
 
 ## NOT verified (needs a real phone and car)
-- **How the screens look in Android Auto / the Desktop Head Unit.** The DHU needs the real Android Auto app on the phone. On the Google Play emulator, Play reports Android Auto as "not compatible with your device anymore", so it cannot be installed from Play there (the system image only has the stub). The screenshots show the data the service gives the car (browse tree, metadata, custom actions), not the car's rendering. Android Auto picks the layout, truncation and which of the 3 custom buttons fit.
-- Android Auto's *Unknown sources* developer toggle (needed for an APK not from Google Play).
+- **A real car screen.** The DHU is Google's simulator; a real head unit can lay things out differently (size, which buttons fit). Pressing the Navigate and Call buttons inside the DHU was not tried (only on the phone side, above).
 - Navigate / Call pressed **from the car** while the phone is locked or another app is on screen. Android restricts starting activities from the background; the app asks for *Display over other apps* and *Phone* permission (the phone-side screen has both buttons) to get around that, but this was only tested with the app in front. Calls use `TelecomManager.placeCall`, which does not need an activity.
 - Waze itself taking over the car screen; real calls; real USB / Bluetooth; Chrome intent URLs from the *installed* PWA (WebAPK) rather than a Chrome tab.
 
