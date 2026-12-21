@@ -112,17 +112,27 @@ class MainActivity : Activity() {
         if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 
+    private fun endTrip() {
+        Store.clear(applicationContext)
+        Handler(Looper.getMainLooper()).post { CarMediaService.refresh?.invoke() }
+    }
+
     /** What the website calls from JavaScript. */
     private inner class Bridge {
         /** The raw saved plan from the localStorage hook. A new trip starts at its own step; unchanged trips leave the car's progress alone. */
         @JavascriptInterface
         fun plan(planJson: String) {
+            if (PlanImport.ended(planJson)) return endTrip()
             val json = PlanImport.tripJson(planJson) ?: return
             val old = Store.load(applicationContext)?.trip
             if (old != null && Trip.parse(json)?.stops?.map { it.id to it.eta } == old.stops.map { it.id to it.eta }) return
             Store.saveTrip(applicationContext, json)
             Handler(Looper.getMainLooper()).post { CarMediaService.refresh?.invoke() }
         }
+
+        /** End trip pressed on the site. */
+        @JavascriptInterface
+        fun clear() = endTrip()
 
         @JavascriptInterface
         fun send(json: String) {

@@ -41,6 +41,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="stopwise" android:host="trip" />
+                <data android:scheme="stopwise" android:host="end" />
             </intent-filter>
         </activity>
 

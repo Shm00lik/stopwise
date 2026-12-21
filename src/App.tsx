@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { sendToCar } from './core/car'
+import { endCar, sendToCar } from './core/car'
 import { readShare } from './core/share'
 import { loadHome, loadPlaces, loadPlan, markTourSeen, saveHome, savePlaces, savePlan, tourSeen, type Place, type Plan } from './core/store'
 import { LangProvider, useLang } from './i18n'
@@ -150,6 +150,7 @@ function Shell() {
             plan={plan}
             setPlan={setPlan}
             onEnd={() => {
+              endCar()
               setPlan(null)
               go('plan')
             }}

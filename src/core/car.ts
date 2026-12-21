@@ -27,7 +27,7 @@ export function carIntentUrl(plan: Plan, here: string) {
 }
 
 /** The Android shell app (android/) exposes this in its WebView. */
-type CarBridge = { send(json: string): void }
+type CarBridge = { send(json: string): void; clear(): void }
 
 /** Hands the trip to the car app on this phone. Inside the shell app: its JavaScript bridge. In Chrome on Android: the intent link. Elsewhere (iPhone, desktop): nothing. */
 export function sendToCar(plan: Plan) {
@@ -38,4 +38,16 @@ export function sendToCar(plan: Plan) {
   }
   if (!/Android/i.test(navigator.userAgent)) return
   window.location.replace(carIntentUrl(plan, window.location.href))
+}
+
+/** End trip: the car forgets the trip. Same routes as sendToCar. */
+export function endCar() {
+  const bridge = (window as unknown as { StopwiseCar?: CarBridge }).StopwiseCar
+  if (bridge) {
+    try { bridge.clear() } catch { /* nothing to clear */ }
+    return
+  }
+  if (!/Android/i.test(navigator.userAgent)) return
+  const fallback = encodeURIComponent(window.location.href.split('#')[0] + '#no-car-app')
+  window.location.replace(`intent://end#Intent;scheme=stopwise;package=${CAR_PACKAGE};S.browser_fallback_url=${fallback};end`)
 }

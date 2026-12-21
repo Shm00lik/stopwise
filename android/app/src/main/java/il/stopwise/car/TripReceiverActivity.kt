@@ -8,7 +8,10 @@ class TripReceiverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val json = intent?.getStringExtra("trip")
-        if (Trip.parse(json) != null) {
+        if (intent?.data?.host == "end") {
+            Store.clear(this)
+            CarMediaService.refresh?.invoke()
+        } else if (Trip.parse(json) != null) {
             Store.saveTrip(this, json!!)
             CarMediaService.refresh?.invoke()
         }

@@ -7,6 +7,7 @@ object Store {
     private fun p(c: Context) = c.getSharedPreferences("trip", Context.MODE_PRIVATE)
 
     fun saveTrip(c: Context, json: String) = p(c).edit().putString("json", json).putInt("step", 1).apply()
+    fun clear(c: Context) = p(c).edit().clear().apply()
     fun saveStep(c: Context, step: Int) = p(c).edit().putInt("step", step).apply()
 
     fun load(c: Context): Progress? {

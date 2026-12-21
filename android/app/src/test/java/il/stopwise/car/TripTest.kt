@@ -50,7 +50,7 @@ class TripTest {
     @Test fun linksMatchTheWebApp() {
         val stops = Trip.parse(json)!!.stops.drop(1)
         assertEquals("https://waze.com/ul?ll=32.09,34.78&navigate=yes", Links.waze(stops[0]))
-        assertEquals("https://www.google.com/maps/dir/?api=1&destination=32.11,34.8&waypoints=32.09,34.78%7C32.1,34.79&travelmode=driving", Links.gmaps(stops))
+        assertEquals("google.navigation:q=32.09,34.78&mode=d", Links.gmaps(stops[0]))
         assertEquals("tel:0501234567", Links.tel("050-123 4567"))
     }
 }

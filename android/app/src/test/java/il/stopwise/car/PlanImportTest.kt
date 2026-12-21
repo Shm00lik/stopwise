@@ -17,5 +17,12 @@ class PlanImportTest {
     }
 
     @Test fun ignoresPlansNotDriving() = assertNull(PlanImport.tripJson(plan.replace("\"driving\":true", "\"driving\":false")))
+    @Test fun endedWhenRemovedOrNotDriving() {
+        assertEquals(true, PlanImport.ended(""))
+        assertEquals(true, PlanImport.ended(plan.replace("\"driving\":true", "\"driving\":false")))
+        assertEquals(false, PlanImport.ended(plan))
+        assertEquals(false, PlanImport.ended("nope"))
+    }
+
     @Test fun ignoresGarbage() = assertNull(PlanImport.tripJson("nope"))
 }

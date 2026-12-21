@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { carIntentUrl, carPayload, sendToCar } from './car'
+import { carIntentUrl, carPayload, endCar, sendToCar } from './car'
 import type { Plan } from './store'
 
 const plan: Plan = {
@@ -37,6 +37,13 @@ describe('car hand-off', () => {
       sendToCar(plan)
       expect(send).toHaveBeenCalledOnce()
       expect(JSON.parse(send.mock.calls[0][0]).stops).toHaveLength(3)
+    })
+
+    it('tells the shell app to clear the trip on End trip', () => {
+      const clear = vi.fn()
+      ;(window as unknown as { StopwiseCar: unknown }).StopwiseCar = { send: vi.fn(), clear }
+      endCar()
+      expect(clear).toHaveBeenCalledOnce()
     })
 
     it('does nothing on desktop (no bridge, not Android)', () => {

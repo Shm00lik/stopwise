@@ -5,6 +5,9 @@ import org.json.JSONObject
 
 /** Turns the web app's saved plan (localStorage `stopwise.activePlan`, see src/core/store.ts) into the v1 trip JSON, so sites without the hand-off code (older deploys) still reach the car. */
 object PlanImport {
+    /** True when the site says there is no trip any more: plan removed (blank) or saved with driving off. Unparsable input is not an end. */
+    fun ended(planJson: String): Boolean = planJson.isBlank() || try { !JSONObject(planJson).optBoolean("driving") } catch (e: Exception) { false }
+
     /** Null unless Start driving was pressed (`driving`) and the plan is usable. Same shape as carPayload in src/core/car.ts. */
     fun tripJson(planJson: String): String? = try {
         val p = JSONObject(planJson)
@@ -24,6 +27,7 @@ object PlanImport {
     } catch (e: Exception) { null }
 
     /** Runs in every page at document start: reports the saved plan now and whenever the site writes it. */
-    const val HOOK = """(function(){if(window.__swHook)return;window.__swHook=1;var K='stopwise.activePlan',o=Storage.prototype.setItem,send=function(v){if(v&&window.StopwiseCar&&StopwiseCar.plan){try{StopwiseCar.plan(v)}catch(e){}}};send(localStorage.getItem(K));
-Storage.prototype.setItem=function(k,v){o.apply(this,arguments);if(k===K)send(v);};})();"""
+    const val HOOK = """(function(){if(window.__swHook)return;window.__swHook=1;var K='stopwise.activePlan',o=Storage.prototype.setItem,r=Storage.prototype.removeItem,send=function(v){if(window.StopwiseCar&&StopwiseCar.plan){try{StopwiseCar.plan(v||'')}catch(e){}}};send(localStorage.getItem(K));
+Storage.prototype.setItem=function(k,v){o.apply(this,arguments);if(k===K)send(v);};
+Storage.prototype.removeItem=function(k){r.apply(this,arguments);if(k===K)send('');};})();"""
 }

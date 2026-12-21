@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.os.Handler
 import android.os.Looper
 import android.support.v4.media.MediaBrowserCompat.MediaItem
@@ -53,7 +54,9 @@ class CarMediaService : MediaBrowserServiceCompat() {
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) {
         val p = Store.load(this)
         val items = mutableListOf<MediaItem>()
-        if (p != null) {
+        if (p == null) {
+            items += item(IDLE, getString(R.string.no_trip_title), getString(R.string.no_trip_sub), appIcon(96))
+        } else {
             val stops = p.trip.stops
             val last = stops.size - 1
             // the top row: arrival, tap to resume (opens the drive screen); picture = map of the route, or the sketch until/unless it loads
@@ -92,8 +95,11 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     private fun time(ms: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(ms))
 
+    private fun appIcon(size: Int) = android.graphics.BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher).let { android.graphics.Bitmap.createScaledBitmap(it, size, size, true) }
+
     private fun load() {
         progress = Store.load(this)
+        if (progress == null) { player?.pause(); thumbKey = null; thumb = null }
         publish(playing = player?.isPlaying == true)
     }
 
@@ -108,7 +114,11 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val cur = p?.current
         val meta = MediaMetadataCompat.Builder()
         when {
-            p == null -> meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.no_trip))
+            p == null -> {
+                meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.no_trip_title))
+                meta.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getString(R.string.no_trip_sub))
+                meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, appIcon(512))
+            }
             cur == null -> meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.trip_done))
             else -> {
                 // name badge + "Name · time"; address and the next friend underneath
@@ -121,7 +131,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         session.setMetadata(meta.build())
         val st = PlaybackStateCompat.Builder()
             .setActions(PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
-            .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0f)
+            .setState(if (p == null) PlaybackStateCompat.STATE_STOPPED else if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0f)
         if (cur != null) {
             st.addCustomAction(NAVIGATE, getString(R.string.navigate), R.drawable.ic_navigate)
             st.addCustomAction(CALL, getString(R.string.call), R.drawable.ic_call)
@@ -138,7 +148,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val p = progress ?: return
         val cur = p.current ?: return
         val gmaps = NavChoice.pick(p.trip.nav, wazeInstalled()) == NavChoice.App.GMAPS
-        val url = if (gmaps) Links.gmaps(p.trip.stops.drop(p.step)) else Links.waze(cur)
+        val url = if (gmaps) Links.gmaps(cur) else Links.waze(cur)
+        Log.i("StopwiseNav", "step=${p.step} stop=${cur.name} -> $url")
         val pkg = if (gmaps) "com.google.android.apps.maps" else "com.waze"
         val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
@@ -190,6 +201,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
     companion object {
         const val ROOT = "root"
         const val TRIP = "trip"
+        const val IDLE = "idle"
         const val STOP = "stop:"
         const val NAVIGATE = "il.stopwise.car.NAVIGATE"
         const val CALL = "il.stopwise.car.CALL"

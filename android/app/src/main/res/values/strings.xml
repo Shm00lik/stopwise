@@ -17,4 +17,6 @@
     <string name="grant_call">Allow calls</string>
     <string name="grant_overlay">Allow opening navigation</string>
     <string name="later">Later</string>
+    <string name="no_trip_title">No active trip</string>
+    <string name="no_trip_sub">Plan one in Stopwise on your phone</string>
 </resources>
