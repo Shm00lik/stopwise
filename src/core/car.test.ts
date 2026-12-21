@@ -16,7 +16,7 @@ describe('car hand-off', () => {
     const p = carPayload(plan)
     expect(p.nav).toBe('gmaps')
     expect(p.stops.map((s) => [s.name, s.eta])).toEqual([['Home', 1000], ['Dana; "D=1"', 2000], ['Gym', 3000]])
-    expect(p.stops[1]).toMatchObject({ address: 'Dizengoff 50', phone: '050-1234567' })
+    expect(p.stops[1]).toMatchObject({ id: 'dana', address: 'Dizengoff 50', phone: '050-1234567' })
   })
   it('defaults to Waze', () => expect(carPayload({ ...plan, navApp: undefined }).nav).toBe('waze'))
   it('builds an intent URL whose payload survives ; and = in names', () => {

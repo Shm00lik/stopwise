@@ -9,6 +9,7 @@ export function carPayload(plan: Plan) {
     nav: plan.navApp ?? 'waze',
     fromHere: !!plan.fromHere,
     stops: plan.stops.map((s, i) => ({
+      id: s.id ?? s.name, // same key the web app colours the friend by
       name: s.name,
       address: s.address ?? '',
       phone: s.phone ?? '',
