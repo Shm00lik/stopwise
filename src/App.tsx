@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sendToCar } from './core/car'
 import { readShare } from './core/share'
 import { loadHome, loadPlaces, loadPlan, markTourSeen, saveHome, savePlaces, savePlan, tourSeen, type Place, type Plan } from './core/store'
 import { LangProvider, useLang } from './i18n'
@@ -136,7 +137,9 @@ function Shell() {
             plan={plan}
             onDrive={() => {
               // You leave when you press Start: shift every ETA from plan time to now.
-              setPlan({ ...leaveAt(plan, Date.now()), driving: true })
+              const started = { ...leaveAt(plan, Date.now()), driving: true }
+              sendToCar(started)
+              setPlan(started)
               go('drive')
             }}
             onEdit={() => go('plan')}
