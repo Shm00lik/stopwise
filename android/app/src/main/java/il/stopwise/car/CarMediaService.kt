@@ -50,18 +50,45 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val p = Store.load(this)
         val items = mutableListOf<MediaItem>()
         if (p != null) {
-            items += item(START, getString(R.string.start_trip), p.trip.stops.drop(1).joinToString(" › ") { it.name }, RouteArt.of(p, 192))
-            val last = p.trip.stops.size - 1
-            p.trip.stops.forEachIndexed { i, s ->
-                // time first: the car cuts long subtitles at the end
-                if (i > 0) items += item("$STOP$i", s.name, listOfNotNull(time(s.eta), s.address.ifBlank { null }).joinToString(" · "), Avatar.of(s, 96, i == last))
+            val stops = p.trip.stops
+            val last = stops.size - 1
+            val gmaps = p.trip.nav == "gmaps"
+            val app = getString(if (gmaps) R.string.gmaps else R.string.waze)
+            items += item(TRIP, getString(R.string.arrive_at, time(stops[last].eta)), getString(R.string.trip_summary, last, stops.drop(1).joinToString(" › ") { it.name }), RouteArt.of(p, 192), getString(R.string.g_trip))
+            if (!p.done) {
+                val cur = stops[p.step]
+                items += item(GO, getString(R.string.go_with, app, cur.name), getString(R.string.opens_to, app, cur.address.ifBlank { cur.name }), Avatar.nav(gmaps, 96), getString(R.string.g_next))
+                if (cur.phone.isNotBlank()) items += item(CALL_ROW, getString(R.string.call_name, cur.name), cur.phone, glyph(R.drawable.ic_call, "#7be0b0"))
+                if (!p.isDestination) items += item(DONE_ROW, getString(R.string.picked_name, cur.name), getString(R.string.then_line, stops[p.step + 1].name, time(stops[p.step + 1].eta)), glyph(R.drawable.ic_check, "#ffd36e"))
             }
+            for (i in 1..last) items += friend(p, i, getString(R.string.g_order))
         }
         result.sendResult(items)
     }
 
-    private fun item(id: String, title: String, sub: String, icon: android.graphics.Bitmap?) = MediaItem(
-        MediaDescriptionCompat.Builder().setMediaId(id).setTitle(title).setSubtitle(sub).setIconBitmap(icon).build(),
+    /** Round coloured button picture for an action row (white glyph from a vector drawable). */
+    private fun glyph(res: Int, bg: String): android.graphics.Bitmap {
+        val size = 96
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = android.graphics.Color.parseColor(bg)
+        c.drawCircle(size / 2f, size / 2f, size / 2f, p)
+        getDrawable(res)?.mutate()?.let { it.setTint(android.graphics.Color.parseColor("#1a1a38")); it.setBounds(size / 5, size / 5, size - size / 5, size - size / 5); it.draw(c) }
+        return bmp
+    }
+
+    /** One timeline row like the web app's Result: time, +minutes from the previous stop, address. */
+    private fun friend(p: Progress, i: Int, group: String): MediaItem {
+        val s = p.trip.stops[i]
+        val gap = Math.round((s.eta - p.trip.stops[i - 1].eta) / 60000.0)
+        val sub = listOfNotNull(time(s.eta), "+$gap", s.address.ifBlank { null }).joinToString(" · ")
+        return item("$STOP$i", s.name, sub, Avatar.of(s, 96, i == p.trip.stops.size - 1, dim = i < p.step), group)
+    }
+
+    private fun item(id: String, title: String, sub: String, icon: android.graphics.Bitmap?, group: String? = null) = MediaItem(
+        MediaDescriptionCompat.Builder().setMediaId(id).setTitle(title).setSubtitle(sub).setIconBitmap(icon)
+            .setExtras(group?.let { Bundle().apply { putString("android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT", it) } }).build(),
         MediaItem.FLAG_PLAYABLE,
     )
 
@@ -86,19 +113,20 @@ class CarMediaService : MediaBrowserServiceCompat() {
             p == null -> meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.no_trip))
             cur == null -> meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(R.string.trip_done))
             else -> {
-                val titleRes = if (p.isDestination) R.string.head_to else R.string.next_pickup
-                meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getString(titleRes, cur.name))
-                meta.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, listOfNotNull(getString(R.string.arrive_at, time(cur.eta)), cur.address.ifBlank { null }).joinToString(" · "))
-                meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, RouteArt.of(p, 512))
-                if (p.then.isNotEmpty()) meta.putString(MediaMetadataCompat.METADATA_KEY_ALBUM, getString(R.string.then, p.then.joinToString(", ")))
+                // name badge + "Name · time"; address and the next friend underneath
+                meta.putString(MediaMetadataCompat.METADATA_KEY_TITLE, "${cur.name} · ${time(cur.eta)}")
+                val next = p.trip.stops.getOrNull(p.step + 1)
+                meta.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, listOfNotNull(cur.address.ifBlank { null }, next?.let { getString(R.string.then_line, it.name, time(it.eta)) }).joinToString("\n"))
+                meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, Avatar.of(cur, 512, p.isDestination))
             }
         }
         session.setMetadata(meta.build())
         val st = PlaybackStateCompat.Builder()
-            .setActions(PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
-            .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, 0, 1f)
+            .setActions(PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
+            .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0f)
         if (cur != null) {
-            st.addCustomAction(NAVIGATE, getString(R.string.navigate), R.drawable.ic_navigate)
+            val gm = p.trip.nav == "gmaps"
+            st.addCustomAction(NAVIGATE, getString(if (gm) R.string.gmaps else R.string.waze), if (gm) R.drawable.ic_gmaps else R.drawable.ic_waze)
             st.addCustomAction(CALL, getString(R.string.call), R.drawable.ic_call)
             if (!p.isDestination) st.addCustomAction(PICKED_UP, getString(R.string.picked_up), R.drawable.ic_check)
         }
@@ -135,6 +163,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         progress = p
         Store.saveStep(this, p.step)
         publish(playing = !p.done)
+        notifyChildrenChanged(ROOT)
         if (p.done) player?.pause()
     }
 
@@ -144,7 +173,13 @@ class CarMediaService : MediaBrowserServiceCompat() {
         override fun onPlayFromMediaId(mediaId: String, extras: Bundle?) {
             val p = Store.load(this@CarMediaService) ?: return
             startPlayer()
-            setStep(if (mediaId.startsWith(STOP)) p.jump(mediaId.removePrefix(STOP).toInt()) else p.jump(1))
+            when {
+                mediaId.startsWith(STOP) -> setStep(p.jump(mediaId.removePrefix(STOP).toInt()))
+                mediaId == CALL_ROW -> call()
+                mediaId == DONE_ROW -> progress?.let { if (!it.done) setStep(it.advance()) }
+                mediaId == GO -> { setStep(p); navigate() }
+                else -> setStep(p)
+            }
         }
         override fun onCustomAction(action: String, extras: Bundle?) {
             when (action) {
@@ -157,7 +192,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     companion object {
         const val ROOT = "root"
-        const val START = "start"
+        const val TRIP = "trip"
+        const val GO = "go"
+        const val CALL_ROW = "callrow"
+        const val DONE_ROW = "donerow"
         const val STOP = "stop:"
         const val NAVIGATE = "il.stopwise.car.NAVIGATE"
         const val CALL = "il.stopwise.car.CALL"

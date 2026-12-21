@@ -8,7 +8,6 @@
     <string name="arrive_at">הגעה %1$s</string>
     <string name="then">אחר כך: %1$s</string>
     <string name="trip_done">הנסיעה הסתיימה</string>
-    <string name="navigate">נווט</string>
     <string name="call">התקשר</string>
     <string name="picked_up">אספתי</string>
     <string name="no_phone">אין מספר טלפון עבור %1$s</string>
@@ -16,4 +15,17 @@
     <string name="open_hint">פתחו את Stopwise בטלפון כדי לאשר שיחות וניווט מהאוטו.</string>
     <string name="grant_call">אישור שיחות</string>
     <string name="grant_overlay">אישור פתיחת ניווט מהאוטו</string>
+    <string name="waze">Waze</string>
+    <string name="gmaps">Google Maps</string>
+    <string name="go_with">יוצאים עם %1$s אל %2$s</string>
+    <string name="opens_to">פותח %1$s אל %2$s</string>
+    <string name="g_trip">הנסיעה של הערב</string>
+    <string name="g_next">הבא</string>
+    <string name="g_then">אחר כך</string>
+    <string name="g_done">בוצע</string>
+    <string name="trip_summary">%1$d עצירות · %2$s</string>
+    <string name="then_line">אחר כך %1$s · %2$s</string>
+    <string name="call_name">התקשר אל %1$s</string>
+    <string name="picked_name">אספתי את %1$s</string>
+    <string name="g_order">סדר האיסוף</string>
 </resources>

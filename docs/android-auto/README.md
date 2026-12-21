@@ -4,11 +4,11 @@ A small native Android app (`android/`, Kotlin) that shows tonight's trip in And
 
 ## What it does
 - **Hand-off:** on Android, pressing *Start driving* on the Result screen also sends the trip to the car app on the same phone (`src/core/car.ts`): an `intent://trip#Intent;scheme=stopwise;package=il.stopwise.car;S.trip=<json>;...` link. The car app's invisible `TripReceiverActivity` stores it and closes, so the PWA stays on screen. Without the app installed, the link's fallback is a hash-only change of the page: no reload, no error. Everywhere else (iPhone, desktop) it does nothing.
-- **Car browse list:** *Start trip*, then the stops in order with ETA and address.
-- **Car Now Playing = drive screen:** title `Next pickup: <friend>` (`Head to: <destination>` for the last stop), subtitle address and arrival time, album line `Then: ...`. Three buttons: **Navigate**, **Call**, **Picked up** (advances; the last stop has no Picked up). A silent looping track keeps the media session active.
-- **Navigate:** Waze gets the next stop (Waze has no waypoints); Google Maps gets the whole remaining route. Uses the app the PWA last used (default Waze).
-- **Call:** dials the friend's phone (new optional *Phone* field on a place, in the PWA's place editor; it is also in the exported JSON).
+- **Car home screen (browse) = tonight's trip**, like the site's Result: a *Tonight's trip* row (route sketch icon, `Arrive 7:01 PM`, `3 stops · Dana › Avi › Gym`); a *Next* group with big labelled rows **Go with Waze → <friend>** (opens Waze to that stop; Google Maps with the whole remaining route if that is the PWA's app), **Call <friend>** (shows the number) and **Picked up <friend>** (subtitle `then <next friend> · time`); a *Pickup order* timeline with each friend's coloured circle, time, `+minutes` and address. Done friends are dimmed. Tapping a row does its action.
+- **Car Now Playing = drive screen:** big name badge in the friend's colour (target ring for the destination), title `Dana · 6:42 PM`, subtitle address and `then Avi · 6:51 PM`. Three icon buttons: Waze (or map pin for Google Maps), Call, Picked up (not on the destination). No progress bar, time or Play/Pause pill. A silent looping track keeps the media session active.
+- **Navigate / Call:** Waze has no waypoints, so it gets the next stop; Google Maps gets the whole remaining route. Call dials the friend's optional phone (*Phone* field in the PWA place editor, also in the exported JSON).
 - No planning in the car. Hebrew and English strings (`values-iw`).
+
 
 ## Proof (Pixel 6 emulator, Android 15 / 16, run on the dev PC)
 PWA screens (Docker Playwright, 390x844, current main):
@@ -17,25 +17,24 @@ PWA screens (Docker Playwright, 390x844, current main):
 |---|---|---|
 | ![](01-pwa-plan.png) | ![](02-pwa-result-start-driving.png) | ![](03-pwa-drive.png) |
 
-**In the real Android Auto, on the Desktop Head Unit (DHU)**, driven by clicking the DHU window (screenshots are of that window only). The phone is the Play emulator with Android Auto 18.2 and the *Unknown sources* developer toggle on:
+**In the real Android Auto, on the Desktop Head Unit (DHU)**, window-only screenshots, driven by clicking the DHU. The phone is the Play emulator with Android Auto 18.2 and the *Unknown sources* developer toggle on:
 
-| Browse list: avatars, ETA and address per stop | Now Playing for the first pickup |
+| Home screen: trip, Waze/Call/Picked up rows, pickup order | Drive screen (Now Playing) |
 |---|---|
-| ![](09-dhu-browse-list.png) | ![](10-dhu-now-playing-dana.png) |
+| ![](16-dhu-home-trip.png) | ![](15-dhu-drive-screen.png) |
 
-| After *Picked up* (check button): next friend | After a second *Picked up*: destination, no Picked up button |
-|---|---|
-| ![](11-dhu-now-playing-avi.png) | ![](12-dhu-now-playing-destination.png) |
+| Tapped the *Call Dana* row: the call starts, car shows the drive screen | Last stop: no Picked up button | Home at the last stop |
+|---|---|---|
+| ![](17-dhu-call-row.png) | ![](18-dhu-drive-destination.png) | ![](19-dhu-home-destination.png) |
 
-**Route picture (added after feedback that the screen was boring):** the Now Playing picture is now a drawn sketch of the trip (`RouteArt.kt`): friends as their coloured circles in order, joined by a line, the next one big and ringed, done legs dashed and dimmed. No map tiles (a media app cannot show a real map in the car).
+**What the car allows (tested):**
+- Buttons with both icon and text: **possible only as rows on the browse (home) screen.** Rows get a big round icon, a title and a subtitle, and run an action when tapped (`onPlayFromMediaId`). That is the labelled "Go with Waze → Dana / Call Dana / Picked up Dana" set above.
+- On the drive (Now Playing) screen the custom buttons are **icon-only**. The car draws no label, and hovering showed no tooltip. Their size is fixed by Android Auto; they cannot be bigger or carry text.
+- No progress bar or player pill appears when the app reports no duration/position and offers no play/pause action; that is how the player feel was removed.
+- A real map (street tiles) cannot be shown by a media app. The browse row icon is a small drawn route sketch (size fixed by the car). A 3-button big labelled drive screen is impossible in a media app; it would need Google's Car App Library (navigation/POI template, Play review), a different, bigger app.
+- Tapping a browse row also opens the drive screen after it acts (the car's behaviour for playable items).
 
-| Browse list (Start trip has a mini route) | Now Playing with the route picture |
-|---|---|
-| ![](13-dhu-browse-list-route.png) | ![](14-dhu-now-playing-route.png) |
-
-What the DHU shows: the three custom actions are the icon buttons under the progress bar (navigate arrow, phone, check mark). The `Then: ...` album line is not shown by the car, so the next friend is only visible in the browse list. The launcher icon is now the coloured pin.
-
-Car app, as the media service publishes it (`ProbeActivity`, debug build only, reads the service the way a car would; **not** the Android Auto renderer):
+Earlier version of the screens (before the website-style redesign), as the media service published them (`ProbeActivity`, debug build only, reads the service the way a car would; **not** the Android Auto renderer):
 
 | Hand-off received: browse list with friend avatars + Now Playing | *Call* pressed: Telecom call is `ACTIVE` to Dana's number |
 |---|---|

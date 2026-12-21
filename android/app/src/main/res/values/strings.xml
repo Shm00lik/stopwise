@@ -8,7 +8,6 @@
     <string name="arrive_at">Arrive %1$s</string>
     <string name="then">Then: %1$s</string>
     <string name="trip_done">Trip finished</string>
-    <string name="navigate">Navigate</string>
     <string name="call">Call</string>
     <string name="picked_up">Picked up</string>
     <string name="no_phone">No phone number for %1$s</string>
@@ -16,4 +15,17 @@
     <string name="open_hint">Open Stopwise on your phone to allow calls and navigation from the car.</string>
     <string name="grant_call">Allow calls</string>
     <string name="grant_overlay">Allow opening navigation from the car</string>
+    <string name="waze">Waze</string>
+    <string name="gmaps">Google Maps</string>
+    <string name="go_with">Go with %1$s → %2$s</string>
+    <string name="opens_to">Opens %1$s to %2$s</string>
+    <string name="g_trip">Tonight\'s trip</string>
+    <string name="g_next">Next</string>
+    <string name="g_then">Then</string>
+    <string name="g_done">Done</string>
+    <string name="trip_summary">%1$d stops · %2$s</string>
+    <string name="then_line">then %1$s · %2$s</string>
+    <string name="call_name">Call %1$s</string>
+    <string name="picked_name">Picked up %1$s</string>
+    <string name="g_order">Pickup order</string>
 </resources>
