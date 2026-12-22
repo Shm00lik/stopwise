@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Stopwise",
+    "slug": "stopwise",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "stopwise",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#17182e",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.shm00lik.stopwise",
+      "infoPlist": { "LSApplicationQueriesSchemes": ["waze", "comgooglemaps"] }
+    },
+    "android": {
+      "package": "com.shm00lik.stopwise",
+      "adaptiveIcon": { "backgroundColor": "#17182e", "foregroundImage": "./assets/images/android-icon-foreground.png" },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "backgroundColor": "#17182e", "image": "./assets/images/splash-icon.png", "imageWidth": 140 }],
+      ["expo-location", { "locationWhenInUsePermission": "Stopwise uses your location to start the trip from where you are and to notice when you arrive at a stop." }],
+      ["expo-camera", { "cameraPermission": "Stopwise scans a friend's QR code to add their home." }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
