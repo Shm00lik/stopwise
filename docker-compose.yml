@@ -63,13 +63,24 @@ services:
   native:
     image: node:24-slim
     working_dir: /app/native
-    volumes: [".:/app", "native_modules:/app/native/node_modules"]
+    volumes: [".:/app", "native_modules:/app/native/node_modules", "expo_home:/root/.expo"]
     environment: ["EXPO_NO_TELEMETRY=1", "EXPO_PUBLIC_SAMPLE_PLACES=${EXPO_PUBLIC_SAMPLE_PLACES:-}", "EXPO_PACKAGER_PROXY_URL=${EXPO_PACKAGER_PROXY_URL:-}", "REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME:-}"]
     command: npx expo start --port 8081
     ports: ["8081:8081"]
+  native-login: # one-time: sign Expo CLI in (type your own credentials at its prompt); the login is kept in the expo_home volume
+    image: node:24-slim
+    working_dir: /app/native
+    volumes: [".:/app", "native_modules:/app/native/node_modules", "expo_home:/root/.expo"]
+    command: npx expo login --no-browser -u yoavii
+  native-whoami:
+    image: node:24-slim
+    working_dir: /app/native
+    volumes: [".:/app", "native_modules:/app/native/node_modules", "expo_home:/root/.expo"]
+    command: npx expo whoami
   native-tunnel: # public https link to Metro, for Expo Go on a phone; no account
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate --url http://native:8081
 
 volumes:
   native_modules:
+  expo_home:
