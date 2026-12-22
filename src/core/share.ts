@@ -1,4 +1,4 @@
-import type { Place } from './store'
+import type { Place } from './types'
 
 // A shared home travels in the link's #hash, so it never reaches the web server: [id, name, address, lat, lon, phone?] as JSON,
 // UTF-8 then base64url, which keeps Hebrew short enough for a QR code a phone camera reads easily.

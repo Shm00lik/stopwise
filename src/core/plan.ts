@@ -1,6 +1,6 @@
 import { bestOrder } from './optimize'
 import { fetchRoute, fetchTable } from './osrm'
-import type { Plan, Stop } from './store'
+import type { Plan, Stop } from './types'
 import { schedule } from './times'
 
 export class NoRouteError extends Error {
