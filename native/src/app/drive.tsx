@@ -109,11 +109,11 @@ export default function Drive() {
         <View style={st.strip}>
           {plan.stops.slice(1).map((_, k) => {
             const n = plan.stops.length - 1
-            const size = Math.max(22, Math.min(36, Math.floor((width - 40 - 44 - 10 - (n - 1) * 8) / n)))
+            const size = Math.max(18, Math.min(36, Math.floor((width - 40 - 44 - n * 6 - (n - 1) * 6) / n)))
             return (
               <View key={k} style={[st.stripItem, k > 0 && { flex: 1 }]}>
                 {k > 0 && <View style={[st.link, k + 1 <= plan.step && { backgroundColor: C.ok }]} />}
-                <Mini plan={plan} i={k + 1} size={size} state={k + 1 < plan.step ? 'done' : k + 1 === plan.step ? 'cur' : undefined} />
+                <Mini plan={plan} i={k + 1} size={size} room state={k + 1 < plan.step ? 'done' : k + 1 === plan.step ? 'cur' : undefined} />
               </View>
             )
           })}
@@ -167,7 +167,7 @@ const st = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   strip: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   stripItem: { flexDirection: 'row', alignItems: 'center' },
-  link: { flex: 1, minWidth: 8, height: 4, borderRadius: 2, backgroundColor: C.line },
+  link: { flex: 1, minWidth: 6, height: 4, borderRadius: 2, backgroundColor: C.line },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   big: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: C.bg, fontSize: 84, fontWeight: '700' },
