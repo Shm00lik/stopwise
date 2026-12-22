@@ -47,3 +47,29 @@ services:
     command: tunnel --no-autoupdate --url http://localhost:4173
     network_mode: "service:preview"
     depends_on: [preview]
+
+  # --- React Native app (native/): Expo SDK 58, for Expo Go. Metro runs here; the phone reaches it through `native-tunnel`. ---
+  native-install: # npm install / npx expo install <pkg>, in native/
+    image: node:24-slim
+    working_dir: /app/native
+    volumes: [".:/app", "native_modules:/app/native/node_modules"]
+    entrypoint: ["sh", "-c"]
+    command: ["npm install"]
+  native-check: # type-check the native app and the shared code
+    image: node:24-slim
+    working_dir: /app/native
+    volumes: [".:/app", "native_modules:/app/native/node_modules"]
+    command: npx tsc --noEmit
+  native:
+    image: node:24-slim
+    working_dir: /app/native
+    volumes: [".:/app", "native_modules:/app/native/node_modules"]
+    environment: ["EXPO_NO_TELEMETRY=1", "EXPO_PUBLIC_SAMPLE_PLACES=${EXPO_PUBLIC_SAMPLE_PLACES:-}", "EXPO_PACKAGER_PROXY_URL=${EXPO_PACKAGER_PROXY_URL:-}", "REACT_NATIVE_PACKAGER_HOSTNAME=${REACT_NATIVE_PACKAGER_HOSTNAME:-}"]
+    command: npx expo start --port 8081
+    ports: ["8081:8081"]
+  native-tunnel: # public https link to Metro, for Expo Go on a phone; no account
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://native:8081
+
+volumes:
+  native_modules:
