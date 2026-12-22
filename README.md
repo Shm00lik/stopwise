@@ -35,3 +35,13 @@ GitHub Pages: https://shm00lik.github.io/stopwise/. Every push to `main` runs th
 - Waze and Google Maps buttons opening the apps from the installed PWA
 - Scanning a home's QR code with the Camera, and carrying the link from Safari into the installed app by copy and paste
 - Calling a friend from drive mode (`tel:`), then Waze or Google Maps opening for the next stop when you come back
+
+## React Native app (Expo Go)
+```
+docker compose run --rm native-install            # once: npm install in native/
+docker compose run --rm native-check              # type-check
+docker compose up -d native-tunnel                # public https link, no account
+docker compose logs native-tunnel                 # find https://<words>.trycloudflare.com
+EXPO_PACKAGER_PROXY_URL=https://<words>.trycloudflare.com EXPO_PUBLIC_SAMPLE_PLACES=1 docker compose up -d native
+```
+Then open `exps://<words>.trycloudflare.com` in Expo Go (SDK 58). Leave `EXPO_PUBLIC_SAMPLE_PLACES` out for a clean start. The tunnel address changes every time the tunnel restarts.

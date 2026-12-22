@@ -43,6 +43,14 @@ src/samplePlaces.ts example places, only in VITE_SAMPLE_PLACES=1 builds
 src/index.css    all styles; design tokens at the top
 ```
 
+## The React Native app (`native/`, started 2026-12-22)
+A real native rewrite of the UI for iPhone and Android (Expo SDK 58, expo-router, system tab bar, system maps), tested with **Expo Go**. It shares the website's pure logic: `native/` imports `../src/core/*`, `../src/strings.ts` (the he/en dictionaries) and `../src/iconPaths.ts` through the `@shared/*` alias, so the optimizer, OSRM, Photon, QR links and words exist once.
+- Screens are `native/src/app/*` (expo-router files); `native/src/lib/state.tsx` holds the data (AsyncStorage, same keys as the website); `native/src/ui/*` are the shared pieces.
+- **Hebrew/RTL** is done with the Yoga `direction` style on the root view (`dir` in state), not `I18nManager`, because Expo Go can't force RTL.
+- Not a WebView, and no web components: any new feature goes in both apps' logic (shared) and the native screens.
+- Commands: `docker compose run --rm native-check` (tsc); `docker compose up -d native-tunnel`, then start `native` with `EXPO_PACKAGER_PROXY_URL=<the trycloudflare URL>` (see README). Add packages with `docker compose run --rm native-install "npx expo install <pkg>"`.
+- The Android Auto car app (separate branch) is custom Kotlin and cannot run in Expo Go: when it lands, the native app needs a development build (`expo prebuild` / EAS) instead of Expo Go.
+
 ## Running
 ```
 docker compose run --rm --build test     # vitest
