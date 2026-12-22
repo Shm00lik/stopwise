@@ -44,7 +44,7 @@ export default function Result() {
         />
       }
     >
-      <View style={{ height: inset.top + 36 }} />
+      <View style={{ height: inset.top + 28 }} />
       <View style={s.head}>
         <Text style={s.at}>{t('arriveAt', { name: plan.stops[last].name })}</Text>
         <Text style={s.clock}>{hhmm(plan.times[plan.times.length - 1])}</Text>
@@ -54,11 +54,11 @@ export default function Result() {
           <Text style={s.stat}>{t('leavingNow')}</Text>
         </View>
       </View>
+      <StopList plan={plan} />
       <MapBox
         points={plan.stops.map((st, i) => ({ ...st, color: i === last ? C.ok : i > 0 ? colorOf(st) : undefined }))}
         line={plan.geometry}
       />
-      <StopList plan={plan} />
     </Screen>
   )
 }
@@ -66,7 +66,7 @@ export default function Result() {
 const s = StyleSheet.create({
   head: { alignItems: 'center', gap: 4 },
   at: { color: C.soft, fontSize: 18 },
-  clock: { color: C.text, fontSize: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  clock: { color: C.text, fontSize: 52, fontWeight: '800', fontVariant: ['tabular-nums'] },
   stats: { flexDirection: 'row', gap: 10, marginTop: 4 },
   stat: { color: C.soft, fontSize: 15, fontWeight: '600', backgroundColor: C.surface, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, overflow: 'hidden' },
 })
