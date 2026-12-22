@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Keyboard, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
+import { Keyboard, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { C } from '@/lib/theme'
 
@@ -24,9 +24,9 @@ export function Screen({ children, footer, top = true, scroll, roomForKeyboard }
   return (
     <View style={s.root}>
       <ScrollView
-        ref={scroll}
+        ref={(r) => void (scroll && (scroll.current = r))}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'on-drag' : 'none'}
         contentContainerStyle={{ padding: 20, gap: 18, paddingTop: top ? inset.top + 16 : 16, paddingBottom: roomForKeyboard && keyboard ? 360 : footer ? 20 : inset.bottom + 40 }}
       >
         {children}

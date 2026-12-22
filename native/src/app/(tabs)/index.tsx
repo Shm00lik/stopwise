@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
-import { useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Pressable, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native'
 import { friendColor } from '@shared/core/friends'
 import { NetError } from '@shared/core/net'
 import { MAX_PICKUPS, obeys, type Rule } from '@shared/core/optimize'
@@ -13,7 +13,7 @@ import { Icon } from '@/ui/Icon'
 import { Avatar, Btn, Hint, IconBtn } from '@/ui/kit'
 import { Pick } from '@/ui/Pick'
 import { Spot } from '@/ui/Spot'
-import { Screen } from '@/ui/Screen'
+import { Screen, useKeyboardOpen } from '@/ui/Screen'
 import { Resume } from '@/ui/Resume'
 
 const matches = (p: Place, q: string) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase())
@@ -26,6 +26,13 @@ export default function PlanForm() {
   const [q, setQ] = useState('')
   const scroll = useRef<ScrollViewInstance>(null)
   const searchY = useRef(0)
+  const searching = useRef(false)
+  const input = useRef<TextInputInstance>(null)
+  const keyboard = useKeyboardOpen()
+  // Once the keyboard is up, put the search field at the top so the friends under it stay in view.
+  useEffect(() => {
+    if (keyboard && searching.current) setTimeout(() => scroll.current?.scrollTo({ y: searchY.current - 64, animated: false }), 100)
+  }, [keyboard])
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const [rulesOpen, setRulesOpen] = useState(() => !!trip.rules?.length)
@@ -47,6 +54,7 @@ export default function PlanForm() {
   const ruleText = (r: Rule) => [byId(r.a).name, t(r.kind as 'first'), r.b ? byId(r.b).name : ''].join(' ').trim()
   const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, phone: p.phone })
   const toggle = (id: string) => {
+    if (keyboard) setTimeout(() => input.current?.focus(), 0) // picking a friend must not close the keyboard
     set({ pickupIds: trip.pickupIds.includes(id) ? trip.pickupIds.filter((x) => x !== id) : [...trip.pickupIds, id] })
     setQ('')
   }
@@ -88,6 +96,8 @@ export default function PlanForm() {
 
   return (
     <Screen
+      scroll={scroll}
+      roomForKeyboard
       footer={
         <Spot id="plan"><Btn
           kind="primary"
@@ -123,7 +133,7 @@ export default function PlanForm() {
       </View>
       {places.length > 0 && (
         <View onLayout={(e) => (searchY.current = e.nativeEvent.layout.y)}>
-          <TextInput style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" onFocus={() => setTimeout(() => scroll.current?.scrollTo({ y: searchY.current - 12, animated: true }), 120)} />
+          <TextInput ref={input} style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" onFocus={() => (searching.current = true)} onBlur={() => (searching.current = false)} />
         </View>
       )}
       <Spot id="faces"><View style={s.faces}>
