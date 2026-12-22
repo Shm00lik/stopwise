@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
-import { useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useRef, useState } from 'react'
+import { Pressable, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native'
 import { friendColor } from '@shared/core/friends'
 import { NetError } from '@shared/core/net'
 import { MAX_PICKUPS, obeys, type Rule } from '@shared/core/optimize'
@@ -18,11 +18,13 @@ import { Resume } from '@/ui/Resume'
 const matches = (p: Place, q: string) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase())
 
 export default function PlanForm() {
-  const { t, places, home, plan, trip: saved, saveTrip, recent, pushRecent, setPlan } = useApp()
+  const { t, places, home, plan, trip: saved, saveTrip, setPlan } = useApp()
   // Your home can be the start or the destination, never a pickup; its name is yours, so it shows as "My home".
   const ends = home && !places.some((p) => p.id === home.id) ? [{ ...home, name: t('myHome') }, ...places] : places
   const [trip, setTrip] = useState<Trip>(() => saved ?? { startId: 'here', pickupIds: [], destId: '' })
   const [q, setQ] = useState('')
+  const scroll = useRef<ScrollViewInstance>(null)
+  const searchY = useRef(0)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const [rulesOpen, setRulesOpen] = useState(() => !!trip.rules?.length)
@@ -52,7 +54,6 @@ export default function PlanForm() {
   const go = async () => {
     setErr('')
     saveTrip(trip)
-    pushRecent(trip.destId)
     try {
       let start: Stop
       if (trip.startId === 'here') {
@@ -82,9 +83,6 @@ export default function PlanForm() {
   const full = trip.pickupIds.length >= MAX_PICKUPS
   const shown = places.filter((p) => matches(p, q))
   const n = trip.pickupIds.length
-  const chips = [...(home ? [home.id] : []), ...recent]
-    .filter((id, i, a) => a.indexOf(id) === i && ends.some((p) => p.id === id) && id !== trip.startId && !trip.pickupIds.includes(id))
-    .slice(0, 3)
   const opts = (skip?: string) => ends.map((p) => ({ value: p.id, label: p.name, id: p.id, disabled: p.id === skip }))
 
   return (
@@ -101,7 +99,7 @@ export default function PlanForm() {
     >
       {plan && <Resume plan={plan} />}
       <View style={s.top}>
-        <Text style={s.h1}>{plan ? t('newTrip') : t('planTitle')}</Text>
+        <Text style={s.h1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{plan ? t('newTrip') : t('planTitle')}</Text>
       </View>
       <View style={{ gap: 8 }}>
         <Pick kind="start" label={t('start')} value={trip.startId} placeholder={t('here')} options={[{ value: 'here', label: t('here') }, ...opts(trip.destId)]} onChange={(v) => set({ startId: v, pickupIds: trip.pickupIds.filter((id) => id !== v) })} />
@@ -122,17 +120,11 @@ export default function PlanForm() {
         </View>
         <Pick kind="dest" label={t('destination')} value={trip.destId} placeholder={t('choose')} options={opts()} onChange={setDest} />
       </View>
-      {chips.length > 0 && (
-        <View style={s.chips}>
-          {chips.map((id) => (
-            <Pressable key={id} accessibilityRole="button" onPress={() => setDest(id)} style={[s.chip, trip.destId === id && { backgroundColor: C.text }]}>
-              {id === home?.id && <Icon name="home" size={18} color={trip.destId === id ? C.bg : C.soft} />}
-              <Text style={[s.chipText, trip.destId === id && { color: C.bg }]}>{byId(id).name}</Text>
-            </Pressable>
-          ))}
+      {places.length > 0 && (
+        <View onLayout={(e) => (searchY.current = e.nativeEvent.layout.y)}>
+          <TextInput style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" onFocus={() => setTimeout(() => scroll.current?.scrollTo({ y: searchY.current - 12, animated: true }), 120)} />
         </View>
       )}
-      {places.length > 0 && <TextInput style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" />}
       <View style={s.faces}>
         {shown.map((p) => {
           const on = trip.pickupIds.includes(p.id)
@@ -189,15 +181,12 @@ export default function PlanForm() {
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  h1: { color: C.text, fontSize: 32, fontWeight: '700' },
+  h1: { flex: 1, color: C.text, fontSize: 30, fontWeight: '700' },
   who: { minHeight: 64, borderRadius: 32, backgroundColor: C.surface, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   whoLabel: { color: C.muted, fontSize: 16, fontWeight: '600', minWidth: 44 },
   minis: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   auto: { color: C.muted, fontSize: 14, marginStart: 6 },
   empty: { flex: 1, color: C.faint, fontSize: 17 },
-  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: C.raised },
-  chipText: { color: C.soft, fontSize: 17, fontWeight: '600' },
   input: { minHeight: 50, borderRadius: 25, backgroundColor: C.surface, paddingHorizontal: 20, color: C.text, fontSize: 17 },
   faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'flex-start' },
   face: { width: 82, alignItems: 'center', gap: 6 },
