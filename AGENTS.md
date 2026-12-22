@@ -50,6 +50,10 @@ A real native rewrite of the UI for iPhone and Android (Expo SDK 58, expo-router
 - Not a WebView, and no web components: any new feature goes in both apps' logic (shared) and the native screens.
 - Commands: `docker compose run --rm native-check` (tsc); `docker compose up -d native-tunnel`, then start `native` with `EXPO_PACKAGER_PROXY_URL=<the trycloudflare URL>` (see README). Add packages with `docker compose run --rm native-install "npx expo install <pkg>"`.
 - The Android Auto car app (separate branch) is custom Kotlin and cannot run in Expo Go: when it lands, the native app needs a development build (`expo prebuild` / EAS) instead of Expo Go.
+- **Plan page (2026-12-22, owner feedback):** the Plan button sits in normal flow under the list (a Screen `footer`), never floating over friends. With the keyboard open the search field scrolls to the top and the footer hides; tapping a friend keeps the keyboard open. There are no recent-destination chips.
+- **Result** shows the stops first, the map below. **Drive**'s stop strip is a timeline: circles joined by a line that fills as you progress.
+- **First-run tour** (`ui/Tour.tsx`, `ui/Spot.tsx`) is an overlay on the real Plan page: four steps, one short line each, highlighting the start pill, destination pill, friends grid and Plan button (`<Spot id>` registers each target).
+- **Contacts:** place editor has Choose from contacts (system picker via `expo-contacts/legacy`). Android needs READ_CONTACTS (asked with `PermissionsAndroid`; without it the app crashes after picking). Several numbers: the user picks one; none: a hint; denied: a hint.
 
 ## Running
 ```
