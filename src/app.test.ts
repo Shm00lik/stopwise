@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadPlan, savePlan, type Plan } from './core/store'
 import { hhmm } from './i18n'
-import i18nSource from './i18n.tsx?raw'
+import i18nSource from './strings.ts?raw'
 
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
