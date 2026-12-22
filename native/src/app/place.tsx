@@ -1,3 +1,4 @@
+import { presentContactPickerAsync } from 'expo-contacts/legacy'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
@@ -30,6 +31,7 @@ export default function PlaceEditor() {
   const [typed, setTyped] = useState(false)
   const [noNumber, setNoNumber] = useState('')
   const [locating, setLocating] = useState(false)
+  const [numbers, setNumbers] = useState<string[]>([]) // a picked contact with several numbers: choose one
   const badPhone = phone.trim() !== '' && !PHONE.test(phone.trim())
   const near = places[0]
 
@@ -52,6 +54,23 @@ export default function PlaceEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, typed])
 
+  // The system contact picker (no permission needed): fills the name and the phone.
+  const pickContact = async () => {
+    setNumbers([])
+    setMsg('')
+    try {
+      const c = await presentContactPickerAsync()
+      if (!c) return
+      const full = c.name || [c.firstName, c.lastName].filter(Boolean).join(' ')
+      if (full) setName(full)
+      const nums = [...new Set((c.phoneNumbers ?? []).map((p) => (p.number ?? '').replace(/[^\d +()-]/g, '').trim()).filter((n) => PHONE.test(n)))]
+      if (nums.length === 1) setPhone(nums[0])
+      else if (nums.length > 1) setNumbers(nums)
+      else setMsg(t('noContactPhone'))
+    } catch {
+      setMsg(t('contactsFailed'))
+    }
+  }
   const moveTo = (p: { lat: number; lon: number }, key: string) => (setPos(p), setFitKey(key))
   const pick = (h: Hit) => {
     const n = missingNumber(address, h)
@@ -107,12 +126,21 @@ export default function PlaceEditor() {
         </Pressable>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: inset.bottom + 40 }}>
+        <Btn icon="people" label={t('pickContact')} onPress={pickContact} />
         <Field label={t('name')}>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder={isHome ? t('homeNamePh') : t('namePh')} placeholderTextColor={C.faint} autoFocus={!place} />
         </Field>
         <Field label={t('phone')}>
           <TextInput style={[s.input, { writingDirection: 'ltr', textAlign: 'left' }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType={isHome ? 'telephoneNumber' : 'none'} />
         </Field>
+        {numbers.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Hint>{t('pickNumber')}</Hint>
+            {numbers.map((n) => (
+              <Btn key={n} icon="phone" label={n} onPress={() => (setPhone(n), setNumbers([]))} />
+            ))}
+          </View>
+        )}
         <Hint error={badPhone}>{badPhone ? t('badPhone') : t(isHome ? 'homePhoneHint' : 'phoneHint')}</Hint>
         <Field label={t('address')}>
           <TextInput
