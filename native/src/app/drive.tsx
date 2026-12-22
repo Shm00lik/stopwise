@@ -3,7 +3,7 @@ import { useKeepAwake } from 'expo-keep-awake'
 import * as Location from 'expo-location'
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { Alert, AppState, Linking, Modal, StyleSheet, Text, View } from 'react-native'
+import { Alert, AppState, Linking, Modal, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { initial } from '@shared/core/friends'
 import { isAt } from '@shared/core/geo'
@@ -23,6 +23,7 @@ export default function Drive() {
   const { t, plan, setPlan, dir } = useApp()
   useKeepAwake() // arrival detection needs the screen on
   const inset = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
   const [arrived, setArrived] = useState('')
   const [asking, setAsking] = useState(false) // arrived at a stop with a phone: call or not, then move on
   const askingRef = useRef(false)
@@ -106,9 +107,16 @@ export default function Drive() {
     <View style={[st.root, { paddingTop: inset.top + 8, paddingBottom: inset.bottom + 16 }]}>
       <View style={st.bar}>
         <View style={st.strip}>
-          {plan.stops.slice(1).map((_, k) => (
-            <Mini key={k} plan={plan} i={k + 1} size={32} state={k + 1 < plan.step ? 'done' : k + 1 === plan.step ? 'cur' : undefined} />
-          ))}
+          {plan.stops.slice(1).map((_, k) => {
+            const n = plan.stops.length - 1
+            const size = Math.max(22, Math.min(36, Math.floor((width - 40 - 44 - 10 - (n - 1) * 8) / n)))
+            return (
+              <View key={k} style={[st.stripItem, k > 0 && { flex: 1 }]}>
+                {k > 0 && <View style={[st.link, k + 1 <= plan.step && { backgroundColor: C.ok }]} />}
+                <Mini plan={plan} i={k + 1} size={size} state={k + 1 < plan.step ? 'done' : k + 1 === plan.step ? 'cur' : undefined} />
+              </View>
+            )
+          })}
         </View>
         {plan.step < last && <IconBtn icon="x" label={t('end')} onPress={confirmEnd} size={22} />}
       </View>
@@ -157,7 +165,9 @@ export default function Drive() {
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20, gap: 14 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  strip: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', flex: 1 },
+  strip: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  stripItem: { flexDirection: 'row', alignItems: 'center' },
+  link: { flex: 1, minWidth: 8, height: 4, borderRadius: 2, backgroundColor: C.line },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   big: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
   bigText: { color: C.bg, fontSize: 84, fontWeight: '700' },
