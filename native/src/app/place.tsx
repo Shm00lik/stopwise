@@ -2,7 +2,7 @@ import { presentContactPickerAsync } from 'expo-contacts/legacy'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { missingNumber, searchAddress, type Hit } from '@shared/core/photon'
 import { PHONE } from '@shared/core/share'
@@ -13,6 +13,7 @@ import { C } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
 import { Btn, Hint } from '@/ui/kit'
 import { MapBox } from '@/ui/MapBox'
+
 
 /** Add or edit a place (or your home): the system's modal sheet. */
 export default function PlaceEditor() {
@@ -31,6 +32,7 @@ export default function PlaceEditor() {
   const [typed, setTyped] = useState(false)
   const [noNumber, setNoNumber] = useState('')
   const [locating, setLocating] = useState(false)
+  const [note, setNote] = useState('') // what happened with the contact picker
   const [numbers, setNumbers] = useState<string[]>([]) // a picked contact with several numbers: choose one
   const badPhone = phone.trim() !== '' && !PHONE.test(phone.trim())
   const near = places[0]
@@ -54,21 +56,23 @@ export default function PlaceEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, typed])
 
-  // The system contact picker (no permission needed): fills the name and the phone.
+  // The system contact picker: fills the name and the phone. iOS needs no permission; Android reads the picked contact afterwards and crashes the app without READ_CONTACTS.
   const pickContact = async () => {
     setNumbers([])
-    setMsg('')
+    setNote('')
     try {
+      if (Platform.OS === 'android' && (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_CONTACTS)) !== 'granted') return setNote(t('contactsDenied'))
       const c = await presentContactPickerAsync()
       if (!c) return
       const full = c.name || [c.firstName, c.lastName].filter(Boolean).join(' ')
       if (full) setName(full)
+      setPhone('') // never keep the previous contact's number
       const nums = [...new Set((c.phoneNumbers ?? []).map((p) => (p.number ?? '').replace(/[^\d +()-]/g, '').trim()).filter((n) => PHONE.test(n)))]
       if (nums.length === 1) setPhone(nums[0])
       else if (nums.length > 1) setNumbers(nums)
-      else setMsg(t('noContactPhone'))
+      else setNote(t('noContactPhone'))
     } catch {
-      setMsg(t('contactsFailed'))
+      setNote(t('contactsFailed'))
     }
   }
   const moveTo = (p: { lat: number; lon: number }, key: string) => (setPos(p), setFitKey(key))
@@ -127,6 +131,7 @@ export default function PlaceEditor() {
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: inset.bottom + 40 }}>
         <Btn icon="people" label={t('pickContact')} onPress={pickContact} />
+        {note !== '' && <Hint>{note}</Hint>}
         <Field label={t('name')}>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder={isHome ? t('homeNamePh') : t('namePh')} placeholderTextColor={C.faint} autoFocus={!place} />
         </Field>

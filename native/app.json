@@ -22,6 +22,7 @@
       "expo-router",
       ["expo-splash-screen", { "backgroundColor": "#17182e", "image": "./assets/images/splash-icon.png", "imageWidth": 140 }],
       ["expo-location", { "locationWhenInUsePermission": "Stopwise uses your location to start the trip from where you are and to notice when you arrive at a stop." }],
+      ["expo-contacts", { "contactsPermission": "Stopwise fills in a friend's name and phone from the contact you choose." }],
       ["expo-camera", { "cameraPermission": "Stopwise scans a friend's QR code to add their home." }]
     ],
     "experiments": { "typedRoutes": true, "reactCompiler": true }
