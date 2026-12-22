@@ -1,50 +1,84 @@
 import { router } from 'expo-router'
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { BackHandler, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
-import { Icon, type IconName } from './Icon'
 import { Btn } from './kit'
+import { spots, type Measurable } from './Spot'
 
-const STEPS: { icon: IconName; title: 'tour1Title' | 'tour2Title' | 'tour3Title'; body: 'tour1Body' | 'tour2Body' | 'tour3Body' }[] = [
-  { icon: 'people', title: 'tour1Title', body: 'tour1Body' },
-  { icon: 'plus', title: 'tour2Title', body: 'tour2Body' },
-  { icon: 'route', title: 'tour3Title', body: 'tour3Body' },
-]
+const STEPS = [
+  { spot: 'start', text: 'tourA' },
+  { spot: 'dest', text: 'tourB' },
+  { spot: 'faces', text: 'tourC' },
+  { spot: 'plan', text: 'tourD' },
+] as const
 
-/** First-run tour: three cards over the real app. */
+type Box = { x: number; y: number; w: number; h: number }
+const PAD = 6
+
+/** The tour: a dim layer with a hole over the real control it is talking about, and one short line. */
 export function Tour() {
-  const { t, tour, setTour, places, dir } = useApp()
+  const { t, tour, setTour, places } = useApp()
+  const { height } = useWindowDimensions()
+  const root = useRef<Measurable>(null)
+  const [box, setBox] = useState<Box | null>(null)
+
+  // Always start on the Plan page, then measure the control once it has settled.
+  useEffect(() => {
+    if (tour === null) return
+    setBox(null)
+    if (tour === 0) router.navigate('/')
+    const id = setTimeout(() => {
+      const el = spots.get(STEPS[tour].spot)
+      root.current?.measureInWindow((ox, oy) => el?.measureInWindow((x, y, w, h) => w && setBox({ x: x - ox, y: y - oy, w, h })))
+    }, tour === 0 ? 500 : 80)
+    return () => clearTimeout(id)
+  }, [tour])
+  useEffect(() => {
+    if (tour === null) return
+    const b = BackHandler.addEventListener('hardwareBackPress', () => (setTour(null), true))
+    return () => b.remove()
+  }, [tour, setTour])
+
   if (tour === null) return null
-  const step = STEPS[tour]
   const last = tour === STEPS.length - 1
   const close = (addPlace: boolean) => {
     setTour(null)
     if (addPlace) router.push({ pathname: '/place', params: { id: 'new' } })
   }
+  const below = box ? box.y + box.h / 2 < height / 2 : false
+  const hole = box && { left: box.x - PAD, top: box.y - PAD, width: box.w + PAD * 2, height: box.h + PAD * 2 }
   return (
-    <Modal transparent animationType="fade" onRequestClose={() => close(false)}>
-      <View style={[s.shade, dir]}>
-        <View style={s.card}>
-          <View style={s.badge}><Icon name={step.icon} size={40} color={C.bg} /></View>
-          <Text style={s.title}>{t(step.title)}</Text>
-          <Text style={s.body}>{t(step.body)}</Text>
-          <View style={s.dots} accessibilityLabel={t('tourStepOf', { n: tour + 1, total: STEPS.length })}>
-            {STEPS.map((_, i) => <View key={i} style={[s.dot, i === tour && { backgroundColor: C.text, width: 22 }]} />)}
-          </View>
-          <Btn kind="primary" label={last ? (places.length ? t('tourDone') : t('tourFirstPlace')) : t('tourNext')} onPress={() => (last ? close(!places.length) : setTour(tour + 1))} />
-          {!last && <Btn kind="ghost" label={t('tourSkip')} onPress={() => close(false)} style={{ borderWidth: 0 }} />}
+    <View ref={(v) => void (root.current = v)} style={StyleSheet.absoluteFill} pointerEvents="auto">
+      {hole ? (
+        <>
+          <View style={[s.dim, { left: 0, right: 0, top: 0, height: hole.top }]} />
+          <View style={[s.dim, { left: 0, right: 0, top: hole.top + hole.height, bottom: 0 }]} />
+          <View style={[s.dim, { left: 0, width: hole.left, top: hole.top, height: hole.height }]} />
+          <View style={[s.dim, { left: hole.left + hole.width, right: 0, top: hole.top, height: hole.height }]} />
+          <View style={[s.ring, hole]} />
+        </>
+      ) : (
+        <View style={[s.dim, StyleSheet.absoluteFill]} />
+      )}
+      <View style={[s.card, box ? (below ? { top: hole!.top + hole!.height + 14 } : { bottom: height - hole!.top + 14 }) : { top: height / 3 }]}>
+        <Text style={s.text}>{t(STEPS[tour].text)}</Text>
+        <View style={s.foot}>
+          <Text style={s.step}>{t('tourStepOf', { n: tour + 1, total: STEPS.length })}</Text>
+          {!last && <Btn kind="ghost" label={t('tourSkip')} onPress={() => close(false)} style={s.small} />}
+          <Btn kind="primary" label={last ? (places.length ? t('tourDone') : t('tourFirstPlace')) : t('tourNext')} onPress={() => (last ? close(!places.length) : setTour(tour + 1))} style={s.small} />
         </View>
       </View>
-    </Modal>
+    </View>
   )
 }
 
 const s = StyleSheet.create({
-  shade: { flex: 1, backgroundColor: '#000b', justifyContent: 'flex-end', padding: 16 },
-  card: { backgroundColor: C.surface, borderRadius: 36, padding: 26, gap: 14, alignItems: 'stretch' },
-  badge: { alignSelf: 'center', width: 80, height: 80, borderRadius: 40, backgroundColor: '#ffd36e', alignItems: 'center', justifyContent: 'center' },
-  title: { color: C.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
-  body: { color: C.soft, fontSize: 18, lineHeight: 25, textAlign: 'center' },
-  dots: { flexDirection: 'row', gap: 8, justifyContent: 'center', marginVertical: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.line },
+  dim: { position: 'absolute', backgroundColor: '#000b' },
+  ring: { position: 'absolute', borderRadius: 34, borderWidth: 3, borderColor: '#fff' },
+  card: { position: 'absolute', start: 16, end: 16, backgroundColor: C.surface, borderRadius: 28, padding: 20, gap: 14 },
+  text: { color: C.text, fontSize: 20, fontWeight: '700', lineHeight: 27 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  step: { flex: 1, color: C.muted, fontSize: 14 },
+  small: { minHeight: 44, paddingHorizontal: 18 },
 })

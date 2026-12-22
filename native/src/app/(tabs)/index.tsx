@@ -12,6 +12,7 @@ import { C } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
 import { Avatar, Btn, Hint, IconBtn } from '@/ui/kit'
 import { Pick } from '@/ui/Pick'
+import { Spot } from '@/ui/Spot'
 import { Screen } from '@/ui/Screen'
 import { Resume } from '@/ui/Resume'
 
@@ -88,13 +89,13 @@ export default function PlanForm() {
   return (
     <Screen
       footer={
-        <Btn
+        <Spot id="plan"><Btn
           kind="primary"
           icon={busy ? undefined : 'route'}
           disabled={!trip.destId || !!busy}
           label={busy || (err ? t('retry') : !trip.destId ? t('pickDest') : n === 0 ? t('planBtn') : n === 1 ? t('planBtn1') : t('planBtnN', { n }))}
           onPress={go}
-        />
+        /></Spot>
       }
     >
       {plan && <Resume plan={plan} />}
@@ -102,7 +103,7 @@ export default function PlanForm() {
         <Text style={s.h1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{plan ? t('newTrip') : t('planTitle')}</Text>
       </View>
       <View style={{ gap: 8 }}>
-        <Pick kind="start" label={t('start')} value={trip.startId} placeholder={t('here')} options={[{ value: 'here', label: t('here') }, ...opts(trip.destId)]} onChange={(v) => set({ startId: v, pickupIds: trip.pickupIds.filter((id) => id !== v) })} />
+        <Spot id="start"><Pick kind="start" label={t('start')} value={trip.startId} placeholder={t('here')} options={[{ value: 'here', label: t('here') }, ...opts(trip.destId)]} onChange={(v) => set({ startId: v, pickupIds: trip.pickupIds.filter((id) => id !== v) })} /></Spot>
         <View style={s.who}>
           <Text style={s.whoLabel}>{t('pickups')}</Text>
           {n ? (
@@ -118,14 +119,14 @@ export default function PlanForm() {
             <Text style={s.empty}>{t('pickHint')}</Text>
           )}
         </View>
-        <Pick kind="dest" label={t('destination')} value={trip.destId} placeholder={t('choose')} options={opts()} onChange={setDest} />
+        <Spot id="dest"><Pick kind="dest" label={t('destination')} value={trip.destId} placeholder={t('choose')} options={opts()} onChange={setDest} /></Spot>
       </View>
       {places.length > 0 && (
         <View onLayout={(e) => (searchY.current = e.nativeEvent.layout.y)}>
           <TextInput style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" onFocus={() => setTimeout(() => scroll.current?.scrollTo({ y: searchY.current - 12, animated: true }), 120)} />
         </View>
       )}
-      <View style={s.faces}>
+      <Spot id="faces"><View style={s.faces}>
         {shown.map((p) => {
           const on = trip.pickupIds.includes(p.id)
           const off = p.id === trip.startId || p.id === trip.destId || (full && !on)
@@ -145,7 +146,7 @@ export default function PlanForm() {
           </View>
           <Text style={s.faceName}>{t('newFriend')}</Text>
         </Pressable>
-      </View>
+      </View></Spot>
       {full && <Hint>{t('maxPickups', { n: MAX_PICKUPS })}</Hint>}
       {q !== '' && !shown.length && <Hint>{t('noMatches')}</Hint>}
 
