@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { BackHandler, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { BackHandler, StyleSheet, Text, View } from 'react-native'
 import { useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
 import { Btn } from './kit'
@@ -19,9 +19,9 @@ const PAD = 6
 /** The tour: a dim layer with a hole over the real control it is talking about, and one short line. */
 export function Tour() {
   const { t, tour, setTour, places } = useApp()
-  const { height } = useWindowDimensions()
   const root = useRef<Measurable>(null)
   const [box, setBox] = useState<Box | null>(null)
+  const [height, setHeight] = useState(800) // of this layer, which is what the card's position is measured against
 
   // Always start on the Plan page, then measure the control once it has settled.
   useEffect(() => {
@@ -47,9 +47,9 @@ export function Tour() {
     if (addPlace) router.push({ pathname: '/place', params: { id: 'new' } })
   }
   const below = box ? box.y + box.h / 2 < height / 2 : false
-  const hole = box && { left: box.x - PAD, top: box.y - PAD, width: box.w + PAD * 2, height: box.h + PAD * 2 }
+  const hole = box && { left: box.x - PAD, top: box.y - PAD, width: box.w + PAD * 2, height: Math.min(box.h + PAD * 2, height - box.y + PAD) }
   return (
-    <View ref={(v) => void (root.current = v)} style={StyleSheet.absoluteFill} pointerEvents="auto">
+    <View ref={(v) => void (root.current = v)} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={StyleSheet.absoluteFill} pointerEvents="auto">
       {hole ? (
         <>
           <View style={[s.dim, { left: 0, right: 0, top: 0, height: hole.top }]} />
