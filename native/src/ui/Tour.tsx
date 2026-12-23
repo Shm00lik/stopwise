@@ -27,7 +27,7 @@ export function Tour() {
   useEffect(() => {
     if (tour === null) return
     setBox(null)
-    if (tour === 0) router.navigate('/')
+    if (tour === 0) router.navigate('/(tabs)/(plan)')
     const id = setTimeout(() => {
       const el = spots.get(STEPS[tour].spot)
       root.current?.measureInWindow((ox, oy) => el?.measureInWindow((x, y, w, h) => w && setBox({ x: x - ox, y: y - oy, w, h })))
