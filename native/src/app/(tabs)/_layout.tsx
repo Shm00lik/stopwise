@@ -11,7 +11,7 @@ export default function Tabs() {
         <NativeTabs.Trigger.Label>{t('plan')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="car.fill" md="directions_car" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="places">
+      <NativeTabs.Trigger name="(places)">
         <NativeTabs.Trigger.Label>{t('places')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.2.fill" md="group" />
       </NativeTabs.Trigger>
