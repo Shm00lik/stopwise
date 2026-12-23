@@ -1,6 +1,7 @@
 import { router, Stack } from 'expo-router'
 import * as Haptics from 'expo-haptics'
-import { useState } from 'react'
+import type { SearchBarCommands } from 'react-native-screens'
+import { useRef, useState } from 'react'
 import { ActionSheetIOS, Alert, Platform, StyleSheet, View } from 'react-native'
 import { readShare } from '@shared/core/share'
 import type { Place } from '@shared/core/types'
@@ -15,6 +16,7 @@ import { Screen } from '@/ui/Screen'
 export default function Places() {
   const { t, lang, setLang, places, setPlaces, home, setTour } = useApp()
   const [q, setQ] = useState('')
+  const searchBar = useRef<SearchBarCommands>(null)
   const edit = (id: string) => router.push({ pathname: '/place', params: { id } })
   const move = (i: number, d: -1 | 1) => {
     const next = [...places]
@@ -47,7 +49,12 @@ export default function Places() {
   const shown = places.map((p, i) => ({ p, i })).filter(({ p }) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase()))
   const onSearch = (v: string) => {
     const shared = readShare(v) // a share link pasted into search: the old way in still works
-    if (shared) return router.push({ pathname: '/add-shared', params: { link: v } })
+    if (shared) {
+      setQ('')
+      searchBar.current?.clearText() // the pasted link must not stay in the box and hide the new place
+      searchBar.current?.cancelSearch()
+      return router.push({ pathname: '/add-shared', params: { link: v } })
+    }
     setQ(v)
   }
 
@@ -64,7 +71,7 @@ export default function Places() {
             </View>
           ),
           headerSearchBarOptions: places.length
-            ? { placeholder: t('search'), onChangeText: (e) => onSearch(e.nativeEvent.text), hideWhenScrolling: false, autoCapitalize: 'none', tintColor: '#fff', textColor: '#fff', headerIconColor: '#fff', hintTextColor: C.faint, barTintColor: C.surface, shouldShowHintSearchIcon: true }
+            ? { ref: searchBar, placeholder: t('search'), onChangeText: (e) => onSearch(e.nativeEvent.text), hideWhenScrolling: false, autoCapitalize: 'none', tintColor: '#fff', textColor: '#fff', headerIconColor: '#fff', hintTextColor: C.faint, barTintColor: C.surface, shouldShowHintSearchIcon: true }
             : undefined,
         }}
       />
