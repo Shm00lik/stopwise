@@ -41,7 +41,7 @@ export default function AddShared() {
         onPress={() => {
           const p = { ...place, name: name.trim() }
           setPlaces(exists ? places.map((x) => (x.id === p.id ? p : x)) : [...places, p])
-          router.dismissTo('/places')
+          router.dismissTo('/(tabs)/(places)')
         }}
       />
       <NativeButton kind="text" label={t('notNow')} onPress={() => router.back()} />

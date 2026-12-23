@@ -3,7 +3,7 @@ import { Component, type ReactNode } from 'react'
 import { Platform, View } from 'react-native'
 import { Host as SwiftHost, Button as SwiftButton } from '@expo/ui/swift-ui'
 import { buttonStyle, controlSize, disabled as swiftDisabled, frame } from '@expo/ui/swift-ui/modifiers'
-import { Host as ComposeHost, Button as ComposeButton, FilledTonalButton, TextButton, Text as ComposeText } from '@expo/ui/jetpack-compose'
+import { Host as ComposeHost, Button as ComposeButton, FilledTonalButton, Text as ComposeText } from '@expo/ui/jetpack-compose'
 import { fillMaxWidth, height } from '@expo/ui/jetpack-compose/modifiers'
 import { C } from '@/lib/theme'
 import { Btn } from './kit'
@@ -24,7 +24,7 @@ export type ButtonKind = 'primary' | 'tonal' | 'text' | 'destructive'
 export function NativeButton({ label, onPress, disabled, kind = 'primary' }: { label: string; onPress: () => void; disabled?: boolean; kind?: ButtonKind }) {
   const press = () => (Haptics.impactAsync(kind === 'primary' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light), onPress())
   const plain = <Btn kind={kind === 'primary' ? 'primary' : kind === 'destructive' ? 'danger' : kind === 'text' ? 'ghost' : 'plain'} label={label} disabled={disabled} onPress={onPress} />
-  const text = { fontSize: 17, fontWeight: '600' as const }
+  const text = { fontSize: 17, fontWeight: '600' as const, color: kind === 'primary' ? C.bg : kind === 'destructive' ? C.danger : kind === 'text' ? C.soft : C.text }
   const mods = [fillMaxWidth(), height(52)]
   return (
     <Fallback fallback={plain}>
@@ -49,9 +49,9 @@ export function NativeButton({ label, onPress, disabled, kind = 'primary' }: { l
                 <ComposeText style={text}>{label}</ComposeText>
               </FilledTonalButton>
             ) : (
-              <TextButton onClick={press} enabled={!disabled} colors={{ contentColor: kind === 'destructive' ? C.danger : C.soft, disabledContentColor: C.faint }} modifiers={mods}>
+              <FilledTonalButton onClick={press} enabled={!disabled} colors={{ containerColor: '#00000000', contentColor: kind === 'destructive' ? C.danger : C.soft, disabledContainerColor: '#00000000', disabledContentColor: C.faint }} modifiers={mods}>
                 <ComposeText style={text}>{label}</ComposeText>
-              </TextButton>
+              </FilledTonalButton>
             )}
           </ComposeHost>
         </View>
