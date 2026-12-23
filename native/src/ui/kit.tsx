@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics'
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { friendColor, initial } from '@shared/core/friends'
-import { C } from '@/lib/theme'
+import { C, R } from '@/lib/theme'
 import { Icon, type IconName } from './Icon'
 
 /** A friend's round coloured initial. */
@@ -35,7 +35,7 @@ export function Btn({
       onPress={() => (Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), onPress())}
       style={({ pressed }) => [s.btn, { backgroundColor: color ?? bg, opacity: disabled && kind !== 'primary' ? 0.4 : pressed ? 0.75 : 1 }, kind === 'ghost' && { borderWidth: 1, borderColor: C.line }, style]}
     >
-      {icon && <Icon name={icon} size={24} color={fg} />}
+      {icon && <Icon name={icon} size={22} color={fg} />}
       <Text style={[s.btnText, { color: color ? C.bg : fg }]}>{label}</Text>
     </Pressable>
   )
@@ -56,8 +56,8 @@ export const Hint = ({ children, error }: { children: React.ReactNode; error?: b
 const s = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#17182e', fontWeight: '700' },
-  btn: { minHeight: 56, borderRadius: 28, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  btnText: { fontSize: 18, fontWeight: '600' },
-  iconBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  hint: { color: C.muted, fontSize: 15, lineHeight: 21 },
+  btn: { minHeight: R.hit + 6, borderRadius: Platform.OS === 'ios' ? 14 : 26, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btnText: { fontSize: 17, fontWeight: '600' },
+  iconBtn: { minWidth: R.hit, minHeight: R.hit, alignItems: 'center', justifyContent: 'center' },
+  hint: { color: C.muted, fontSize: 13, lineHeight: 18 },
 })
