@@ -54,6 +54,7 @@ A real native rewrite of the UI for iPhone and Android (Expo SDK 58, expo-router
 - **Result** shows the stops first, the map below. **Drive**'s stop strip is a timeline: circles joined by a line that fills as you progress.
 - **First-run tour** (`ui/Tour.tsx`, `ui/Spot.tsx`) is an overlay on the real Plan page: four steps, one short line each, highlighting the start pill, destination pill, friends grid and Plan button (`<Spot id>` registers each target).
 - **Contacts:** place editor has Choose from contacts (system picker via `expo-contacts/legacy`). Android needs READ_CONTACTS (asked with `PermissionsAndroid`; without it the app crashes after picking). Several numbers: the user picks one; none: a hint; denied: a hint.
+- **Going more native (2026-12-23, owner feedback: only the tab bar felt native).** Plan is the sample: `(tabs)/(plan)/` is its own native Stack with a large title and the system search bar (`headerSearchBarOptions`); the main button is `ui/NativeButton.tsx` (`@expo/ui`: SwiftUI glass button on iPhone, Material 3 button on Android, with a fallback to the custom button). `@expo/ui` runs in Expo Go SDK 58. Other screens are still custom until the owner approves this feel.
 
 ## Running
 ```
