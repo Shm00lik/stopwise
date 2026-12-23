@@ -9,9 +9,10 @@ import { NoRouteError, planTrip, RulesError } from '@shared/core/plan'
 import { keepRules, type Place, type Stop, type Trip } from '@shared/core/types'
 import { here } from '@/lib/here'
 import { useApp } from '@/lib/state'
-import { C } from '@/lib/theme'
+import { C, T } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
-import { Avatar, Btn, Hint, IconBtn } from '@/ui/kit'
+import { Avatar, Hint, IconBtn } from '@/ui/kit'
+import { Group, Row } from '@/ui/List'
 import { Pick } from '@/ui/Pick'
 import { Spot } from '@/ui/Spot'
 import { NativeButton } from '@/ui/NativeButton'
@@ -89,7 +90,6 @@ export default function PlanForm() {
 
   return (
     <Screen
-      scroll={scroll}
       top={false}
       footer={
         <Spot id="plan"><NativeButton
@@ -108,25 +108,27 @@ export default function PlanForm() {
             : undefined,
         }}
       />
-      <View style={{ gap: 8 }}>
+      <Group>
         <Spot id="start"><Pick kind="start" label={t('start')} value={trip.startId} placeholder={t('here')} options={[{ value: 'here', label: t('here') }, ...opts(trip.destId)]} onChange={(v) => set({ startId: v, pickupIds: trip.pickupIds.filter((id) => id !== v) })} /></Spot>
-        <View style={s.who}>
-          <Text style={s.whoLabel}>{t('pickups')}</Text>
-          {n ? (
-            <View style={s.minis}>
-              {trip.pickupIds.map((id) => (
-                <Pressable key={id} accessibilityRole="button" accessibilityLabel={t('removePickup', { name: byId(id).name })} onPress={() => toggle(id)}>
-                  <Avatar id={id} name={byId(id).name} size={40} />
-                </Pressable>
-              ))}
-              {n > 1 && <Text style={s.auto}>{t('autoOrder')}</Text>}
-            </View>
-          ) : (
-            <Text style={s.empty}>{t('pickHint')}</Text>
-          )}
-        </View>
+        <Row
+          title={t('pickups')}
+          right={
+            n ? (
+              <View style={s.minis}>
+                {trip.pickupIds.map((id) => (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={t('removePickup', { name: byId(id).name })} hitSlop={4} onPress={() => toggle(id)}>
+                    <Avatar id={id} name={byId(id).name} size={34} />
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
+              <Text style={s.empty} numberOfLines={1}>{t('pickHint')}</Text>
+            )
+          }
+          value={n > 1 ? t('autoOrder') : undefined}
+        />
         <Spot id="dest"><Pick kind="dest" label={t('destination')} value={trip.destId} placeholder={t('choose')} options={opts()} onChange={setDest} /></Spot>
-      </View>
+      </Group>
       <Spot id="faces"><View style={s.faces}>
         {shown.map((p) => {
           const on = trip.pickupIds.includes(p.id)
@@ -152,29 +154,16 @@ export default function PlanForm() {
       {q !== '' && !shown.length && <Hint>{t('noMatches')}</Hint>}
 
       {n >= 2 && (
-        <View style={{ gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: rulesOpen }} onPress={() => setRulesOpen(!rulesOpen)} style={s.rulesRow}>
-            <Text style={s.rulesText}>{t('rulesCount', { n: trip.rules?.length ?? 0 })}</Text>
-            <Icon name={rulesOpen ? 'up' : 'down'} size={22} color={C.muted} />
-          </Pressable>
-          {rulesOpen && (
-            <>
-              {trip.rules?.map((r, i) => (
-                <View key={i} style={s.rule}>
-                  <Text style={s.ruleText}>{ruleText(r)}</Text>
-                  <IconBtn icon="x" label={t('removeRule', { rule: ruleText(r) })} size={20} onPress={() => set({ rules: trip.rules!.filter((_, j) => j !== i) })} />
-                </View>
-              ))}
-              <View style={s.newRule}>
-                <Text style={s.ruleHead}>{t('newRule')}</Text>
-                <Pick kind="bare" value={draft.a} placeholder={t('ruleWho')} options={trip.pickupIds.map((id) => ({ value: id, label: byId(id).name, id }))} onChange={(a) => setDraft({ ...draft, a })} />
-                <Pick kind="bare" value={draft.kind} placeholder={t('ruleKind')} options={(['first', 'notFirst', 'last', 'notLast', 'before', 'after'] as const).map((k) => ({ value: k, label: t(k) }))} onChange={(kind) => setDraft({ ...draft, kind })} />
-                {pair && <Pick kind="bare" value={draft.b} placeholder={t('ruleOther')} options={trip.pickupIds.filter((id) => id !== draft.a).map((id) => ({ value: id, label: byId(id).name, id }))} onChange={(b) => setDraft({ ...draft, b })} />}
-                <Btn icon="plus" label={t('addRule')} disabled={!trip.pickupIds.includes(draft.a) || (pair && (!trip.pickupIds.includes(draft.b) || draft.b === draft.a))} onPress={addRule} />
-              </View>
-            </>
-          )}
-        </View>
+        <Group>
+          <Row title={t('rulesCount', { n: trip.rules?.length ?? 0 })} onPress={() => setRulesOpen(!rulesOpen)} right={<View style={{ transform: [{ rotate: rulesOpen ? '180deg' : '0deg' }] }}><Icon name="down" size={18} color={C.faint} /></View>} />
+          {rulesOpen ? trip.rules?.map((r, i) => (
+            <Row key={i} title={ruleText(r)} right={<IconBtn icon="x" label={t('removeRule', { rule: ruleText(r) })} size={20} onPress={() => set({ rules: trip.rules!.filter((_, j) => j !== i) })} />} />
+          )) : null}
+          {rulesOpen ? <Pick kind="bare" value={draft.a} placeholder={t('ruleWho')} options={trip.pickupIds.map((id) => ({ value: id, label: byId(id).name, id }))} onChange={(a) => setDraft({ ...draft, a })} /> : null}
+          {rulesOpen ? <Pick kind="bare" value={draft.kind} placeholder={t('ruleKind')} options={(['first', 'notFirst', 'last', 'notLast', 'before', 'after'] as const).map((k) => ({ value: k, label: t(k) }))} onChange={(kind) => setDraft({ ...draft, kind })} /> : null}
+          {rulesOpen && pair ? <Pick kind="bare" value={draft.b} placeholder={t('ruleOther')} options={trip.pickupIds.filter((id) => id !== draft.a).map((id) => ({ value: id, label: byId(id).name, id }))} onChange={(b) => setDraft({ ...draft, b })} /> : null}
+          {rulesOpen ? <Row title={t('addRule')} left={<Icon name="plus" size={20} color={C.soft} />} disabled={!trip.pickupIds.includes(draft.a) || (pair && (!trip.pickupIds.includes(draft.b) || draft.b === draft.a))} onPress={addRule} /> : null}
+        </Group>
       )}
       {err !== '' && <Hint error>{err}</Hint>}
     </Screen>
@@ -182,21 +171,12 @@ export default function PlanForm() {
 }
 
 const s = StyleSheet.create({
-  who: { minHeight: 64, borderRadius: 32, backgroundColor: C.surface, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  whoLabel: { color: C.muted, fontSize: 16, fontWeight: '600', minWidth: 44 },
-  minis: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  auto: { color: C.muted, fontSize: 14, marginStart: 6 },
-  empty: { flex: 1, color: C.faint, fontSize: 17 },
+  minis: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  empty: { color: C.faint, ...T.body, flexShrink: 1 },
   faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'flex-start' },
   face: { width: 82, alignItems: 'center', gap: 6 },
   faceRing: { padding: 4, borderRadius: 40, borderWidth: 3, borderColor: 'transparent' },
   newFace: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   ok: { position: 'absolute', end: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center' },
-  faceName: { color: C.soft, fontSize: 15, fontWeight: '600', maxWidth: 80 },
-  rulesRow: { minHeight: 56, borderRadius: 28, paddingHorizontal: 20, backgroundColor: C.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rulesText: { color: C.text, fontSize: 17, fontWeight: '600' },
-  rule: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.surface, borderRadius: 20, paddingStart: 20, paddingEnd: 6 },
-  ruleText: { color: C.text, fontSize: 17, flex: 1, paddingVertical: 10 },
-  newRule: { gap: 8, backgroundColor: C.surface, borderRadius: 24, padding: 12 },
-  ruleHead: { color: C.muted, fontSize: 15, fontWeight: '600', paddingHorizontal: 8 },
+  faceName: { color: C.soft, ...T.footnote, fontWeight: '600', maxWidth: 80 },
 })
