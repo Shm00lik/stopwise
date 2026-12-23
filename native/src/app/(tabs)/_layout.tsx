@@ -7,7 +7,7 @@ export default function Tabs() {
   const { t } = useApp()
   return (
     <NativeTabs backgroundColor={C.bg} indicatorColor={C.raised} tintColor="#fff" iconColor={C.muted} labelStyle={{ color: C.muted, selected: { color: '#fff' } }}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(plan)">
         <NativeTabs.Trigger.Label>{t('plan')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="car.fill" md="directions_car" />
       </NativeTabs.Trigger>

@@ -1,6 +1,7 @@
-import { router } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native'
+import { router, Stack } from 'expo-router'
+import * as Haptics from 'expo-haptics'
+import { useRef, useState } from 'react'
+import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native'
 import { friendColor } from '@shared/core/friends'
 import { NetError } from '@shared/core/net'
 import { MAX_PICKUPS, obeys, type Rule } from '@shared/core/optimize'
@@ -13,7 +14,8 @@ import { Icon } from '@/ui/Icon'
 import { Avatar, Btn, Hint, IconBtn } from '@/ui/kit'
 import { Pick } from '@/ui/Pick'
 import { Spot } from '@/ui/Spot'
-import { Screen, useKeyboardOpen } from '@/ui/Screen'
+import { NativeButton } from '@/ui/NativeButton'
+import { Screen } from '@/ui/Screen'
 import { Resume } from '@/ui/Resume'
 
 const matches = (p: Place, q: string) => (p.name + ' ' + p.address).toLowerCase().includes(q.trim().toLowerCase())
@@ -25,14 +27,6 @@ export default function PlanForm() {
   const [trip, setTrip] = useState<Trip>(() => saved ?? { startId: 'here', pickupIds: [], destId: '' })
   const [q, setQ] = useState('')
   const scroll = useRef<ScrollViewInstance>(null)
-  const searchY = useRef(0)
-  const searching = useRef(false)
-  const input = useRef<TextInputInstance>(null)
-  const keyboard = useKeyboardOpen()
-  // Once the keyboard is up, put the search field at the top so the friends under it stay in view.
-  useEffect(() => {
-    if (keyboard && searching.current) setTimeout(() => scroll.current?.scrollTo({ y: searchY.current - 64, animated: false }), 100)
-  }, [keyboard])
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const [rulesOpen, setRulesOpen] = useState(() => !!trip.rules?.length)
@@ -54,9 +48,8 @@ export default function PlanForm() {
   const ruleText = (r: Rule) => [byId(r.a).name, t(r.kind as 'first'), r.b ? byId(r.b).name : ''].join(' ').trim()
   const stop = (p: Place): Stop => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, phone: p.phone })
   const toggle = (id: string) => {
-    if (keyboard) setTimeout(() => input.current?.focus(), 0) // picking a friend must not close the keyboard
+    Haptics.selectionAsync()
     set({ pickupIds: trip.pickupIds.includes(id) ? trip.pickupIds.filter((x) => x !== id) : [...trip.pickupIds, id] })
-    setQ('')
   }
   const setDest = (id: string) => set({ destId: id, pickupIds: trip.pickupIds.filter((x) => x !== id), startId: trip.startId === id ? 'here' : trip.startId })
 
@@ -97,11 +90,9 @@ export default function PlanForm() {
   return (
     <Screen
       scroll={scroll}
-      roomForKeyboard
+      top={false}
       footer={
-        <Spot id="plan"><Btn
-          kind="primary"
-          icon={busy ? undefined : 'route'}
+        <Spot id="plan"><NativeButton
           disabled={!trip.destId || !!busy}
           label={busy || (err ? t('retry') : !trip.destId ? t('pickDest') : n === 0 ? t('planBtn') : n === 1 ? t('planBtn1') : t('planBtnN', { n }))}
           onPress={go}
@@ -109,9 +100,14 @@ export default function PlanForm() {
       }
     >
       {plan && <Resume plan={plan} />}
-      <View style={s.top}>
-        <Text style={s.h1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{plan ? t('newTrip') : t('planTitle')}</Text>
-      </View>
+      <Stack.Screen
+        options={{
+          title: plan ? t('newTrip') : t('planTitle'),
+          headerSearchBarOptions: places.length
+            ? { placeholder: t('search'), onChangeText: (e) => setQ(e.nativeEvent.text), hideWhenScrolling: false, autoCapitalize: 'none', tintColor: '#fff', textColor: '#fff', headerIconColor: '#fff', hintTextColor: C.faint, barTintColor: C.surface, shouldShowHintSearchIcon: true }
+            : undefined,
+        }}
+      />
       <View style={{ gap: 8 }}>
         <Spot id="start"><Pick kind="start" label={t('start')} value={trip.startId} placeholder={t('here')} options={[{ value: 'here', label: t('here') }, ...opts(trip.destId)]} onChange={(v) => set({ startId: v, pickupIds: trip.pickupIds.filter((id) => id !== v) })} /></Spot>
         <View style={s.who}>
@@ -131,11 +127,6 @@ export default function PlanForm() {
         </View>
         <Spot id="dest"><Pick kind="dest" label={t('destination')} value={trip.destId} placeholder={t('choose')} options={opts()} onChange={setDest} /></Spot>
       </View>
-      {places.length > 0 && (
-        <View onLayout={(e) => (searchY.current = e.nativeEvent.layout.y)}>
-          <TextInput ref={input} style={s.input} value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={C.faint} clearButtonMode="while-editing" returnKeyType="search" onFocus={() => (searching.current = true)} onBlur={() => (searching.current = false)} />
-        </View>
-      )}
       <Spot id="faces"><View style={s.faces}>
         {shown.map((p) => {
           const on = trip.pickupIds.includes(p.id)
@@ -191,14 +182,11 @@ export default function PlanForm() {
 }
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  h1: { flex: 1, color: C.text, fontSize: 30, fontWeight: '700' },
   who: { minHeight: 64, borderRadius: 32, backgroundColor: C.surface, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   whoLabel: { color: C.muted, fontSize: 16, fontWeight: '600', minWidth: 44 },
   minis: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   auto: { color: C.muted, fontSize: 14, marginStart: 6 },
   empty: { flex: 1, color: C.faint, fontSize: 17 },
-  input: { minHeight: 50, borderRadius: 25, backgroundColor: C.surface, paddingHorizontal: 20, color: C.text, fontSize: 17 },
   faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'flex-start' },
   face: { width: 82, alignItems: 'center', gap: 6 },
   faceRing: { padding: 4, borderRadius: 40, borderWidth: 3, borderColor: 'transparent' },

@@ -25,6 +25,7 @@ export function Screen({ children, footer, top = true, scroll, roomForKeyboard }
     <View style={s.root}>
       <ScrollView
         ref={(r) => void (scroll && (scroll.current = r))}
+        contentInsetAdjustmentBehavior={top ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'on-drag' : 'none'}
         contentContainerStyle={{ padding: 20, gap: 18, paddingTop: top ? inset.top + 16 : 16, paddingBottom: roomForKeyboard && keyboard ? 360 : footer ? 20 : inset.bottom + 40 }}
