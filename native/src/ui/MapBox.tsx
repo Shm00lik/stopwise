@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps'
-import { C } from '@/lib/theme'
+import { C, R } from '@/lib/theme'
 
 export type MapPoint = { lat: number; lon: number; color?: string }
 
@@ -53,6 +53,6 @@ export function MapBox({ points, line, onMove, fitKey, height = 260 }: { points:
 }
 
 const s = StyleSheet.create({
-  box: { borderRadius: 24, overflow: 'hidden', backgroundColor: C.surface },
+  box: { borderRadius: R.group, overflow: 'hidden', backgroundColor: C.surface },
   pin: { width: 26, height: 26, borderRadius: 13, borderWidth: 4, borderColor: '#fff' }, // plain dots: text inside a marker is drawn to a bitmap and can come out blank
 })

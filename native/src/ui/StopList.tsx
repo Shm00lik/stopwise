@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { friendColor, initial } from '@shared/core/friends'
 import type { Plan, Stop } from '@shared/core/types'
 import { hhmm, useApp } from '@/lib/state'
-import { C } from '@/lib/theme'
+import { C, R, T } from '@/lib/theme'
 import { Icon } from './Icon'
 import { Avatar } from './kit'
 
@@ -49,9 +49,9 @@ export function StopList({ plan }: { plan: Plan }) {
 export { initial }
 
 const s = StyleSheet.create({
-  list: { backgroundColor: C.surface, borderRadius: 28, padding: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 10 },
-  name: { flex: 1, color: C.text, fontSize: 19, fontWeight: '600' },
-  gap: { color: C.muted, fontSize: 15, writingDirection: 'ltr' },
-  time: { color: C.text, fontSize: 19, fontWeight: '700', fontVariant: ['tabular-nums'], minWidth: 54, textAlign: 'right' },
+  list: { backgroundColor: C.surface, borderRadius: R.group, paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 },
+  name: { flex: 1, color: C.text, ...T.headline },
+  gap: { color: C.muted, ...T.callout, writingDirection: 'ltr' },
+  time: { color: C.text, ...T.headline, fontVariant: ['tabular-nums'], minWidth: 54, textAlign: 'right' },
 })

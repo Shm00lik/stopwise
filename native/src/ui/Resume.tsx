@@ -2,7 +2,7 @@ import { router } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 import type { Plan } from '@shared/core/types'
 import { useApp } from '@/lib/state'
-import { C } from '@/lib/theme'
+import { C, R } from '@/lib/theme'
 import { Btn } from './kit'
 
 /** "Trip in progress": back into the result or drive screen. */
@@ -21,7 +21,7 @@ export function Resume({ plan }: { plan: Plan }) {
 }
 
 const s = StyleSheet.create({
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.raised, borderRadius: 28, padding: 14, paddingStart: 22 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.raised, borderRadius: R.group, padding: 14, paddingStart: 22 },
   title: { color: C.text, fontSize: 18, fontWeight: '700' },
   sub: { color: C.soft, fontSize: 15 },
 })

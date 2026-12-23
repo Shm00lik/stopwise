@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { leaveAt } from '@shared/core/times'
 import { hhmm, useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
-import { Btn } from '@/ui/kit'
+import { NativeButton } from '@/ui/NativeButton'
 import { MapBox } from '@/ui/MapBox'
 import { Screen } from '@/ui/Screen'
 import { colorOf, StopList } from '@/ui/StopList'
@@ -32,9 +32,7 @@ export default function Result() {
     <Screen
       top={false}
       footer={
-        <Btn
-          kind="primary"
-          icon="route"
+        <NativeButton
           label={t('startDriving')}
           onPress={() => {
             // You leave when you press Start: shift every ETA from plan time to now.
@@ -44,7 +42,7 @@ export default function Result() {
         />
       }
     >
-      <View style={{ height: inset.top + 28 }} />
+      <View style={{ height: inset.top + 24 }} />
       <View style={s.head}>
         <Text style={s.at}>{t('arriveAt', { name: plan.stops[last].name })}</Text>
         <Text style={s.clock}>{hhmm(plan.times[plan.times.length - 1])}</Text>
@@ -67,6 +65,6 @@ const s = StyleSheet.create({
   head: { alignItems: 'center', gap: 4 },
   at: { color: C.soft, fontSize: 18 },
   clock: { color: C.text, fontSize: 52, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 4 },
-  stat: { color: C.soft, fontSize: 15, fontWeight: '600', backgroundColor: C.surface, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, overflow: 'hidden' },
+  stats: { flexDirection: 'row', gap: 16, marginTop: 4 },
+  stat: { color: C.soft, fontSize: 15, fontWeight: '600' },
 })

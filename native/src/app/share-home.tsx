@@ -8,7 +8,7 @@ import { shareLink } from '@shared/core/share'
 import { useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
-import { Btn } from '@/ui/kit'
+import { NativeButton } from '@/ui/NativeButton'
 
 // The link opens the Stopwise website for someone without the app, and the app's own scanner reads it too.
 const SITE = 'https://shm00lik.github.io/stopwise/'
@@ -38,10 +38,8 @@ export default function ShareHome() {
         <View style={s.logo}><Icon name="home" size={26} color={C.bg} /></View>
       </View>
       <View style={s.row}>
-        <Btn
-          icon="share"
+        <NativeButton
           label={copied ? t('linkCopied') : t('sendLink')}
-          style={{ flex: 1 }}
           onPress={async () => {
             try {
               await Share.share({ message: link, url: link, title: t('homeOf', { name: home.name }) })
@@ -51,7 +49,7 @@ export default function ShareHome() {
             }
           }}
         />
-        <Btn label={t('close')} style={{ flex: 1 }} onPress={() => router.back()} />
+        <NativeButton kind="text" label={t('close')} onPress={() => router.back()} />
       </View>
     </View>
   )
@@ -63,5 +61,5 @@ const s = StyleSheet.create({
   hint: { color: C.soft, fontSize: 16, textAlign: 'center' },
   qr: { backgroundColor: '#fff', borderRadius: 24, padding: 14, alignItems: 'center', justifyContent: 'center' },
   logo: { position: 'absolute', width: 50, height: 50, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
+  row: { gap: 4, alignSelf: 'stretch' },
 })

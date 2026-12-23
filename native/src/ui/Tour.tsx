@@ -2,7 +2,7 @@ import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { BackHandler, StyleSheet, Text, View } from 'react-native'
 import { useApp } from '@/lib/state'
-import { C } from '@/lib/theme'
+import { C, R } from '@/lib/theme'
 import { Btn } from './kit'
 import { spots, type Measurable } from './Spot'
 
@@ -75,8 +75,8 @@ export function Tour() {
 
 const s = StyleSheet.create({
   dim: { position: 'absolute', backgroundColor: '#000b' },
-  ring: { position: 'absolute', borderRadius: 34, borderWidth: 3, borderColor: '#fff' },
-  card: { position: 'absolute', start: 16, end: 16, backgroundColor: C.surface, borderRadius: 28, padding: 20, gap: 14 },
+  ring: { position: 'absolute', borderRadius: 22, borderWidth: 3, borderColor: '#fff' },
+  card: { position: 'absolute', start: 16, end: 16, backgroundColor: C.surface, borderRadius: R.group + 4, padding: 20, gap: 14 },
   text: { color: C.text, fontSize: 20, fontWeight: '700', lineHeight: 27 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   step: { flex: 1, color: C.muted, fontSize: 14 },

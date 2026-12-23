@@ -9,16 +9,17 @@ import { PHONE } from '@shared/core/share'
 import type { Place } from '@shared/core/types'
 import { here } from '@/lib/here'
 import { useApp } from '@/lib/state'
-import { C } from '@/lib/theme'
+import { C, R, T } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
-import { Btn, Hint } from '@/ui/kit'
+import { Hint } from '@/ui/kit'
+import { Group, Row } from '@/ui/List'
 import { MapBox } from '@/ui/MapBox'
 
 
 /** Add or edit a place (or your home): the system's modal sheet. */
 export default function PlaceEditor() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { t, lang, places, setPlaces, home, setHome } = useApp()
+  const { t, lang, dir, places, setPlaces, home, setHome } = useApp()
   const isHome = id === 'home'
   const place = isHome ? home : id === 'new' ? null : (places.find((p) => p.id === id) ?? null)
   const inset = useSafeAreaInsets()
@@ -118,62 +119,57 @@ export default function PlaceEditor() {
       },
     ])
 
+  const canSave = !!name.trim() && !!pos && !badPhone
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={s.top}>
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.back()}>
+      <View style={[s.top, { paddingTop: Platform.OS === 'android' ? inset.top + 8 : 14 }]}>
+        <Pressable accessibilityRole="button" hitSlop={10} style={s.topBtn} onPress={() => router.back()}>
           <Text style={s.cancel}>{t('cancel')}</Text>
         </Pressable>
         <Text style={s.title}>{isHome ? t('myHome') : place ? t('editPlace') : t('addPlace')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={10} disabled={!name.trim() || !pos || badPhone} onPress={save}>
-          <Text style={[s.cancel, s.save, (!name.trim() || !pos || badPhone) && { opacity: 0.35 }]}>{t('save')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={10} style={s.topBtn} disabled={!canSave} onPress={save}>
+          <Text style={[s.cancel, s.save, !canSave && { opacity: 0.35 }]}>{t('save')}</Text>
         </Pressable>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: inset.bottom + 40 }}>
-        <Btn icon="people" label={t('pickContact')} onPress={pickContact} />
-        {note !== '' && <Hint>{note}</Hint>}
-        <Field label={t('name')}>
-          <TextInput style={s.input} value={name} onChangeText={setName} placeholder={isHome ? t('homeNamePh') : t('namePh')} placeholderTextColor={C.faint} autoFocus={!place} />
-        </Field>
-        <Field label={t('phone')}>
-          <TextInput style={[s.input, { writingDirection: 'ltr', textAlign: 'left' }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType={isHome ? 'telephoneNumber' : 'none'} />
-        </Field>
+      <ScrollView keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 20, paddingBottom: inset.bottom + 40 }}>
+        <Group footer={note || undefined}>
+          <Row title={t('pickContact')} left={<Icon name="people" size={22} color={C.soft} />} chevron onPress={pickContact} />
+        </Group>
         {numbers.length > 0 && (
-          <View style={{ gap: 8 }}>
-            <Hint>{t('pickNumber')}</Hint>
+          <Group header={t('pickNumber')}>
             {numbers.map((n) => (
-              <Btn key={n} icon="phone" label={n} onPress={() => (setPhone(n), setNumbers([]))} />
+              <Row key={n} title={n} left={<Icon name="phone" size={20} color={C.soft} />} onPress={() => (setPhone(n), setNumbers([]))} />
             ))}
-          </View>
+          </Group>
         )}
-        <Hint error={badPhone}>{badPhone ? t('badPhone') : t(isHome ? 'homePhoneHint' : 'phoneHint')}</Hint>
-        <Field label={t('address')}>
-          <TextInput
-            style={s.input}
-            value={address}
-            placeholder={t('addressPh')}
-            placeholderTextColor={C.faint}
-            returnKeyType="search"
-            onChangeText={(v) => {
-              setAddress(v)
-              setTyped(true)
-              setMsg('')
-            }}
-          />
-        </Field>
-        {hits && hits.length > 0 && (
-          <View style={s.hits}>
-            {hits.map((h, i) => (
-              <Pressable key={i} accessibilityRole="button" onPress={() => pick(h)} style={s.hit}>
-                <Icon name="pin" size={20} color={C.muted} />
-                <Text style={s.hitText}>{h.label}</Text>
-                {missingNumber(address, h) && <Text style={s.em}>{t('street')}</Text>}
-              </Pressable>
-            ))}
-          </View>
-        )}
-        {msg !== '' && <Hint>{msg}</Hint>}
-        <Btn icon="locate" disabled={locating} label={locating ? t('locating') : t('useHere')} onPress={useHere} />
+        <Group footer={badPhone ? t('badPhone') : t(isHome ? 'homePhoneHint' : 'phoneHint')}>
+          <Field label={t('name')}>
+            <TextInput style={s.input} value={name} onChangeText={setName} placeholder={isHome ? t('homeNamePh') : t('namePh')} placeholderTextColor={C.faint} autoFocus={!place} />
+          </Field>
+          <Field label={t('phone')}>
+            <TextInput style={[s.input, { writingDirection: 'ltr', textAlign: dir.direction === 'rtl' ? 'right' : 'left' }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType={isHome ? 'telephoneNumber' : 'none'} />
+          </Field>
+        </Group>
+        <Group footer={msg || undefined}>
+          <Field label={t('address')}>
+            <TextInput
+              style={s.input}
+              value={address}
+              placeholder={t('addressPh')}
+              placeholderTextColor={C.faint}
+              returnKeyType="search"
+              onChangeText={(v) => {
+                setAddress(v)
+                setTyped(true)
+                setMsg('')
+              }}
+            />
+          </Field>
+          {hits && hits.length > 0 ? hits.map((h, i) => (
+            <Row key={i} title={h.label} value={missingNumber(address, h) ? t('street') : undefined} left={<Icon name="pin" size={20} color={C.muted} />} onPress={() => pick(h)} />
+          )) : null}
+          <Row title={locating ? t('locating') : t('useHere')} left={<Icon name="locate" size={20} color={C.soft} />} disabled={locating} onPress={useHere} />
+        </Group>
         {noNumber !== '' && (
           <View style={s.note}>
             <Icon name="pin" size={20} color={C.soft} />
@@ -181,35 +177,37 @@ export default function PlaceEditor() {
           </View>
         )}
         {pos && (
-          <>
+          <View style={{ gap: 8 }}>
             <MapBox points={[pos]} onMove={setPos} fitKey={fitKey} />
             {!noNumber && <Hint>{t('pinHint')}</Hint>}
-          </>
+          </View>
         )}
-        {place && <Btn kind="danger" label={t('delete')} onPress={remove} />}
+        {place && (
+          <Group>
+            <Row title={t('delete')} destructive onPress={remove} />
+          </Group>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   )
 }
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <View style={{ gap: 6 }}>
+  <View style={s.field}>
     <Text style={s.label}>{label}</Text>
     {children}
   </View>
 )
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 20, paddingBottom: 6 },
-  title: { color: C.text, fontSize: 18, fontWeight: '700' },
-  cancel: { color: C.soft, fontSize: 17, fontWeight: '600' },
-  save: { color: C.text, fontWeight: '800' },
-  label: { color: C.muted, fontSize: 15, fontWeight: '600', paddingHorizontal: 8 },
-  input: { minHeight: 56, borderRadius: 28, backgroundColor: C.surface, paddingHorizontal: 20, color: C.text, fontSize: 18 },
-  hits: { backgroundColor: C.surface, borderRadius: 24, overflow: 'hidden' },
-  hit: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16 },
-  hitText: { flex: 1, color: C.text, fontSize: 17 },
-  em: { color: C.muted, fontSize: 14, fontStyle: 'italic' },
-  note: { flexDirection: 'row', gap: 10, backgroundColor: C.surface, borderRadius: 20, padding: 14 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 },
+  topBtn: { minHeight: R.hit, minWidth: 64, justifyContent: 'center' },
+  title: { color: C.text, ...T.headline },
+  cancel: { color: C.soft, fontSize: 17 },
+  save: { color: C.text, fontWeight: '700', textAlign: 'right' },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: R.row, paddingHorizontal: 16, gap: 12 },
+  label: { color: C.muted, fontSize: 16, width: 78 },
+  input: { flex: 1, minHeight: R.row, color: C.text, fontSize: 17, paddingVertical: 0 },
+  note: { flexDirection: 'row', gap: 10, backgroundColor: C.surface, borderRadius: R.group, padding: 14 },
   noteText: { flex: 1, color: C.soft, fontSize: 15, lineHeight: 21 },
 })

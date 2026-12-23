@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { readShare } from '@shared/core/share'
 import { useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
-import { Avatar, Btn } from '@/ui/kit'
+import { Avatar } from '@/ui/kit'
+import { Group } from '@/ui/List'
+import { NativeButton } from '@/ui/NativeButton'
 import { MapBox } from '@/ui/MapBox'
 import { Screen } from '@/ui/Screen'
 
@@ -27,13 +29,13 @@ export default function AddShared() {
         {place.address !== '' && <Text style={s.addr}>{place.address}</Text>}
       </View>
       <MapBox points={[place]} />
-      <View style={{ gap: 6 }}>
-        <Text style={s.label}>{t('name')}</Text>
-        <TextInput style={s.input} value={name} onChangeText={setName} />
-      </View>
-      <Btn
-        kind="primary"
-        icon={exists ? 'check' : 'plus'}
+      <Group>
+        <View style={s.field}>
+          <Text style={s.label}>{t('name')}</Text>
+          <TextInput style={s.input} value={name} onChangeText={setName} />
+        </View>
+      </Group>
+      <NativeButton
         label={exists ? t('updateAddress') : t('addToPlaces')}
         disabled={!name.trim()}
         onPress={() => {
@@ -42,7 +44,7 @@ export default function AddShared() {
           router.dismissTo('/places')
         }}
       />
-      <Btn kind="ghost" label={t('notNow')} onPress={() => router.back()} />
+      <NativeButton kind="text" label={t('notNow')} onPress={() => router.back()} />
     </Screen>
   )
 }
@@ -51,6 +53,7 @@ const s = StyleSheet.create({
   gift: { alignItems: 'center', gap: 8 },
   h1: { color: C.text, fontSize: 28, fontWeight: '700', textAlign: 'center' },
   addr: { color: C.soft, fontSize: 17, textAlign: 'center' },
-  label: { color: C.muted, fontSize: 15, fontWeight: '600', paddingHorizontal: 8 },
-  input: { minHeight: 56, borderRadius: 28, backgroundColor: C.surface, paddingHorizontal: 20, color: C.text, fontSize: 18 },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: 16, gap: 12 },
+  label: { color: C.muted, fontSize: 16, width: 78 },
+  input: { flex: 1, minHeight: 52, color: C.text, fontSize: 17, paddingVertical: 0 },
 })

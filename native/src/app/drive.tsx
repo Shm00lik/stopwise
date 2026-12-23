@@ -13,6 +13,7 @@ import { hhmm, useApp } from '@/lib/state'
 import { C } from '@/lib/theme'
 import { Icon } from '@/ui/Icon'
 import { Avatar, Btn, IconBtn } from '@/ui/kit'
+import { NativeButton } from '@/ui/NativeButton'
 import { colorOf, Mini } from '@/ui/StopList'
 
 const COOLDOWN_MS = 60_000 // two stops in the same building must not both be skipped by one fix
@@ -134,8 +135,8 @@ export default function Drive() {
         {s.phone && plan.step < last && <Btn icon="phone" label={t('callName', { name: s.name })} onPress={() => Linking.openURL(tel(s.phone!))} />}
       </View>
       <View style={st.row}>
-        <Btn label={t('waze')} onPress={() => go('waze')} style={{ flex: 1 }} />
-        <Btn label={t('gmaps')} onPress={() => go('gmaps')} style={{ flex: 1 }} />
+        <View style={{ flex: 1 }}><NativeButton kind="tonal" label={t('waze')} onPress={() => go('waze')} /></View>
+        <View style={{ flex: 1 }}><NativeButton kind="tonal" label={t('gmaps')} onPress={() => go('gmaps')} /></View>
       </View>
       {plan.step < last ? (
         <Btn icon="check" label={t('pickedUp', { name: s.name })} color={c} kind="primary" onPress={() => advance(false)} style={{ minHeight: 68 }} />
